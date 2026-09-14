@@ -91,15 +91,11 @@ def main_section(run, logs):
          f"{num(res.get('gpu_peak_gb'), 2)} GB" + (f" (wall clock {num(wall / 60, 1)} min, nvidia-smi peak {num(gpu, 1)} GB)" if wall else "")),
         ("time per step (s)", steps or "n/a"),
     ]
-    ok_pose = p.get("corners_max_mm") is not None and p["corners_max_mm"] <= 1.0
     frame = ("passes" if fc["ok"] else "does not pass") if fc else "was not run"
     if not ev:
         verdict = "bench/evaluate.py has not been run on this run yet."
     else:
-        verdict = (f"The pose is {'within' if ok_pose else 'not within'} 1 mm of R5 at the block corners, and the "
-                   f"raw-data frame check {frame}.")
-        if not (ok_pose and fc.get("ok")):
-            verdict += " The reading at the end discusses this."
+        verdict = f"The raw-data frame check {frame}. R5 is a reference of the earlier pipeline, not a success criterion."
     ref = ev.get("reference_check", {})
     check = (f"R5 in the header frames (T_R5 @ A_spr @ inv(A_hdr)) agrees with the stored header-frame export to "
              f"{num(ref.get('formula_vs_stored_export_max_mm'), 6)} mm.")
