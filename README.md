@@ -102,17 +102,18 @@ handedness, the MRI through the transform (inverted inside its foreground, polar
 
 In all three planes the MRI outline of the result follows the OCT specimen, and the cerebellar folia of the MRI lie on the
 folded folia pieces of the OCT: at the lower right of the axis-1 plane and at the upper right of the axis-2 plane, where the
-round nucleus at the top of the specimen also corresponds. The best pose of the other handedness fits the outline almost as
-well, but its folia lie at the upper right of the axis-1 plane and are missing from the upper right of the axis-2 plane. In
-the montage of the run the outlines agree in every plane apart from the torn pieces, and the folia also correspond in the
-axis-0 planes at 17.47 and 23.17 mm and in the axis-1 plane at 24.07 mm. The QC images of the run are
+round nucleus at the top of the specimen also corresponds. The best pose of the other handedness fits the outline as well (S_outline
+0.6438 against 0.5891), but its folia lie at the upper right of the axis-1 plane and are missing from the upper right of the
+axis-2 plane. In the montage of the run the MRI outline follows the OCT specimen in every plane apart from the torn pieces,
+although the OCT mask outline takes in a margin of agarose in some planes (most in axis 1 at 8.32 mm and axis 2 at 6.37 mm).
+The folia also correspond in the axis-0 planes at 17.47 and 23.17 mm and in the axis-1 plane at 24.07 mm. The QC images of the run are
 [fig_qc_I58.png](docs/figures/fig_qc_I58.png) and [fig_qc_montage_I58.png](docs/figures/fig_qc_montage_I58.png).
 
 `octreg register` ran on the two original files (OCT 1457×2013×1595 at 20 µm, MRI crop 343×489×495 at 0.08 mm) in 9 min 36 s
 with 5.19 GiB of peak RAM and 1.8 GiB of GPU memory. S is 0.2747 (S_class −0.1175, S_outline 0.5891) with polarity −1
 (inverted OCT contrast), the scales are 1.007 / 0.971 / 0.970, and there are no flags. Raw OCT values mapped through the file
 header and the transform correlate with the exported overlay at Spearman 0.991, against at most 0.270 for any
-flipped axis. Forcing the other polarity, dropping the scale prior, thresholding the OCT by intensity or mirroring it moves the pose by 30 to 48 mm, and dropping the outline term moves it by 6.6 mm. Details and ablations are in [docs/BENCHMARK.md](docs/BENCHMARK.md).
+flipped axis. Forcing the other polarity, dropping the scale prior or the outline term, thresholding the OCT by intensity or mirroring it moves the pose by 30 to 48 mm. Details and ablations are in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
 ## Limitations
 
