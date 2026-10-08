@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """octreg on the I58 brainstem pair, from the two original files. Any OS, any machine.
 
-    python bench/run_i58.py                                                  # register + evaluate
-    STEPS="ablate evaluate report" python bench/run_i58.py                   # bash
-    $env:STEPS = "ablate evaluate report"; python bench/run_i58.py           # PowerShell
+    python bench/run_i58.py                                                       # register + evaluate
+    STEPS="ablate evaluate report" python bench/run_i58.py                        # bash
+    $env:STEPS = "ablate evaluate report"; python bench/run_i58.py                # PowerShell
 
 Steps in order: register (python -m octreg register OCT MRI -o OUT), ablate (bench/ablate.py), evaluate (bench/evaluate.py)
 and report (bench/report.py, which rewrites bench/BENCHMARK.md, bench/figures and bench/results/I58). Overrides, all optional: STEPS, OUT, ABL,
-PREV, PREV_MAIN, DEVICE, CODE. The machine roots come from bench/paths.py (OCTREG_PROJECT_ROOT, OCTREG_DATA_ROOT) and CODE
-defaults to the repository of this file. The steps run with the interpreter that runs this file.
+PREV, PREV_MAIN, DEVICE, CODE. The roots come from bench/paths.py (OCTREG_PROJECT_ROOT, OCTREG_DATA_ROOT, OCTREG_I58_DIR) and
+CODE defaults to the repository of this file. The steps run with the interpreter that runs this file.
 
 Each step writes NAME.log, NAME.time (wall time and exit status; the peak memory of a run is in its own result.json)
 and, when nvidia-smi is on the PATH, NAME.gpu_mib into ${OUT}_logs, with a start and a done line
@@ -30,7 +30,7 @@ import sys
 import time
 from pathlib import Path
 
-from paths import BENCH_RUNS, MRI_I58, OCT_I58                        # bench/paths.py: the machine roots
+from paths import BENCH_RUNS, MRI_I58, OCT_I58                        # bench/paths.py: the run and data roots
 
 POSIX = os.name == "posix"
 ENV = os.environ.get
@@ -116,13 +116,13 @@ def main():
         sys.stdout.reconfigure(errors="replace")
     for f in (OCT_I58, MRI_I58):            # before any mkdir, so that wrong roots create no directories, and with a plain
         if not f.is_file():                 # print, since say() needs the log directory
-            print(f"missing input {f} (roots: OCTREG_PROJECT_ROOT, OCTREG_DATA_ROOT, see bench/paths.py)", flush=True)
+            print(f"missing input {f} (OCTREG_I58_DIR or OCTREG_DATA_ROOT, see bench/paths.py)", flush=True)
             return 1
     if not CODE.is_dir():
         print(f"no code copy at {CODE}", flush=True)
         return 1
     for s, var, d, f in (("register", "OUT", OUT, "result.json"), ("ablate", "ABL", ABL, "ablations.json")):
-        if s in STEPS and not ENV(var) and (d / f).is_file():      # never overwrite the (mirrored) server runs by default
+        if s in STEPS and not ENV(var) and (d / f).is_file():      # never overwrite the released runs by default
             print(f"{s}: the default {var} {d} already holds a run: set {var} to a new directory", flush=True)
             return 1
     LOGS.mkdir(parents=True, exist_ok=True)
