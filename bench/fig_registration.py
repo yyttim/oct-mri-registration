@@ -101,7 +101,7 @@ def main():
                  ha="center", va="center", fontsize=8)
     fig.savefig(a.o, dpi=150, facecolor="white")
     from PIL import Image
-    Image.open(a.o).convert("L").save(a.o, optimize=True)                # grey only: nothing is drawn on the data
+    Image.open(a.o).convert("L").save(a.o, optimize=True)                # grey only
     print("wrote", a.o, "MRI planes", idx.tolist())
 
 
