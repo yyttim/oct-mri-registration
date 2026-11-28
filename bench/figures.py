@@ -4,19 +4,20 @@
     python bench/figures.py [--mri MRI] [--oct OCT] [--octreg-run DIR] [--baselines DIR] [--ablation DIR] [--stages S]
                             [--window-from OCT] [-o docs/figures] [--work DIR]
 
-  result/       octreg's result on a sagittal, a coronal and an axial plane through the centroid of the MRI tissue: the MRI,
-                the registered OCT, and the same OCT with the MRI foreground boundary
-  affine/       the affine baselines at their settings in bench/baselines/README.md on the same planes, with the boundary
-  ablation/     the variants of bench/ablate.py (--ablation, with the turned runs and the turned start in its turned/ folder
-                and the variant without the outline on the finer search grid in its fine/ folder) on the sagittal plane,
-                with the boundary
+  result/       octreg's result on a sagittal, a coronal and an axial plane through the centroid of the MRI foreground:
+                the MRI, the registered OCT, and the same OCT with the MRI foreground boundary
+  affine/       the MRI, the start (the image box centres aligned), octreg and the main run of each affine baseline
+                (bench/baselines/README.md) on the same planes, with the boundary
+  ablation/     the variants of bench/ablate.py on the sagittal plane, with the boundary, read from --ablation. Its turned/
+                folder gives the turned runs and their start, and its fine/ folder the no_outline run on the finer search
+                grid
 
-The boundary is the MRI foreground octreg uses (§1, on its 0.15 mm base grid) resampled onto the grid of the crop, made a
-surface by mri_mc and mris_smooth -n 3 -nw and drawn as a 2-pixel red line. Every panel shows the whole plane at one screen
-pixel per MRI voxel. The MRI takes freeview's default grey window and every OCT panel that of --window-from. The windows, the
-plane centre and the MRI tissue go to figures.json.
-freeview's default orientation applies: anterior on the right in sagittal planes, the subject's right on the left in coronal
-and axial planes.
+The boundary is the MRI foreground of docs/METHOD.md §1, computed on octreg's 0.15 mm base grid and resampled onto the MRI
+grid. mri_mc and mris_smooth -n 3 -nw make it a surface, drawn as a 2-pixel red line. Every panel shows the whole plane at
+one screen pixel per MRI voxel, in freeview's default orientation: anterior on the right in sagittal planes, the subject's
+right on the left in coronal and axial planes. The MRI takes freeview's default grey window and every OCT panel that of
+--window-from. figures.json records the grey windows, the point the planes pass through, and the threshold and volume of
+the MRI foreground.
 
 The baseline overlays are read from the bench/baselines run directories under --baselines (default
 <project root>/baselines). FreeSurfer 8.2 (freeview, mri_mc, mris_smooth) must be set up in the shell with FS_LICENSE
@@ -120,8 +121,8 @@ def mri_tissue(path, img):
 
 
 def sessions(mri, run, baselines, out, surf, middle, windows, ablation=None, stages=STAGES):
-    """freeview -cmd sessions, one per panel size, for the folders in stages. -> [(name, lines)], {png path: (W, H)}
-    middle is the RAS point (mm) of the planes, windows the (lo, hi) of the MRI and of the OCT."""
+    """freeview -cmd sessions, one per panel size, for the folders in stages. -> [(name, lines)], {png path: (W, H)}.
+    middle is the RAS point (mm) the planes pass through, windows the (lo, hi) of the MRI and of the OCT."""
     img = nib.load(str(mri))
     grey_mri, grey_oct = windows
     v_mri = "-v {}:grayscale={!r},{!r}".format(host_path(mri), *grey_mri)

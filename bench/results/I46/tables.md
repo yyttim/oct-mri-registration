@@ -13,7 +13,7 @@ R is the authors' registration, from the OCT world to the MRI world in the test'
 0.09 / 0.17 / 0.28 mm in the upper, middle and deepest third of the OCT depth, so distances below 0.30 mm are not
 interpreted.
 
-Vessel check (common.vessel_score): the distance of the MRI vessel labels placed in the OCT tissue to the nearest OCT
+Vessel distance (common.vessel_score): the distance of the MRI vessel labels placed in the OCT tissue to the nearest OCT
 vessel, median over the labels, is 0.100 mm (mean 0.130 mm) for R and 0.093 mm (mean 0.129 mm) for L. Over the 2952 labels R
 places inside, R moved gives: shifted along an OCT axis (mean over the six directions) 0.107 mm at 0.1 mm, 0.130 mm at
 0.2 mm, 0.158 mm at 0.3 mm, 0.206 mm at 0.5 mm, 0.252 mm at 1 mm, turned about the depth axis 0.121 mm at 2°, 0.157 mm at
@@ -26,10 +26,10 @@ T1 map 0.49.
 ## octreg
 
 octreg at its default parameters on the released OCT, with its own specimen mask and MRI foreground (§1). The last row
-repeats the first with the test's specimen mask as --oct-mask in place of octreg's own. p95 / max and vessels are medians
-over the runs of the row. The vessel check is the median distance of the MRI vessel labels to the nearest OCT vessel through
-the affine (common.vessel_score), the search rank the rank of the search pose that won the refinement, with its number of
-runs.
+repeats the first with the test's specimen mask as --oct-mask in place of octreg's own. p95 / max and the vessel distance
+are medians over the runs of the row. The vessel distance is the median distance of the MRI vessel labels to the nearest OCT
+vessel through the affine (common.vessel_score), the search rank the rank of the search pose that won the refinement, with
+its number of runs.
 
 | condition | distance from R, median (range) (mm) | p95 / max (mm) | from L, median (mm) | rotation from R (°) | vessel distance (mm) | search rank |
 |---|---|---|---|---|---|---|
@@ -61,10 +61,10 @@ with the OCT depth axis placed by R is 0.82 (0.49 to 0.85). By thirds of the OCT
 axis 0.114 mm, in the plane 0.099 mm.
 
 Search. The search pose of rank 0 won the refinement in 50 of the 60 runs, the winning ranks 0 (50), 1 (4), 3 (1), 4 (1), 8
-(1), 12 (1), 15 (1), 17 (1). Where it lost, it ended at a refinement score L of 0.664 to 0.835 against the winner's 0.417 to
+(1), 12 (1), 15 (1), 17 (1). Where it lost, it ended at a final loss (§4) of 0.664 to 0.835 against the winner's 0.417 to
 0.447. The outline was used in 3 runs (flip1_C12_k0, flip1_C12_k2, flip1_C12_k3), where the first 12 search poses are
-proposed by S = (F + O) / 2 and the rest by F. Their winners, of rank 12 (1), 15 (1), 17 (1), ended at L 0.429 to 0.440,
-none of them proposed by S. The poses proposed by S ended at L 0.714 to 0.861.
+proposed by S = (F + O) / 2 and the rest by F. Their winners, of rank 12 (1), 15 (1), 17 (1), ended at a final loss of 0.429
+to 0.440, none of them proposed by S. The poses proposed by S ended at a final loss of 0.714 to 0.861.
 
 ## Start test on flip1_C3_k0
 
@@ -73,9 +73,9 @@ drawn uniformly on SO(3) (rand00 to rand09, seed 4646), and octreg runs from eac
 start column gives the distance and rotation from R of the turned OCT with the image box centres aligned, the search column
 the same for the search pose that won the refinement.
 
-turned starts: distance from R 0.35 mm, rotation 4.0°.
+Turned starts: distance from R 0.35 mm, rotation 4.0°.
 
-random starts: distance from R 0.35 to 0.37 mm, rotation 3.8 to 4.1°.
+Random starts: distance from R 0.35 to 0.37 mm, rotation 3.8 to 4.1°.
 
 | start | the start: distance from R (mm), rotation (°) | the search pose: distance from R (mm), rotation (°) | octreg (mm) | p95 / max (mm) | vessel distance (mm) | search rank |
 |---|---|---|---|---|---|---|

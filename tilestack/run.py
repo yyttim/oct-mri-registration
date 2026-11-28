@@ -1,6 +1,6 @@
-"""The internal registration of a block (python -m tilestack BLOCK_JSON OUT_DIR): the tile layout, the correspondences
-of every pair of slabs up to data.NEIGHBOURS apart (cached), the placement, then the volume with its source map and the
-warps.
+"""The registration of the slabs of a block (python -m tilestack): the tile layout, the correspondences of every pair of
+slabs up to data.NEIGHBOURS apart (cached), the placement, then the registered volume with its source map, the warps and
+run.json.
 """
 import glob
 import hashlib
@@ -22,7 +22,7 @@ def settings():
 
 
 def correspondences():
-    """The good matches of every pair of slabs up to data.NEIGHBOURS apart (cached), and the pairs without overlap."""
+    """The kept matches of every pair of slabs up to data.NEIGHBOURS apart (cached), and the pairs without overlap."""
     os.makedirs(f"{data.WORK}/corr", exist_ok=True)
     m, L, skipped = [], {}, []
     for k in range(1, data.NEIGHBOURS + 1):
