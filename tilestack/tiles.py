@@ -1,6 +1,6 @@
-"""Mosaic tile layout of the slabs: W x H tiles with top-left corners x = X0 + j PX + i SX, y = Y0 + i PY + j SY (row i
-along y, column j along x, working pixels), the same in every slab. A pixel belongs to the tile whose centre is nearest
-in lattice coordinates.
+"""Mosaic tile layout of the slabs: rows x cols tiles of W x H working pixels with top-left corners x = X0 + j PX + i SX,
+y = Y0 + i PY + j SY (row i along y, column j along x), the same in every slab. A pixel belongs to the tile whose centre
+is nearest in lattice coordinates.
 """
 import json
 import os
@@ -11,8 +11,8 @@ from . import data
 
 
 def _runs(v):
-    """Values, lengths and starts of the long runs of constant value in a 1-D integer array. Short runs at the ends
-    come from the neighbouring tile columns or rows of the rotated lattice and are dropped."""
+    """Values, lengths and starts of the runs of constant value in a 1-D integer array, those longer than a tenth of the
+    longest. The short runs at the ends of an edge come from the neighbouring tile column or row of a rotated lattice."""
     cut = np.r_[0, np.nonzero(np.diff(v))[0] + 1, len(v)]
     val, n, start = v[cut[:-1]], np.diff(cut), cut[:-1]
     keep = n > 0.1 * n.max()
@@ -56,8 +56,8 @@ class Layout:
         return self._cellmap[s]
 
     def cell(self, x, y, s):
-        """Tile id of points of slab s: the lattice cell (rounded lattice coordinates, i.e. nearest centre in the
-        lattice), or the nearest tile present in slab s where that cell has no tile."""
+        """Tile id of points of slab s: the tile of their lattice cell or, where slab s lacks that tile, the nearest tile
+        it has."""
         i, j = self.lattice(x, y)
         i = np.clip(np.rint(i), 0, self.rows - 1).astype(int)
         j = np.clip(np.rint(j), 0, self.cols - 1).astype(int)
@@ -69,7 +69,8 @@ class Layout:
 
 
 def present_tiles(lay, masks):
-    """The tiles present in each slab: at least 90 % of the tile's own cell covered by the slab's mask."""
+    """The tiles present in each slab: those whose PX x PY box around the tile centre is more than 90 % covered by the
+    slab's coverage mask."""
     for s, m in masks.items():
         ok = []
         for i in range(lay.rows):
@@ -85,30 +86,43 @@ def present_tiles(lay, masks):
     return lay
 
 
+def _staircase(v, n, step, v0, pitch, size):
+    """Whether the runs of one edge form a staircase, one run per tile row (or column). The runs lie within a working
+    pixel of the fitted line and step by more than a working pixel on average. Every run but the outermost is one pitch
+    long within two working pixels, and the outermost, which spans the whole tile, is shorter than two pitches."""
+    other = n[1:] if step > 0 else n[:-1]
+    return (np.abs(v - v0 - step * np.arange(len(v))).max() <= 1 and abs(int(v[-1]) - int(v[0])) > len(v) - 1
+            and np.abs(other - pitch).max() <= 2 and size < 2 * pitch)
+
+
 def fit_layout(masks):
-    """Lattice from the coverage masks {slab: bool (y, x)}: run analysis of the union's left and top edges."""
+    """Tile lattice from the outline of the union of the coverage masks {slab: bool (y, x)}. Each tile row is one run of
+    the left edge and each tile column one run of the top edge. Raises ValueError unless both edges form a staircase of
+    at least three runs."""
     U = np.zeros_like(next(iter(masks.values())), bool)
     for m in masks.values():
         U |= m
     ys = np.nonzero(U.any(1))[0]; xs = np.nonzero(U.any(0))[0]
     lv, ln, ls = _runs(U[ys].argmax(1))
     tv, tn, ts = _runs(U[:, xs].argmax(0))
-    if len(lv) < 3 or len(tv) < 3:
-        raise ValueError("the coverage outline shows no tile staircase (a step of a working pixel or more per tile row "
-                         "and column): give the tile lattice from the acquisition metadata with --layout")
-    SX, X0 = np.polyfit(np.arange(len(lv)), lv.astype(float), 1)
-    SY, Y0 = np.polyfit(np.arange(len(tv)), tv.astype(float), 1)
-    PY = np.polyfit(np.arange(1, len(lv)), ys[ls[1:]].astype(float), 1)[0]     # run starts advance by one pitch
-    PX = np.polyfit(np.arange(1, len(tv)), xs[ts[1:]].astype(float), 1)[0]
-    H = float(ln[0] if SX > 0 else ln[-1])            # the long run is the tile that owns the overlap band
-    W = float(tn[0] if SY > 0 else tn[-1])
-    return present_tiles(Layout(float(X0), float(Y0), float(PX), float(PY), float(SX), float(SY), W, H, len(lv), len(tv)), masks)
+    if len(lv) >= 3 and len(tv) >= 3:
+        SX, X0 = np.polyfit(np.arange(len(lv)), lv.astype(float), 1)
+        SY, Y0 = np.polyfit(np.arange(len(tv)), tv.astype(float), 1)
+        PY = np.polyfit(np.arange(1, len(lv)), ys[ls[1:]].astype(float), 1)[0]     # run starts advance by one pitch
+        PX = np.polyfit(np.arange(1, len(tv)), xs[ts[1:]].astype(float), 1)[0]
+        H = float(ln[0] if SX > 0 else ln[-1])            # the outermost run spans the whole tile
+        W = float(tn[0] if SY > 0 else tn[-1])
+        if _staircase(lv, ln, SX, X0, PY, H) and _staircase(tv, tn, SY, Y0, PX, W):
+            return present_tiles(Layout(float(X0), float(Y0), float(PX), float(PY), float(SX), float(SY), W, H, len(lv),
+                                        len(tv)), masks)
+    raise ValueError("the coverage outline is not the staircase of a full tile lattice that steps by more than a working "
+                     "pixel per tile row and column: give the lattice from the acquisition metadata with --layout")
 
 
 def layout(spec=None):
-    """Cached layout of the slabs on the working grid. spec: the lattice from the acquisition metadata (X0, Y0, PX, PY,
-    SX, SY, W, H in pixels of the slab files, rows, cols); the tiles present in each slab are then read from the
-    coverage masks. Without it the lattice is read from the masks (fit_layout)."""
+    """Cached tile layout of the slabs on the working grid. spec: the lattice from the acquisition metadata (X0, Y0, PX, PY,
+    SX, SY, W, H in pixels of the slab files, rows, cols), else fit_layout reads it from the coverage masks. The tiles
+    present in each slab come from the coverage masks."""
     path = f"{data.WORK}/layout.json"
     if spec or not os.path.exists(path):
         if spec:

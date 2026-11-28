@@ -1,44 +1,29 @@
 # Baselines on the I58 brainstem pair
 
-Standard registration tools run on the I58 pair. The fixed image is the MRI crop as given (0.08 mm). The moving image is the 20
-µm OCT box-averaged to 0.08 mm isotropic, the voxel size of the MRI. Eight tools run. Seven of them run from their standard
-starts (the header alignment, the image centres or centres of mass, and the tool's own search where it has one) and, as separate
-runs, with a field-of-view (FOV) mask of the OCT. SynthMorph, which predicts the affine and has no mask option, runs once.
-Settings are in [README.md](README.md), the commands of every run in [i58/runs.py](i58/runs.py), versions and installation in
-[INSTALL.md](INSTALL.md).
+Eight standard registration tools run on the I58 brainstem pair ([README](../../README.md#i58-brainstem-block)). Seven of them
+run from each of their standard starts and, in separate runs, with a field-of-view (FOV) mask of the OCT. SynthMorph, which
+predicts the affine and has no mask option, runs once. The fixed image is the MRI crop as given (0.08 mm), the moving image the
+20 µm OCT box-averaged to 0.08 mm. The table and the figures show each tool at the setting its documentation gives, FLIRT with
+both headers scaled x10, and [affine.md](../results/I58/baselines/affine.md) lists every stored run. [README.md](README.md)
+gives the settings and the commands, [INSTALL.md](INSTALL.md) the versions and installation. The pair has no reference
+registration, so the runs are shown and not scored.
 
-The figures and tables below show each tool at the setting its documentation gives for this kind of registration, with one
-exception: FLIRT's two headers are scaled x10, because its schedule resamples the images to fixed voxel sizes in mm. The other
-starts and settings are in the stored table [affine.md](../results/I58/baselines/affine.md). I58 has no reference, so the tools
-are shown, not scored. The first table gives the scale per OCT axis (the length of a unit step along each OCT array axis after
-the transform, 1 = voxel size kept) and the determinant of each affine, and for each run the setting, start, wall time and
-hardware.
+The scale per OCT axis is the length of a unit step along each OCT array axis after the transform (1 = voxel size kept). The
+axes are the NIfTI axes i, j and k of the OCT, with k along the sectioning axis. The determinant (det) is 1 when the affine
+keeps the volume, and the rotation is the angle of its rotation part from the header orientation.
 
-Each panel is one freeview screenshot of the whole MRI crop at one screen pixel per 0.08 mm voxel, showing the MRI or the 20 µm
-OCT resampled through the tool's transform by octreg's resampler. The planes are the sagittal, coronal and axial planes through
-the voxel centre nearest the centroid of the MRI tissue, at (1.75, 0.38, 22.26) mm RAS. The red line is the boundary of the MRI
-foreground octreg uses ([§1](../../docs/METHOD.md#1-masks)) resampled from its 0.15 mm base grid to the crop. On the sagittal
-and coronal planes it also encloses MRI tissue above and below the block. On the axial plane it also encloses MRI tissue along
-the right side of the image, where the OCT at octreg's affine shows a dark band with a few bright fragments. The captions call
-this the right axial band. The OCT is shown at the default grey window freeview gives the moving image (0.00122 to 0.00553), and
-the MRI at 0.212 to 1.662, both linear ([docs/figures/figures.json](../../docs/figures/figures.json)). Sagittal planes have
-anterior on the right, coronal and axial planes show the subject's right on the left, and superior is up on sagittal and coronal
-planes, anterior up on axial planes. Left, right, top and bottom in the text and the captions refer to the image. On the
-sagittal and coronal planes the OCT sections show as fine stripes parallel to the top and bottom edges of the block, horizontal
-at the start. `bench/figures.py` makes the panels.
-
-| method | run | setting | start | scale per OCT axis | det | wall time | hardware |
-|---|---|---|---|---|---|---|---|
-| image box centres aligned (the start) | `reference_centres` | not a registration: the OCT translated so that the centres of the two image boxes coincide, header orientation kept | image box centres aligned | 1.00 / 1.00 / 1.00 | 1.00 |  |  |
-| octreg | `octreg` | default parameters | own orientation search (8,000 rotations) inside the MRI crop | 0.96 / 0.95 / 0.97 | 0.88 | 10 min | GPU |
-| NiftyReg 2.1.2 reg_aladin | `niftyreg_center` | defaults: symmetric block matching, rigid then affine | image centres (default) | 0.97 / 0.96 / 0.98 | 0.91 | 5 min | CPU, 8 threads |
-| greedy 1.4.0 | `greedy_centers` | NMI, -dof 6 then -dof 12, -n 100x50x10, no mask | image centres (-ia-image-centers) | 1.19 / 0.93 / 0.90 | 0.91 | 63 s | CPU, 8 threads |
-| elastix 5.3.1 | `elastix_center` | model-zoo Parameters_Rigid then Parameters_Affine (AdvancedMattesMutualInformation), no mask | geometric centres (GeometricalCenter) | 0.92 / 0.84 / 0.97 | 0.74 | 26 s | CPU, 12 threads |
-| FreeSurfer 8.2.0 mri_robust_register | `mri_robust_register_default_com` | --cost NMI, rigid then --affine --ixform, tool defaults | centres of mass (default) | 0.99 / 1.00 / 1.07 | 1.06 | 14 min | CPU, 20 threads |
-| ANTs 2.6.5 | `ants_com` | antsRegistrationSyN.sh -t a: rigid then affine, Mattes MI, the script's large-image schedule, no mask | centres of mass (script default) | 0.86 / 0.62 / 0.92 | 0.49 | 45 s | CPU, 12 threads |
-| FreeSurfer 8.2.0 mri_coreg | `mri_coreg_default` | NMI, --dof 6 then --dof 12 --init-reg, tool defaults | volume centres + the default brute-force search | 0.92 / 0.81 / 1.00 | 0.74 | 22 min | CPU, 20 threads |
-| FSL FLIRT 6.0.7.23 | `flirt_search_x10` | normmi, -dof 6 then -dof 12 -nosearch, both headers scaled x10 | FLIRT default rotation search (±90°, coarse 60°, fine 18°) | 0.76 / 0.76 / 0.67 | 0.39 | 53 min | CPU (FLIRT runs single-threaded) |
-| FreeSurfer 8.2.0 mri_synthmorph | `synthmorph_affine` | register -m affine as documented. A model of 1 mm whole-brain images, run on a 0.08 mm block | none (the network predicts the affine) | 0.82 / 0.62 / 1.20 | 0.49 | 38 s | CPU, 20 threads |
+| method | run | setting | start | scale per OCT axis | det | rotation from the header (°) | wall time | hardware |
+|---|---|---|---|---|---|---|---|---|
+| image box centres aligned (the start) | `reference_centres` | not a registration: the OCT translated so that the centres of the two image boxes coincide, header orientation kept | image box centres aligned | 1.00 / 1.00 / 1.00 | 1.00 | 0.0 |  |  |
+| octreg | `octreg` | default parameters | own orientation search (8,000 rotations) inside the MRI crop | 0.96 / 0.95 / 0.97 | 0.88 | 11.1 | 10 min | GPU |
+| NiftyReg 2.1.2 reg_aladin | `niftyreg_center` | defaults: symmetric block matching, rigid then affine | image centres (default) | 0.97 / 0.96 / 0.98 | 0.91 | 11.6 | 5 min | CPU, 8 threads |
+| greedy 1.4.0 | `greedy_centers` | NMI, -dof 6 then -dof 12, -n 100x50x10, no mask | image centres (-ia-image-centers) | 1.19 / 0.93 / 0.90 | 0.91 | 9.7 | 63 s | CPU, 8 threads |
+| elastix 5.3.1 | `elastix_center` | model-zoo Parameters_Rigid then Parameters_Affine (AdvancedMattesMutualInformation), no mask | geometric centres (GeometricalCenter) | 0.92 / 0.84 / 0.97 | 0.74 | 1.7 | 26 s | CPU, 12 threads |
+| FreeSurfer 8.2.0 mri_robust_register | `mri_robust_register_default_com` | --cost NMI, rigid then --affine --ixform, tool defaults | centres of mass (default) | 0.99 / 1.00 / 1.07 | 1.06 | 1.2 | 14 min | CPU, 20 threads |
+| ANTs 2.6.5 | `ants_com` | antsRegistrationSyN.sh -t a: rigid then affine, Mattes MI, the script's large-image schedule, no mask | centres of mass (script default) | 0.86 / 0.62 / 0.92 | 0.49 | 3.7 | 45 s | CPU, 12 threads |
+| FreeSurfer 8.2.0 mri_coreg | `mri_coreg_default` | NMI, --dof 6 then --dof 12 --init-reg, tool defaults | volume centres + the default brute-force search | 0.92 / 0.81 / 1.00 | 0.74 | 9.3 | 22 min | CPU, 20 threads |
+| FSL FLIRT 6.0.7.23 | `flirt_search_x10` | normmi, -dof 6 then -dof 12 -nosearch, both headers scaled x10 | FLIRT default rotation search (±90°, coarse 60°, fine 18°) | 0.76 / 0.76 / 0.67 | 0.39 | 163.9 | 53 min | CPU (FLIRT runs single-threaded) |
+| FreeSurfer 8.2.0 mri_synthmorph | `synthmorph_affine` | register -m affine as documented. A model of 1 mm whole-brain images, run on a 0.08 mm block | none (the network predicts the affine) | 0.82 / 0.62 / 1.20 | 0.49 | 31.3 | 38 s | CPU, 20 threads |
 
 | | sagittal | coronal | axial |
 |---|---|---|---|
@@ -54,15 +39,27 @@ at the start. `bench/figures.py` makes the panels.
 | **FLIRT** | <img src="../../docs/figures/affine/flirt_sagittal.png" width="240" alt="FLIRT, sagittal"> | <img src="../../docs/figures/affine/flirt_coronal.png" width="166" alt="FLIRT, coronal"> | <img src="../../docs/figures/affine/flirt_axial.png" width="166" alt="FLIRT, axial"> |
 | **SynthMorph** | <img src="../../docs/figures/affine/synthmorph_sagittal.png" width="240" alt="SynthMorph, sagittal"> | <img src="../../docs/figures/affine/synthmorph_coronal.png" width="166" alt="SynthMorph, coronal"> | <img src="../../docs/figures/affine/synthmorph_axial.png" width="166" alt="SynthMorph, axial"> |
 
+The MRI and the 20 µm OCT resampled through each affine by octreg's resampler, each panel the whole MRI crop in freeview at one
+pixel per 0.08 mm voxel. The red line is the boundary of the MRI foreground ([§1](../../docs/METHOD.md#1-masks)), resampled
+from octreg's 0.15 mm base grid to the crop. The MRI is shown at freeview's default grey window (0.212 to 1.662) and every OCT
+panel at the default of the moving image (0.00122 to 0.00553).
+
+The planes pass through (1.75, 0.38, 22.26) mm RAS, the voxel centre nearest the centroid of the MRI foreground
+([figures.json](../../docs/figures/figures.json)). In freeview's default orientation anterior is on the right of the sagittal
+plane and the subject's right on the left of the coronal and axial planes. Superior is up on the sagittal and coronal planes,
+and anterior is up on the axial plane. Left, right, top and bottom below refer to the image. On the sagittal and coronal planes
+the line also encloses MRI tissue above and below the block. The OCT sections show on these planes as fine stripes parallel to
+the top and bottom edges of the block, horizontal at the start.
+
 | method | what the panels show |
 |---|---|
-| image box centres aligned (the start) | The block keeps the header orientation, with its edges parallel to the image axes. Tissue lies outside the line along the right side and at the left of the sagittal plane, along the left side and at the upper right of the coronal plane, and along the left side, at the top and at the lower left of the axial plane. |
-| octreg | The block is turned relative to the image axes and the sections are straight. The specimen surface runs along the line except at these places. On the sagittal plane the bright rim at the top, the rounded tissue edge at the upper left and a bright band just below the step in the line at the lower left lie outside the line, and on the right, below the rim, small loops of the line reach past the specimen edge. On the coronal plane the striped upper right corner of the specimen and a separate piece of tissue below it lie partly outside the line, below that piece the specimen ends short of the line, and at the top the line dips into the specimen. On the axial plane the specimen ends short of the line at the right axial band. |
-| NiftyReg reg_aladin | As for octreg: the block is turned, the sections are straight, and the specimen surface runs along the line except at the same places. |
-| greedy | The block is sheared: its edges are slanted, the sections run obliquely on the coronal plane and show as nearly vertical stripes on the axial plane. Parts of the area inside the line hold no tissue on all three planes, most at the lower left of the coronal plane, and on the axial plane tissue lies outside the line along the left side. |
-| elastix | The block's edges stay nearly parallel to the image axes. The specimen is smaller than the area inside the line and lies mostly inside the line with gaps, and pieces of tissue cross the line at the upper right of the coronal plane, at the left of the sagittal plane and at the lower left of the axial plane. |
-| mri_robust_register | The block keeps the header orientation and stays close to the start. As at the start, tissue lies outside the line on all three planes. |
+| image box centres aligned (the start) | The block keeps the header orientation, with its edges parallel to the image axes. Part of the specimen lies outside the line on all three planes. |
+| octreg | The block is turned relative to the image axes, and its section stripes stay close to horizontal on the coronal plane. Where the OCT reaches the line, the edge of the specimen follows it except at a few places. The same panels are the middle row of the I58 figure in the [README](../../README.md). |
+| NiftyReg reg_aladin | The panels look like those of octreg. |
+| greedy | The block is sheared. Its edges are slanted, and its sections run obliquely on the coronal plane and show as nearly vertical stripes on the axial plane. |
+| elastix | The block's edges stay nearly parallel to the image axes. The specimen leaves gaps inside the line, and pieces of the specimen cross the line on every plane. |
+| mri_robust_register | The block stays close to the start, with part of the specimen outside the line on all three planes. |
 | ANTs | The block is shrunk, with its edges nearly parallel to the image axes. On every plane the specimen fills only part of the area inside the line. |
-| mri_coreg | The block is slightly tilted on the sagittal and coronal planes. The specimen ends short of the posterior end of the line on the axial plane, and the upper left of the area inside the line on the sagittal plane holds no tissue. |
-| FLIRT | The block is shrunk and turned. The lower part of the area inside the line on the sagittal and coronal planes holds no tissue, and on the axial plane the specimen is narrower than the area inside the line and reaches past its posterior end. |
-| SynthMorph | No OCT reaches the sagittal and coronal planes. One corner of the block appears at the lower right of the axial plane, outside the line. |
+| mri_coreg | The block is slightly tilted on the sagittal and coronal planes. The specimen does not reach the upper left of the area inside the line on the sagittal plane. On the axial plane it ends short of the lower end of the line. |
+| FLIRT | The block is shrunk and turned. The specimen does not reach the lower part of the area inside the line on the sagittal and coronal planes. On the axial plane it is narrower than the area inside the line and reaches past its lower end. |
+| SynthMorph | No OCT reaches the sagittal and coronal planes. A corner of the OCT image appears at the lower right of the axial plane, outside the line. |
