@@ -1,5 +1,5 @@
 """Volumes in their file frames, read plane by plane, and the output writers.
-Axes follow the storage order with the plane axis last: NIfTI (i, j, k), TIFF and NPY (x, y, z), the numpy axes reversed.
+Axes follow the storage order with the plane axis last: NIfTI (i, j, k), TIFF and NPY (x, y, z), their numpy axes reversed.
 World: NIfTI sform, else qform, else diag(pixdim), and TIFF and NPY diag(spacing)."""
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ def _shape3(path, shape, trailing_ok) -> tuple:
 def load_volume(path, spacing_um=None) -> Volume:
     """Open a 3-D image without reading voxels. Raises ValueError for a file octreg cannot use.
     spacing_um: (z, y, x) um along (k, j, i), as the CLI's Z,Y,X. It replaces the file's spacing, a NIfTI keeping its
-    directions and origin, and is needed for plain TIFF and NPY."""
+    directions and origin, and is needed for NPY and for a TIFF without OME spacing."""
     p = Path(path)
     if not p.is_file():
         raise ValueError(f"{p}: no such file")
@@ -90,7 +90,8 @@ def load_volume(path, spacing_um=None) -> Volume:
 
 
 def _ome_spacing(xml):
-    """{'x', 'y', 'z': mm} from the first OME Pixels element, or None unless X, Y and Z all have a length unit."""
+    """{'x', 'y', 'z': mm} from the first OME Pixels element, or None unless PhysicalSize X, Y and Z are all positive in a
+    known length unit (µm where none is given)."""
     px = next((e for e in ET.fromstring(xml).iter() if e.tag.split("}")[-1] == "Pixels"), None)
     out = {}
     for a in "xyz":

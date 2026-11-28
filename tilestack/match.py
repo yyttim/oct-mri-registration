@@ -1,6 +1,6 @@
 """Correspondences between neighbouring slabs inside their depth overlap, by batched phase correlation on the GPU
-(docs/TILESTACK.md, Correspondences): a match says that the block centre (zB, yB, xB) of slab t (B, newer) and the point
-(zA, yA, xA) of slab s (A, older) are the same tissue.
+(docs/TILESTACK.md, Correspondences). A match says that the centre (zB, yB, xB) of a patch of slab t (B, newer) and the
+point (zA, yA, xA) of slab s (A, older) show the same tissue.
 """
 import os
 
@@ -10,12 +10,12 @@ import torch
 from . import data
 
 dev = "cuda"
-BLOCK = int(round(1.28 / data.VOX))                   # dense pass: block side and lattice (half the block)
-COARSE = int(round(2.56 / data.VOX))                  # coarse pass: block side, lattice three quarters of it
-DEPTHS = tuple(int(round(d / data.VOX)) for d in data.MATCH_MM)     # B's depths under its cut
+BLOCK = int(round(1.28 / data.VOX))                   # dense pass: patch side, on a lattice of half the patch
+COARSE = int(round(2.56 / data.VOX))                  # coarse pass: patch side, on a lattice of three quarters of it
+DEPTHS = tuple(int(round(d / data.VOX)) for d in data.MATCH_MM)     # B's depths under its cut surface
 SEARCH = int(round(0.10 / data.VOX))                  # planes either side of the predicted plane
 PEAK = 0.12                                           # smallest correlation peak kept
-MIN_BLOCKS = 8                                        # coarse blocks that must agree on the pair's plane offset
+MIN_BLOCKS = 8                                        # kept coarse matches that must agree on the pair's plane offset
 AGREE = 0.04 / data.VOX                               # planes within which they agree
 
 
@@ -91,8 +91,8 @@ def correlate(LA, LB, zB, yB, xB, cand, yA, xA, b, chunk=512):
         fy = torch.where(fy > b / 2, fy - b, fy); fx = torch.where(fx > b / 2, fx - b, fx)
         lo = torch.clamp(best - 1, min=0); hi = torch.clamp(best + 1, max=P - 1)
         inner = (best > 0) & (best < P - 1) & ok[ar, lo] & ok[ar, hi]
-        # sub-plane: neighbouring planes are nearly uncorrelated, so the correlation over whole planes is a narrow
-        # triangle that no three-point fit follows; over A stacks interpolated linearly it peaks at the true fraction
+        # sub-plane: neighbouring planes are nearly uncorrelated, so over whole planes the correlation is a narrow triangle
+        # that no three-point fit follows. Over A stacks interpolated linearly it peaks at the true fraction
         offs = torch.arange(-3, 4, device=dev).float() / 4
         z0f = c[ar, best].float()[:, None] + offs[None]
         zf = torch.clamp(z0f.floor().long(), 0, LA.shape[0] - 4)
