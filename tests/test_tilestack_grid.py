@@ -1,4 +1,5 @@
-"""tilestack: the working grid from the voxel of the slab files, the volume at that voxel, its world and the warps."""
+"""tilestack: the working grid from the voxel of the slab files, the tile lattice, the volume at that voxel, its world and
+the warps."""
 import json
 import os
 import subprocess
@@ -14,7 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def _block(tmp_path, um, shape=(64, 48, 40), empty_cols=0):
     for s in (1, 2):
         M = np.random.default_rng(s).random(shape).astype(np.float32)
-        M[:shape[0] // 8] *= 0.01                        # water above the cut
+        M[:shape[0] // 8] *= 0.01                        # water above the cut surface
         if s == 2 and empty_cols:
             M[:, :, -empty_cols:] = 0                     # no data at the edge of slab 2
         with h5py.File(tmp_path / f"s{s:03d}.mat", "w") as f:
@@ -106,6 +107,35 @@ print(json.dumps(dict(err=float(np.abs(a - b).max()))))
     assert out["err"] < 1e-9
 
 
+@pytest.mark.parametrize("step,drop,read", [(1.7, (), True), (-2.1, (), True), (0.75, (), False), (0.9, (), False),
+                                            (1.7, ((2, 0),), False)])
+def test_lattice_from_the_outline(tmp_path, step, drop, read):
+    """The outline gives the lattice of a full mosaic that steps by more than a working pixel per tile row and column.
+    Below that, rows at one position merge into one run, and a tile missing at the edge breaks the staircase: no lattice."""
+    out = _python(_block(tmp_path, [20, 20, 20]), f"""
+import json, numpy as np
+from tilestack import tiles
+U, corner = np.zeros((440, 480), bool), {{}}
+for i in range(4):                                       # 4 x 5 tiles of 90 px at a 75 px pitch, corners floored
+    for j in range(5):
+        corner[i, j] = int(np.floor(30 + 75 * j + {step} * i)), int(np.floor(40 + 75 * i - 1.2 * {step} * j))
+        if (i, j) not in {drop}:
+            x, y = corner[i, j]
+            U[y:y + 90, x:x + 90] = True
+try:
+    lay = tiles.fit_layout({{1: U, 2: U}})
+except ValueError:
+    print(json.dumps(None))
+else:
+    err = max(np.hypot(*np.subtract(lay.corner(i, j), c)) for (i, j), c in corner.items())
+    print(json.dumps(dict(rows=lay.rows, cols=lay.cols, err=float(err))))
+""")
+    if read:
+        assert out["rows"] == 4 and out["cols"] == 5 and out["err"] < 1.5
+    else:
+        assert out is None
+
+
 def test_volume_takes_the_slab_point_the_placement_puts_there(tmp_path):
     """With a smooth field and moved tiles, compose takes for every output pixel the slab point and tile that the solve's
     forward map puts there: exactly in depth, in-plane within the sampling of the field on a 16 px lattice."""
@@ -132,7 +162,7 @@ print(json.dumps(dict(n=int(k.sum()), tile=bool((lay.cell(x[k], y[k], 1) == cell
 def test_volume_samples_the_files_at_the_placed_points(tmp_path, um, factor):
     """compose at factor 4, or 2 in the plane (files of 5 um or 10 x 10 x 5 um, sizes not multiples of the factors), writes
     the trilinear samples of the newest slab, nothing of slab 2 where its file holds no data, and nothing within the
-    margin under a cut."""
+    margin under a cut surface."""
     out = _python(_block(tmp_path, um, shape=(90, 59, 49), empty_cols=12), COMPOSE.format(tiles2=False, field=False) + """
 from scipy.ndimage import map_coordinates
 (fz, fy, fx), err, n, under = data.FACTOR, 0.0, 0, 1e9
@@ -156,15 +186,15 @@ print(json.dumps(dict(err=err, n=n, factor=data.FACTOR, last=last, nx=data.SHAPE
     assert out["factor"] == factor and out["n"] > 500 and out["err"] < 1e-5
     assert out["plane"] == [59 + 2 * out["pad"] * factor[1], 49 + 2 * out["pad"] * factor[2]]
     assert out["last"] <= out["nx"] - 13 + 0.01
-    assert out["under"] >= out["margin"] - 1e-4                  # no voxel closer to its slab's cut than the margin
+    assert out["under"] >= out["margin"] - 1e-4                  # no voxel closer to its slab's cut surface than the margin
 
 
 @pytest.mark.parametrize("um,tiles2,field", [([20, 20, 20], False, False), ([5, 5, 5], False, False), ([20, 20, 20], True, False),
                                              ([5, 5, 5], True, False), ([20, 20, 20], True, True), ([10, 10, 5], True, True)])
 def test_warps_resample_the_slabs_as_composed(tmp_path, um, tiles2, field):
     """SimpleITK, given a slab in the world of export.slab_affine and its warp, resamples it as compose placed it, also
-    with a smooth field and at 10 x 10 x 5 um; between moved tiles the warp holds the nearest placement, never no
-    displacement."""
+    with a smooth field and at 10 x 10 x 5 um. Between moved tiles the warp holds the placement of the nearest tile,
+    never a zero displacement."""
     pytest.importorskip("SimpleITK")
     out = _python(_block(tmp_path, um, shape=(90, 59, 49)), COMPOSE.format(tiles2=tiles2, field=field) + """
 import nibabel as nib, SimpleITK as sitk

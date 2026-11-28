@@ -1,14 +1,15 @@
 # bench
 
-The scripts that run and measure octreg, and their stored results. They are not part of the package. The I58 brainstem pair has
-no reference registration. The test in [i46/](i46/README.md) scores octreg and standard tools on
-block I46 of Costantini et al. (2023) against the authors' registration.
+`bench/` holds the scripts that run and measure octreg, and their stored results. They are not part of the package. On the I58
+brainstem pair ([README](../README.md#i58-brainstem-block)) they run octreg, its ablation and standard registration tools, and
+they make the freeview panels in `docs/figures`. The test in [i46/](i46/README.md) scores octreg and standard tools on block
+I46 of Costantini et al. (2023) against the authors' registration.
 
 ## Data layout
 
-The scripts find their files through `bench/paths.py`. By default the runs go to `bench_runs/`, the baseline runs to
-`baselines/` and the data are read from `data/` of the repository, all three in `.gitignore`. Four environment variables move
-them.
+The scripts find their files through `paths.py`. By default the runs go to `bench_runs/`, the baseline comparison to
+`baselines/` and the data are read from `data/`, three folders at the repository root listed in `.gitignore`. Four
+environment variables move them.
 
 | variable | meaning | default |
 |---|---|---|
@@ -22,6 +23,8 @@ MRI crop).
 
 ## I58
 
+The commands run from the repository root. On Windows they run in Git Bash, and the scripts start the Linux tools in WSL.
+
 ```bash
 I58=${OCTREG_I58_DIR:-${OCTREG_DATA_ROOT:-data}/I58}
 OCT=$I58/I58_Brainstem_mus_Slice_full_20um_corr.nii.gz
@@ -34,12 +37,26 @@ python bench/ablate.py $OCT $MRI -o $RUNS/ablation/fine --only base,no_outline -
 python bench/repeat.py $OCT $MRI --run $RUNS/octreg -o $RUNS/repeat
 ```
 
-`ablate.py` runs the method with one change per variant (its `--help` lists them), each through `octreg.register.register`. With
-`--turn 0,0,90` it starts from the OCT turned by 90° about its sectioning axis, the z axis of the I58 OCT world. The runs under
-`fine` search on a 0.4 mm grid with σ 0.8 mm in place of 0.6 and 1.2 mm, with and without the outline. `baselines/summarise.py`
-stores the pose and the search candidates of every ablation run in `results/I58/ablation.json` and lists the candidates of the
-search in the I58 run, in the two outline variants and in the `fine` runs in `results/I58/search.md`. `repeat.py` runs octreg
-once more at its defaults and compares the affine with the stored run byte for byte (`results/repeat.json`).
+`ablate.py` runs the method with one change per variant (its `--help` lists them), each through `octreg.register.register`.
+`--only` names the variants to run, and `base` is the method itself. With `--turn 0,0,90` the runs start from the OCT turned by
+90° about its sectioning axis, the z axis of the I58 OCT world. The runs under `fine` are `base` and `no_outline`, the variant
+without the outline term O ([§2](../docs/METHOD.md#2-similarity)). Their search grid is 0.4 mm and their gradient scale
+σ 0.8 mm (defaults 0.6 and 1.2 mm, [§3](../docs/METHOD.md#3-orientation-search)). `repeat.py` runs octreg once more at its
+defaults and compares its affine with that of the octreg run above byte for byte.
+
+The [baseline comparison](baselines/README.md) runs after these commands. Its last command, `baselines/summarise.py`, also
+writes `ablation.json` and `ablation/no_outline.json` of `results/I58` from the ablation runs above, and `search.md` from
+`ablation.json` and the stored `results/I58/result.json`. `figures.py` then makes the I58 panels of `docs/figures` in freeview
+(`result/`, `affine/` and `ablation/`) and writes their grey windows and the point the planes pass through to `figures.json`.
+Every OCT panel is shown at the grey window freeview gives by default to `oct_0.08mm.nii.gz`, the moving image of the baseline
+comparison (`--window-from`). `figures.py` needs FreeSurfer 8.2 (freeview, mri_mc, mris_smooth) with its licence, set up as in
+[baselines/INSTALL.md](baselines/INSTALL.md), in WSL on Windows.
+
+```bash
+python bench/figures.py --octreg-run $RUNS/octreg --ablation $RUNS/ablation
+```
+
+## Ablation on I58
 
 | | | | |
 |---|---|---|---|
@@ -56,29 +73,24 @@ once more at its defaults and compares the affine with the stored run byte for b
 | **OCT voxel size 5 % too small** | **OCT array mirrored** | **search on a 0.4 mm grid with σ 0.8 mm, no outline term** | |
 | <img src="../docs/figures/ablation/spacing_m5.png" width="175" alt="OCT voxel size 5 % too small"> | <img src="../docs/figures/ablation/mirrored.png" width="175" alt="OCT array mirrored"> | <img src="../docs/figures/ablation/fine_no_outline.png" width="175" alt="search on a 0.4 mm grid with σ 0.8 mm, no outline term"> | |
 
-The sagittal plane of the I58 figure in the [README](../README.md) through each variant, with the MRI foreground boundary in
-red.
-
-`figures.py` makes the freeview panels of `docs/figures`: the result, the affine baselines of [baselines/](baselines/README.md)
-and the ablation. It runs after the baseline comparison, whose inputs give the display window of every OCT panel
-(`--window-from`) and whose runs make the baseline panels. It needs FreeSurfer 8.2 (freeview, mri_mc, mris_smooth) with its
-licence, in WSL on Windows.
-
-```bash
-python bench/figures.py --octreg-run $RUNS/octreg --ablation $RUNS/ablation
-```
+The OCT through the affine of each variant on the sagittal plane of the I58 figure in the [README](../README.md), with the MRI
+foreground boundary in red. [docs/METHOD.md](../docs/METHOD.md) defines F, O and the other terms of the labels.
 
 ## Files
 
 | file | content |
 |---|---|
-| `paths.py` | the run and data roots, the two I58 files and the form of a path in WSL |
+| `paths.py` | the run and data roots, the two I58 files and the conversion of a Windows path to its WSL form |
 | `ablate.py` | the ablation: one change to the method or its input per variant, on any pair |
 | `repeat.py` | octreg once more on a pair, its affine against a stored run of the same version, into `results/repeat.json` |
 | `figures.py` | the I58 panels in `docs/figures/` |
 | `baselines/` | standard registration tools on the I58 pair, and the tool settings of the I46 test ([README](baselines/README.md), [BASELINES.md](baselines/BASELINES.md)) |
 | `i46/` | the test on block I46 of Costantini et al. (2023) ([README](i46/README.md)) |
-| `results/I58/` | `result.json` of the I58 run and `ablation/no_outline.json` of the variant without the outline term, both with the input paths cut to file names, `ablation.json` with the pose and the search candidates of every ablation run, `search.md` with the candidates of the search in the I58 run, the two outline variants and the `fine` runs, and the baseline tables in `baselines/` |
+| `results/I58/result.json` | `result.json` of the I58 run, with the input paths cut to file names |
+| `results/I58/ablation.json` | the pose and the search candidates of every ablation run |
+| `results/I58/ablation/no_outline.json` | `result.json` of the variant without the outline term, with the input paths cut to file names |
+| `results/I58/search.md` | the candidates of the search in the I58 run, in the variants `no_outline` and `outline_decides` and in the `fine` runs |
+| `results/I58/baselines/` | the tables of the baseline comparison |
 | `results/I46/` | the scores of the I46 test and their tables (`tables.md`) |
 
 The Python scripts print their options with `--help`.

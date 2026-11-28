@@ -4,28 +4,31 @@
     python bench/ablate.py OCT MRI -o OUT [--oct-mask MASK] [--oct-spacing-um Z,Y,X] [--only A,B] [--turn RX,RY,RZ]
                            [--start FILE] [--params F] [--device cuda]
 
-Each variant changes one function or Params value for its run, or the OCT it is given:
+Each variant changes one function or Params value for its run, or the OCT it is given. F, O, S and the § numbers are
+those of docs/METHOD.md.
 
 {variants}
 
-OUT/<variant>/ holds the octreg register outputs, variant.json (the change, the Params and the turn) and code.txt (the
-code_id of the octreg code that made it). A variant already finished by the same octreg code is skipped.
+OUT/<variant>/ holds the outputs of octreg register, variant.json (the change, the Params, the turn, the start and the voxel
+size given) and code.txt (the code_id of the octreg code that made it). A variant finished by the same octreg code is
+skipped.
 
---turn starts every run from the OCT and its mask turned by the rotation vector RX,RY,RZ in degrees about the centre of the
-OCT image box. T_oct2mri.txt and result.json are then rewritten for the original OCT world (T @ turn), the files tied to the
-turned header (oct2mri.lta, oct2mri_itk.txt, mri_in_oct.nii.gz) are removed, and no_search also writes its start to T_start.txt.
+--turn starts every run from the OCT and its mask turned about the centre of the OCT image box by the rotation vector
+RX,RY,RZ in degrees. T_oct2mri.txt and result.json are then rewritten for the original OCT world (T @ turn). The files tied
+to the turned header (oct2mri.lta, oct2mri_itk.txt, mri_in_oct.nii.gz) are removed, and no_search writes its start to
+T_start.txt. --turn excludes --start and the spacing variants.
 
---start FILE gives no_search its start, a 4x4 OCT world -> MRI world pose, in place of the header orientation: the key H of a
-JSON file (the start.json of bench/i46/baselines.py --near) or a text matrix. It excludes --turn.
+--start FILE gives no_search its start instead of the header orientation. FILE holds a 4x4 OCT world -> MRI world pose, as
+the key H of a JSON file (the start.json of bench/i46/baselines.py --near) or as a text matrix.
 
-The spacing variants give octreg the OCT voxel size of the file (or of --oct-spacing-um) scaled by their factor. Their
-T_oct2mri.txt and result.json are rewritten for the OCT world of the file as for --turn, with the 4x4 from that world to
-the one the run used as the key turn, and the scale per OCT axis and the OCT voxel size recomputed in it. The foreground
-entries of result.json stay in the voxel size the run used. An --oct-mask given with a spacing variant must have the
-OCT's array shape, since a mask on its own grid keeps the spacing of its file.
+The spacing variants scale the OCT voxel size of the file (or of --oct-spacing-um) by their factor. Their T_oct2mri.txt and
+result.json are rewritten for the OCT world of the file as for --turn. In result.json the key turn holds the 4x4 from that
+world to the world of the run. The scale per OCT axis and the OCT voxel size are recomputed for the world of the file, and
+the foreground entries keep the voxel size of the run. With a spacing variant an --oct-mask must have the OCT's array
+shape, since a mask on its own grid keeps the spacing of its file.
 
---params F applies the Params overrides of F, a JSON file or JSON text, on top of the variant's change, as octreg register
---params.
+--params F applies the Params overrides of F, a JSON file or JSON text, after the variant's change, as octreg register
+--params does.
 """
 from __future__ import annotations
 
@@ -109,7 +112,7 @@ def first_choice(starts, mri, oct_, params, device):
 
 
 def tracefree(n):
-    """In place of features.orientation_tensor: the trace-free tensor n n^T - |n|^2 I / 3 in the same six channels."""
+    """Stand-in for features.orientation_tensor: the trace-free tensor n n^T - |n|^2 I / 3 in the same six channels."""
     P = TENSOR(n)
     return torch.cat([P[:3] - P[:3].sum(0) / 3, P[3:]])
 
@@ -300,7 +303,7 @@ def main():
         if made_by(out):
             print(f"{name}: made by octreg code {made_by(out)}, run again with {code}", flush=True)
             (out / "code.txt").unlink()
-        spacing, to_run = a.oct_spacing_um, turn                  # the voxel size given, the OCT world -> the world run
+        spacing, to_run = a.oct_spacing_um, turn                  # voxel size given, 4x4 OCT world -> world of the run
         if name in SPACING:
             spacing, to_run = spacing_change(a.oct, a.oct_spacing_um, SPACING[name])
         with contextlib.ExitStack() as st:

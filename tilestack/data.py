@@ -1,7 +1,6 @@
-"""The block, its slabs and their cut surfaces (docs/TILESTACK.md, Grid and Cut surface).
-
-The block is the JSON named by the environment variable TILESTACK_BLOCK, which python -m tilestack sets
-(docs/TILESTACK.md, Usage). Its lengths are in mm, converted here to working voxels.
+"""The block, its slabs and their cut surfaces (docs/TILESTACK.md, Grid and Cut surface). The block is the JSON named by
+the environment variable TILESTACK_BLOCK, which python -m tilestack sets (docs/TILESTACK.md, Block JSON). Its lengths are
+in mm and are rounded here to whole working planes.
 """
 import json
 import os
@@ -15,7 +14,7 @@ if not os.environ.get("TILESTACK_BLOCK"):
 BLOCK = json.load(open(os.environ["TILESTACK_BLOCK"]))
 SLAB_FILE, WORK, SLABS = BLOCK["slab_file"], BLOCK["work"], [int(s) for s in BLOCK["slabs"]]
 NEIGHBOURS = int(BLOCK["neighbours"])
-GRID_MM = 0.02                                 # spacing of the working grid the method is set for
+GRID_MM = 0.02                                 # working voxel: the whole number of in-plane slab voxels nearest 0.02 mm
 os.makedirs(WORK, exist_ok=True)
 
 
@@ -44,10 +43,10 @@ NP, NY, NX = (n // f for n, f in zip(SHAPE, FACTOR))   # the working grid: plane
 MARGIN, DEEP, DEEP_A = (int(round(float(BLOCK[k]) / VOX)) for k in ("margin_mm", "deep_mm", "deep_a_mm"))
 if DEEP_A + 2 >= NP:
     raise ValueError(f"deep_a_mm ({BLOCK['deep_a_mm']}) reaches the end of the imaging window ({NP * VOX:g} mm)")
-MATCH_MM = (0.08, 0.16, 0.24, 0.32, 0.40)     # depths under the newer slab's cut that the dense matcher reads
-PAD = int(round(0.64 / VOX))                   # margin of the output grid around the field, working pixels
-SURFACE_TOL = round(0.06 / VOX, 6)             # planes a column may lie off its 3 x 3 neighbourhood's median cut
-XC, YC = NX / 2.0, (NY + 1) / 2.0              # centre of the field, the origin of the linear terms
+MATCH_MM = (0.08, 0.16, 0.24, 0.32, 0.40)     # depths under the newer slab's cut surface that the matcher reads
+PAD = int(round(0.64 / VOX))                   # in-plane margin of the output grid around the slab files, working pixels
+SURFACE_TOL = round(0.06 / VOX, 6)             # planes a pixel's cut surface may lie off its 3 x 3 neighbourhood's median
+XC, YC = NX / 2.0, (NY + 1) / 2.0              # in-plane centre, the origin of the terms linear in x and y
 
 
 def check_work(settings):
@@ -70,7 +69,8 @@ def load(s):
 
 
 def load_grid(s):
-    """mu_s of slab s on the working grid: means over FACTOR blocks, read row by row (cached unless FACTOR is 1)."""
+    """mu_s of slab s on the working grid, the slab file averaged over FACTOR voxels along (z, y, x), read row by row
+    (cached unless FACTOR is 1)."""
     if FACTOR == (1, 1, 1):
         return load(s)
     path = f"{WORK}/grid_{s:03d}.npy"

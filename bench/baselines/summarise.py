@@ -3,15 +3,17 @@
 
     python bench/baselines/summarise.py [--affine SUMMARY.json] [--notes NOTES.json] [--out DIR] [--ablation DIR]
 
-Writes DIR/affine.md (default bench/results/I58/baselines/) and copies the summary of evaluate_runs.py next to it.
-NOTES.json (default bench/results/I58/baselines/notes.json) gives the tool, version, setting and start of each run (key
-affine). The table has the main runs, one per tool at the setting its documentation gives (the panels of AFFINE in
-bench/figures.py), and, when there are more, a supplement with every stored run.
-From the bench/ablate.py runs under --ablation (default <project root>/bench_runs/I58/ablation, subfolders included), when
-that directory exists: bench/results/I58/ablation.json, the pose and the search candidates of every run, and
-ablation/no_outline.json, the result.json of that run with the input paths cut to file names. Then, from result.json and
-ablation.json in bench/results/I58, search.md: the candidates of the orientation search in the I58 run and in the
-no_outline and outline_decides variants and in the runs under fine/.
+Writes DIR/affine.md (default bench/results/I58/baselines/) from SUMMARY.json, the summary JSON of
+bench/baselines/evaluate_runs.py, and copies SUMMARY.json next to it as summary_affine.json. NOTES.json (default
+bench/results/I58/baselines/notes.json) gives, under its key affine, the tool, version, setting and start of each run. The
+table has the main runs, one per tool at the setting its documentation gives (the panels of AFFINE in bench/figures.py),
+and, when there are more, a supplement with every stored run.
+
+When --ablation (default <project root>/bench_runs/I58/ablation) exists, its bench/ablate.py runs, subfolders included,
+give bench/results/I58/ablation.json with the pose and the search candidates of every run. They also give
+bench/results/I58/ablation/no_outline.json, the result.json of the no_outline run with the input paths cut to file names.
+search.md in bench/results/I58 comes from result.json and ablation.json there. It lists the candidates of the orientation
+search in the I58 run, in the no_outline and outline_decides variants and in the runs under fine/.
 """
 from __future__ import annotations
 
@@ -36,7 +38,7 @@ I58 = REPO / "bench" / "results" / "I58"
 MAIN = ["octreg" if sub.startswith("RUN/") else "_".join(sub.split("/")[1:]) for _, sub in AFFINE]
 HEAD = ["| method | run | setting | start | scale per OCT axis | det | rotation from the header (°) | wall time | hardware |",
         "|---|---|---|---|---|---|---|---|---|"]
-INTRO = ("The pair has no reference, and BASELINES.md shows the overlays. "
+INTRO = ("The pair has no reference registration, and BASELINES.md shows the overlays. "
          "Scale per OCT axis: the length of the transform applied to a unit step along each array axis "
          "of the OCT header (1 = voxel size kept). det: the determinant of its 3x3 (1 = volume kept). Rotation from the "
          "header: the angle of the rotation part of the transform from the header orientation, that of the first row. The "
