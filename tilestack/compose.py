@@ -1,6 +1,6 @@
 """The registered volume at the voxel of the slab files and its source map (docs/TILESTACK.md, Volume). The output grid
-is the field of the slab files with data.PAD working pixels on every side. The cut, the margin and the planes are taken
-on the working grid, where the placement is solved, and the coverage and the values are read from the slab files.
+is the field of the slab files with data.PAD working pixels on every side. The cut surface, the margin and the planes are
+taken on the working grid, where the placement is solved, and the coverage and the values are read from the slab files.
 """
 import numpy as np
 import torch

@@ -84,7 +84,7 @@ def tails(rows):
 
 
 def vessels(rows):
-    """The vessel check, median over rows."""
+    """The vessel distance, median over rows."""
     return fmt(med([x["vessel_median_mm"] for x in rows if x.get("vessel_median_mm") is not None]), 3)
 
 
@@ -118,14 +118,14 @@ def start_pose(crop):
 
 
 def vessel_text(v):
-    """The vessel check of R, of L and of R moved, over the labels R places inside (reference_check.py vessels)."""
+    """The vessel distance of R, of L and of R moved, over the labels R places inside (reference_check.py vessels)."""
     score = lambda x: f"{x['vessel_median_mm']:.3f} mm (mean {x['vessel_mean_mm']:.3f} mm)"
     m = v["moved"]
     shifts = ", ".join(f"{x['mean']['vessel_median_mm']:.3f} mm at {k} mm" for k, x in m["shift_mm"].items())
     turns = ", ".join(f"{x['z']['vessel_median_mm']:.3f} mm at {k}°" for k, x in m["rotation_deg"].items())
     tilts = ", ".join(f"{x['x']['vessel_median_mm']:.3f} mm at {k}°" for k, x in m["rotation_deg"].items())
     scales = ", ".join(f"{x['vessel_median_mm']:.3f} mm at a depth scale of {k}" for k, x in m["depth_scale"].items())
-    return ("Vessel check (common.vessel_score): the distance of the MRI vessel labels placed in the OCT tissue to the nearest "
+    return ("Vessel distance (common.vessel_score): the distance of the MRI vessel labels placed in the OCT tissue to the nearest "
             f"OCT vessel, median over the labels, is {score(v['reference'])} for R and {score(v['A12'])} for L. Over the "
             f"{m['labels']} labels R places inside, R moved gives: shifted along an OCT axis (mean over the six directions) "
             f"{shifts}, turned about the depth axis {turns}, turned about an in-plane axis {tilts}, and {scales}.")
@@ -149,8 +149,8 @@ def reference_section(ref, ctx):
 def octreg_section(rows, st):
     out = ["## octreg", ""] + para(
         "octreg at its default parameters on the released OCT, with its own specimen mask and MRI foreground (§1). The last "
-        "row repeats the first with the test's specimen mask as --oct-mask in place of octreg's own. p95 / max and vessels "
-        "are medians over the runs of the row. The vessel check is the median distance of the MRI vessel labels to the "
+        "row repeats the first with the test's specimen mask as --oct-mask in place of octreg's own. p95 / max and the vessel "
+        "distance are medians over the runs of the row. The vessel distance is the median distance of the MRI vessel labels to the "
         "nearest OCT vessel through the affine (common.vessel_score), the search rank the rank of the search pose that won "
         "the refinement, with its number of runs.")
     out += ["| condition | distance from R, median (range) (mm) | p95 / max (mm) | from L, median (mm) "
@@ -240,7 +240,7 @@ def search_text(rows):
     text = (f"Search. The search pose of rank 0 won the refinement in {len(rows) - len(lost)} of the {len(rows)} runs, the "
             f"winning ranks {ranks(rows)}.")
     if lost:
-        text += (f" Where it lost, it ended at a refinement score L of {rng([rank0(x) for x in lost], 3)} against the "
+        text += (f" Where it lost, it ended at a final loss (§4) of {rng([rank0(x) for x in lost], 3)} against the "
                  f"winner's {rng([x['L'] for x in lost], 3)}.")
     text += f" The outline was used in {len(outl)} runs"
     if outl:
@@ -248,9 +248,9 @@ def search_text(rows):
         won_s = sum(x["search_rank"] < x["search_topk"] // 2 for x in outl)
         by_s = [c["L"] for x in outl for c in x["candidates"] if c["search_rank"] < x["search_topk"] // 2]
         text += (f" ({', '.join(x['name'] for x in outl)}), where the first {half} search poses are proposed by "
-                 f"S = (F + O) / 2 and the rest by F. Their winners, of rank {ranks(outl)}, ended at L "
+                 f"S = (F + O) / 2 and the rest by F. Their winners, of rank {ranks(outl)}, ended at a final loss of "
                  f"{rng([x['L'] for x in outl], 3)}, {won_s or 'none'} of them proposed by S. The poses proposed by S "
-                 f"ended at L {rng(by_s, 3)}")
+                 f"ended at a final loss of {rng(by_s, 3)}")
     return para(text + ".")
 
 
@@ -262,7 +262,7 @@ def starts_section(st):
         "with the image box centres aligned, the search column the same for the search pose that won the refinement.")
     for group, pre in (("turned", ("i", "j", "k")), ("random", ("rand",))):
         r = [x for x in st if x["start"].startswith(pre)]
-        out += para(f"{group} starts: distance from R {rng([x['mean_mm'] for x in r])} mm, "
+        out += para(f"{group.capitalize()} starts: distance from R {rng([x['mean_mm'] for x in r])} mm, "
                     f"rotation {rng([x['rotation_deg'] for x in r], 1)}°.")
     out += ["| start | the start: distance from R (mm), rotation (°) | the search pose: distance from R (mm), rotation (°) "
             "| octreg (mm) | p95 / max (mm) | vessel distance (mm) | search rank |", "|---|---|---|---|---|---|---|"]

@@ -3,11 +3,11 @@
 
     python bench/repeat.py OCT MRI --run STORED -o OUT [--device cuda]
 
-OUT gets the outputs of octreg register at its defaults. bench/results/repeat.json records, under the path of STORED inside
-<project root>/bench_runs (else its name), the octreg version and code, the largest absolute difference between the two
-T_oct2mri.txt, whether the two files are identical, and the Python, PyTorch, CUDA, GPU and OS of the run. A stored run of
-another octreg version, whose code.txt names another octreg code, or that was not made at the defaults on the two files
-given, without masks or a voxel size, is refused.
+OUT gets the outputs of octreg register at its defaults. bench/results/repeat.json keeps an entry for STORED under its path
+inside <project root>/bench_runs, else under its name. The entry holds the largest absolute difference between the two
+T_oct2mri.txt, whether the two files are identical, the octreg version and code_id, and the Python, PyTorch, CUDA, GPU and
+OS of the run. STORED must come from this octreg version, and from this code where its code.txt names one, made at the
+defaults on files of the same names, without masks or a voxel size.
 """
 from __future__ import annotations
 
