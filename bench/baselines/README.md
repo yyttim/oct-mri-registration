@@ -24,10 +24,10 @@ shows the main run of each tool. [affine.md](../results/I58/baselines/affine.md)
 |---|---|---|---|
 | NiftyReg reg_aladin | defaults: symmetric block matching, rigid then affine | image centres (default), header alignment (`-nac`), image centres + FOV mask (`-fmask`) | `niftyreg_center` |
 | greedy | NMI, dof 6 then 12, `-n 100x50x10` | image centres (`-ia-image-centers`), header alignment (`-ia-identity`), image centres + `-search 1000 any 20`, image centres + FOV mask (`-mm`) | `greedy_centers` |
-| elastix | model-zoo rigid then affine parameter files, AdvancedMattesMutualInformation | geometric centres (`GeometricalCenter`), centres of gravity (`CenterOfGravity`), centres of gravity + FOV mask (`-mMask`), header alignment | `elastix_center` |
+| elastix | model-zoo rigid then affine parameter files, AdvancedMattesMutualInformation | image centres (`GeometricalCenter`), centres of mass (`CenterOfGravity`), centres of mass + FOV mask (`-mMask`), header alignment | `elastix_center` |
 | FreeSurfer mri_robust_register | `--cost NMI`, rigid then `--affine --ixform` | centres of mass (default), header alignment (`--noinit`), centres of mass + FOV mask (`--maskmov`) | `mri_robust_register_default_com` |
 | ANTs antsRegistrationSyN.sh | `-t a`: rigid then affine, Mattes MI, the script's large-image schedule | centres of mass (default), header alignment (`Identity`), antsAI rotation search, centres of mass + FOV mask (`-x`) | `ants_com` |
-| FreeSurfer mri_coreg | NMI, `--dof 6` then `--dof 12 --init-reg` | volume centres + brute-force search (default), header alignment (`--regheader`), the default start + FOV mask (`--mov-mask`) | `mri_coreg_default` |
+| FreeSurfer mri_coreg | NMI, `--dof 6` then `--dof 12 --init-reg` | image centres + brute-force search (default), header alignment (`--regheader`), the default start + FOV mask (`--mov-mask`) | `mri_coreg_default` |
 | FSL FLIRT | normmi, dof 6 then 12, both headers scaled x10 | default rotation search, search over ±180°, header alignment (`-usesqform -nosearch`), default search + FOV weight (`-inweight`), default search on the unscaled headers | `flirt_search_x10` |
 | FreeSurfer mri_synthmorph | `register -m affine`, a model of 1 mm whole-brain images | none, the network predicts the affine | `synthmorph_affine` |
 

@@ -7,6 +7,7 @@
 - The package requires Python 3.10 or newer.
 - `bench/repeat.py` repeats a run and compares the affines byte for byte. `bench/ablate.py` has nine more variants, and the
   I46 test adds four controls of the standard tools.
+- The I46 and I58 tables leave out the vessel distance and the wall times, which stay in the JSON files.
 
 ## 3.2.0
 
