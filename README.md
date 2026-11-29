@@ -90,26 +90,23 @@ MRI foreground boundary in red. All panels show the axial plane of the top figur
 
 Costantini et al. registered 7 T MRI to OCT of a block holding Broca's area
 ([Science Advances 9:eadg3844, 2023](https://doi.org/10.1126/sciadv.adg3844)), with the data of sample I46 in
-[DANDI:000026](https://dandiarchive.org/dandiset/000026/draft). Their registration R, fitted in part to the vessels, is
-not ground truth. L, an affine fitted to the vessels alone, lies 0.16 mm from R on average and 0.31 mm at the 95th
-percentile. Distances from R below about 0.3 mm are therefore not interpreted. Parts of octreg were set with runs on these
-data, so the test is not held out.
+[DANDI:000026](https://dandiarchive.org/dandiset/000026/draft). Their registration R is not ground truth. L, an affine
+fitted to the vessel labels alone, lies 0.16 mm from R on average and 0.31 mm at the 95th percentile. Distances from R
+below about 0.3 mm are therefore not interpreted. Parts of octreg were set with runs on these data, so the test is not
+held out.
 
-The MRI is cropped around the block as R places it, ten times per condition with a random shift. The distance from R is the
-mean displacement over the test's specimen mask, a mask of the OCT tissue made by a threshold and morphology. The vessel
-distance is the median distance from the MRI vessel labels that the transform places in the OCT tissue to the nearest OCT
-vessel. Entries other than R and L are medians over the ten crops.
+The MRI is cropped around the block as R places it, ten times per condition with a random shift. The distance from R is
+the mean displacement over the test's specimen mask, a mask of the OCT tissue made by a threshold and morphology. The
+table gives octreg's median over the ten crops.
 
-| | distance from R (mm) | vessel distance (mm) |
-|---|---|---|
-| R, the reference | 0 | 0.100 |
-| L, an affine fitted to the vessel labels | 0.16 | 0.093 |
-| octreg, 10° FLASH, 3 mm margin | 0.36 | 0.155 |
-| octreg, 20° FLASH, 3 mm margin | 0.37 | 0.148 |
-| octreg, 30° FLASH, 3 mm margin | 0.32 | 0.134 |
-| octreg, 10° FLASH, 6 mm margin | 0.36 | 0.156 |
-| octreg, 10° FLASH, 12 mm margin | 0.36 | 0.158 |
-| octreg, 10° FLASH, 3 mm margin, the test's specimen mask as `--oct-mask` | 0.37 | 0.157 |
+| condition | distance from R (mm) |
+|---|---|
+| 10° FLASH, 3 mm margin | 0.36 |
+| 20° FLASH, 3 mm margin | 0.37 |
+| 30° FLASH, 3 mm margin | 0.32 |
+| 10° FLASH, 6 mm margin | 0.36 |
+| 10° FLASH, 12 mm margin | 0.36 |
+| 10° FLASH, 3 mm margin, the test's specimen mask as `--oct-mask` | 0.37 |
 
 On one crop, octreg also starts from the OCT turned by 90° and 180° about each array axis and by 10 random rotations. From
 every start it ends 0.35 to 0.37 mm from R.
@@ -121,62 +118,48 @@ every start it ends 0.35 to 0.37 mm from R.
 En-face plane 300 of a 10° FLASH crop with a 3 mm margin, the crop at octreg's lower median distance from R. The red and
 yellow lines are the white-matter boundary of the authors' labels through R and through octreg.
 
-| method | header orientation | near R | near R, moving mask | at R | at R, moving mask |
-|---|---|---|---|---|---|
-| the start | 7.02 | 1.18 | 1.18 | 0.09 | 0.09 |
-| octreg | 0.36 | | | | |
-| octreg's refinement (§4) alone | | 0.36 | | 0.36 | |
-| NiftyReg reg_aladin | 8.44 | 3.02 | 3.02 | 2.98 | 2.98 |
-| greedy | 14.32 | 11.32 | 1.55 | 7.42 | 0.62 |
-| elastix | 7.50 | 4.05 | no transform | 4.04 | no transform |
-| ANTs | 9.28 | 0.84 | 0.82 | 0.52 | 0.35 |
-| mri_robust_register | 13.31 | 11.09 | 11.60 | 10.40 | 10.47 |
-| mri_coreg | 9.25 | 5.87 | 5.90 | 5.91 | 6.09 |
-| FLIRT | 17.26 | 17.83 | 17.93 | 20.19 | 16.72 |
-| SynthMorph | 16.49 | 9.80 | | 11.06 | |
-| FLIRT, its search over ±180° | 18.60 | | | | |
-| ANTs, antsAI start | 16.96 | | | | |
-| greedy, its search | 23.95 | | | | |
+| method | header orientation | near R | at R |
+|---|---|---|---|
+| the start | 7.02 | 1.18 | 0.09 |
+| octreg | 0.36 | | |
+| octreg's refinement (§4) alone | | 0.36 | 0.36 |
+| NiftyReg reg_aladin | 8.44 | 3.02 | 2.98 |
+| greedy | 14.32 | 11.32 | 7.42 |
+| elastix | 7.50 | 4.05 | 4.04 |
+| ANTs | 9.28 | 0.84 | 0.52 |
+| mri_robust_register | 13.31 | 11.09 | 10.40 |
+| mri_coreg | 9.25 | 5.87 | 5.91 |
+| FLIRT | 17.26 | 17.83 | 20.19 |
+| SynthMorph | 16.49 | 9.80 | 11.06 |
+| FLIRT, its search over ±180° | 18.60 | | |
+| ANTs, antsAI start | 16.96 | | |
+| greedy, its search | 23.95 | | |
 
 Median distance from R (mm) of standard tools at their documented settings on the ten crops of 10° FLASH with a 3 mm margin.
 The header orientation is that of the file headers, turned 122° from R, and each tool starts from it with its own
 initialisation. Near R is R turned 10° and shifted 1 mm, and at R is R itself, each as the closest shear-free pose. The first
-row is each start itself, for the header orientation with the image box centres aligned. The moving mask is the test's
-specimen mask, which SynthMorph does not take and NiftyReg 2.1.2 ignores.
-
-Started at R, four results differ by less than 0.3 mm in distance from R, so the vessel distance compares them. It is 0.155
-mm for octreg's refinement alone, 0.193 mm for ANTs, and 0.170 and 0.183 mm for ANTs and greedy with the moving mask.
-[tables.md](bench/results/I46/tables.md) gives every number and [bench/i46/README.md](bench/i46/README.md) the protocol.
+row is each start itself, for the header orientation with the image box centres aligned.
+[tables.md](bench/results/I46/tables.md) gives every number, also with the test's specimen mask as the tools' moving mask,
+and [bench/i46/README.md](bench/i46/README.md) the protocol.
 
 ### Ablations
 
-Each variant of `bench/ablate.py` changes one thing in the method or its input. The table gives medians over the same ten
-crops.
+Each variant of `bench/ablate.py` changes one thing in the method or its input. The table gives the median distance from R
+over the same ten crops for the variants that change it by more than the test resolves.
 
-| variant | distance from R (mm) | vessel distance (mm) |
-|---|---|---|
-| octreg | 0.36 | 0.155 |
-| no orientation search | 6.53 | 0.243 |
-| no refinement (the first search pose) | 0.87 | 0.214 |
-| only the first search pose refined | 0.36 | 0.155 |
-| signed gradients instead of the tensor | 1.28 | 0.202 |
-| the same, OCT intensities negated | 8.82 | 0.279 |
-| no scale and shear prior | 0.47 | 0.148 |
-| prior weight λ = 0.5 | 0.36 | 0.150 |
-| prior weight λ = 8 | 0.37 | 0.161 |
-| rigid refinement | 0.38 | 0.162 |
-| trace-free tensor n nᵀ − \|n\|² I / 3 | 0.38 | 0.159 |
-| F without the mean subtraction | 0.34 | 0.151 |
-| search gradients over the whole specimen mask, not only 0.8 mm inside it | 0.36 | 0.155 |
-| MRI divided by its Gaussian blur | 0.35 | 0.153 |
-| specimen mask from the signal threshold alone | 0.35 | 0.154 |
-| OCT voxel size 5 % too large | 0.42 | 0.163 |
-| OCT voxel size 5 % too small | 0.48 | 0.173 |
-| OCT mirrored along one axis | 7.25 | 0.236 |
+| variant | distance from R (mm) |
+|---|---|
+| octreg | 0.36 |
+| no orientation search | 6.53 |
+| no refinement (the first search pose) | 0.87 |
+| signed gradients instead of the tensor | 1.28 |
+| the same, OCT intensities negated | 8.82 |
+| OCT mirrored along one axis | 7.25 |
 
-With the search gradients over the whole specimen mask, two of the ten crops end 9.42 and 11.61 mm from R. The outline
-term is not computed on any of the ten crops, whose MRI is all tissue. [bench/README.md](bench/README.md) shows every
-variant on I58.
+With the search gradients over the whole specimen mask, not only 0.8 mm inside it, two of the ten crops end 9.42 and
+11.61 mm from R. For the other eleven variants ([tables.md](bench/results/I46/tables.md#ablation)), the distance from R
+differs from octreg's by at most 0.14 mm on every crop. The outline term is not computed on these crops, whose MRI is
+all tissue, so its variants are shown on I58 only ([bench/README.md](bench/README.md)).
 
 ## Reproducing the results
 
