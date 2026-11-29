@@ -36,24 +36,18 @@ DEFAULTS = json.loads(json.dumps(Params().to_dict()))      # as variant.json sto
 
 I58 = REPO / "bench" / "results" / "I58"
 MAIN = ["octreg" if sub.startswith("RUN/") else "_".join(sub.split("/")[1:]) for _, sub in AFFINE]
-HEAD = ["| method | run | setting | start | scale per OCT axis | det | rotation from the header (°) | wall time | hardware |",
-        "|---|---|---|---|---|---|---|---|---|"]
+HEAD = ["| method | run | setting | start | scale per OCT axis | det | rotation from the header (°) |",
+        "|---|---|---|---|---|---|---|"]
 INTRO = ("The pair has no reference registration, and BASELINES.md shows the overlays. "
          "Scale per OCT axis: the length of the transform applied to a unit step along each array axis "
          "of the OCT header (1 = voxel size kept). det: the determinant of its 3x3 (1 = volume kept). Rotation from the "
          "header: the angle of the rotation part of the transform from the header orientation, that of the first row. The "
          "summary JSON next to this table also holds each transform, the shift of the OCT box centre from the start (mm) "
-         "and the correlation and support Dice of its check (rundir.py). Wall times as each run recorded them. octreg's is "
-         "the sum of its §1 to §4 step times in result.json. FLIRT's main run has both headers scaled x10, because its "
+         "and the correlation and support Dice of its check (rundir.py). FLIRT's main run has both headers scaled x10, "
+         "because its "
          "schedule resamples the images to fixed voxel sizes in mm, and its run on the unscaled headers is "
          "flirt_search_native.")
 MAIN_TITLE = "Main: each tool at the setting its documentation gives (FLIRT with both headers scaled x10)"
-
-
-def wall(s):
-    if s is None:
-        return ""
-    return f"{s:.0f} s" if s < 120 else f"{s / 60:.0f} min" if s < 7200 else f"{s / 3600:.1f} h"
 
 
 def note(notes, run):
@@ -66,7 +60,7 @@ def note(notes, run):
 def line(r, n):
     sc = " / ".join(f"{x:.2f}" for x in r["scale_per_oct_axis"])
     return (f"| {n['tool']} | `{r['run']}` | {n['setting']} | {n['start']} | {sc} | {r['det']:.2f} | "
-            f"{r['rotation_from_header_deg']:.1f} | {wall(r.get('wall_s'))} | {r.get('hardware', '')} |")
+            f"{r['rotation_from_header_deg']:.1f} |")
 
 
 def table(rows, notes):

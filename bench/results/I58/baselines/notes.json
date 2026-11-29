@@ -33,17 +33,17 @@
   "elastix_center": {
    "tool": "elastix 5.3.1",
    "setting": "model-zoo Parameters_Rigid then Parameters_Affine (AdvancedMattesMutualInformation), no mask",
-   "start": "geometric centres (GeometricalCenter)"
+   "start": "image centres (GeometricalCenter)"
   },
   "elastix_cog": {
    "tool": "elastix 5.3.1",
    "setting": "as elastix_center",
-   "start": "centres of gravity (CenterOfGravity)"
+   "start": "centres of mass (CenterOfGravity)"
   },
   "elastix_cog_fov": {
    "tool": "elastix 5.3.1",
    "setting": "as elastix_center, with the OCT FOV mask",
-   "start": "centres of gravity"
+   "start": "centres of mass"
   },
   "flirt_search_x10": {
    "tool": "FSL FLIRT 6.0.7.23",
@@ -93,12 +93,12 @@
   "mri_coreg_default": {
    "tool": "FreeSurfer 8.2.0 mri_coreg",
    "setting": "NMI, --dof 6 then --dof 12 --init-reg, tool defaults",
-   "start": "volume centres + the default brute-force search"
+   "start": "image centres + the default brute-force search"
   },
   "mri_coreg_default_movmask": {
    "tool": "FreeSurfer 8.2.0 mri_coreg",
    "setting": "as mri_coreg_default, with --mov-mask (OCT FOV)",
-   "start": "volume centres + brute-force search"
+   "start": "image centres + brute-force search"
   },
   "mri_coreg_regheader": {
    "tool": "FreeSurfer 8.2.0 mri_coreg",
@@ -133,7 +133,7 @@
   "niftyreg_nac": {
    "tool": "NiftyReg 2.1.2 reg_aladin",
    "setting": "defaults",
-   "start": "header origin (-nac)"
+   "start": "header alignment (-nac)"
   },
   "synthmorph_affine": {
    "tool": "FreeSurfer 8.2.0 mri_synthmorph",

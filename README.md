@@ -175,6 +175,11 @@ A serial-sectioning OCT block is imaged one slab at a time. Each slab is a volum
 imaged before the next cut. When the imaging window reaches deeper than the cut step, neighbouring slabs image some of the
 same tissue. tilestack matches that tissue and moves every slab and its tiles into one frame.
 
+<img src="docs/figures/tilestack/overlap.png" width="700" alt="three slabs seen from the side, a match and the volume">
+
+Three consecutive slabs seen from the side, each imaged from its own cut downwards (left). The same tissue in slabs s, s+1
+and s+2 is a match (orange), and the volume takes each depth from the slab imaged closest to its cut (right).
+
 ### Method
 
 A point (x, y, z) of slab s, with n the tile that holds it, is placed at
@@ -183,6 +188,11 @@ $$(X, Y, Z) = (x, y, z) + a_s + f_s(x, y) + e_s[n].$$
 
 The translation a_s takes up the stage step and block motion, and the tile translation e_s[n] stitching errors. The cubic
 B-spline f_s (Rueckert et al., 1999) takes up smooth deformation and tilt. Each part acts in-plane and in depth.
+
+<img src="docs/figures/tilestack/placement.png" width="700" alt="the tiles of one slab and the three parts of the placement">
+
+The tiles of one slab in the x-y plane (top) and the x-z plane (bottom), and how each part of the placement moves them
+from the dashed grey position.
 
 - The cut surface of each slab lies where the log of the scattering coefficient mu_s steps up most with depth.
 - Patches just under the cut surface of each slab are found in the deeper planes of the slabs before it by phase
