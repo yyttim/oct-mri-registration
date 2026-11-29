@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (CONDITIONS, FLIPS, OCT, PRIMARY, RESULTS, SEEDS, TIERS, crop_file, crop_name, distance,  # noqa: E402
+from common import (CONDITIONS, FLIPS, OCT, PRIMARY, RESULTS, SEEDS, crop_file, crop_name, distance,  # noqa: E402
                     error, label_fit, reference, rigid_fit, rotation)
 from analyses import N_RANDOM, SEED  # noqa: E402
 from baselines import NEAR_DEG, NEAR_MM, NEAR_SEED  # noqa: E402
@@ -83,9 +83,6 @@ def tails(rows):
     return f"{fmt(med([x['p95_mm'] for x in rows]))} / {fmt(med([x['max_mm'] for x in rows]))}"
 
 
-def vessels(rows):
-    """The vessel distance, median over rows."""
-    return fmt(med([x["vessel_median_mm"] for x in rows if x.get("vessel_median_mm") is not None]), 3)
 
 
 def ranks(rows):
@@ -117,30 +114,14 @@ def start_pose(crop):
     return error(header_start(vm.affine, vm.shape, vo.affine, vo.shape))
 
 
-def vessel_text(v):
-    """The vessel distance of R, of L and of R moved, over the labels R places inside (reference_check.py vessels)."""
-    score = lambda x: f"{x['vessel_median_mm']:.3f} mm (mean {x['vessel_mean_mm']:.3f} mm)"
-    m = v["moved"]
-    shifts = ", ".join(f"{x['mean']['vessel_median_mm']:.3f} mm at {k} mm" for k, x in m["shift_mm"].items())
-    turns = ", ".join(f"{x['z']['vessel_median_mm']:.3f} mm at {k}°" for k, x in m["rotation_deg"].items())
-    tilts = ", ".join(f"{x['x']['vessel_median_mm']:.3f} mm at {k}°" for k, x in m["rotation_deg"].items())
-    scales = ", ".join(f"{x['vessel_median_mm']:.3f} mm at a depth scale of {k}" for k, x in m["depth_scale"].items())
-    return ("Vessel distance (common.vessel_score): the distance of the MRI vessel labels placed in the OCT tissue to the nearest "
-            f"OCT vessel, median over the labels, is {score(v['reference'])} for R and {score(v['A12'])} for L. Over the "
-            f"{m['labels']} labels R places inside, R moved gives: shifted along an OCT axis (mean over the six directions) "
-            f"{shifts}, turned about the depth axis {turns}, turned about an in-plane axis {tilts}, and {scales}.")
-
-
 def reference_section(ref, ctx):
     a = ref["labels"]["A12"]
     th = " / ".join(f"{t['mean_mm']:.2f}" for t in a["by_depth_third"])
     out = ["## Reference", ""] + para(
         "R is the authors' registration, from the OCT world to the MRI world in the test's OCT frame. The label-only fit "
-        f"L (reference_check.py, an affine fitted to the vessels alone) lies {a['mean_mm']:.3f} mm from R on average "
-        f"(p95 {a['p95_mm']:.2f} mm, rotation {a['rotation_deg']:.2f}°), {th} mm in the upper, middle and deepest third "
-        f"of the OCT depth, so distances below {TIERS[0]:.2f} mm are not interpreted.")
-    if "vessels" in ref:
-        out += para(vessel_text(ref["vessels"]))
+        f"L (reference_check.py, an affine fitted to the vessel labels alone) lies {a['mean_mm']:.3f} mm from R on average "
+        f"(p95 {a['p95_mm']:.2f} mm, rotation {a['rotation_deg']:.2f}°), and {th} mm in the upper, middle and deepest "
+        f"third of the OCT depth.")
     return out + para("Grey/white contrast-to-noise ratio of the images inside the box of the OCT: " + ", ".join(
         f"{FLIPS[k][1]}° FLASH {v:.2f}" if k in FLIPS else f"T1 map {v:.2f}"
         for k, v in ctx["grey_white_cnr"].items() if k != "box_voxels") + ".")
@@ -149,18 +130,17 @@ def reference_section(ref, ctx):
 def octreg_section(rows, st):
     out = ["## octreg", ""] + para(
         "octreg at its default parameters on the released OCT, with its own specimen mask and MRI foreground (§1). The last "
-        "row repeats the first with the test's specimen mask as --oct-mask in place of octreg's own. p95 / max and the vessel "
-        "distance are medians over the runs of the row. The vessel distance is the median distance of the MRI vessel labels to the "
-        "nearest OCT vessel through the affine (common.vessel_score), the search rank the rank of the search pose that won "
-        "the refinement, with its number of runs.")
+        "row repeats the first with the test's specimen mask as --oct-mask in place of octreg's own. p95 / max are medians "
+        "over the runs of the row, and the search rank is the rank of the search pose that won the refinement, with its number "
+        "of runs.")
     out += ["| condition | distance from R, median (range) (mm) | p95 / max (mm) | from L, median (mm) "
-            "| rotation from R (°) | vessel distance (mm) | search rank |", "|---|---|---|---|---|---|---|"]
+            "| rotation from R (°) | search rank |", "|---|---|---|---|---|---|"]
     for im, cond, masked in conditions():
         r = [x for x in rows if x["image"] == im and x["cond"] == cond and x["oct_mask"] == masked]
         d = [x["mean_mm"] for x in r]
         out.append(f"| {label(im, cond, masked)} | {fmt(med(d))} ({rng(d)}) | {tails(r)} | "
                    f"{fmt(med([x['mean_L_mm'] for x in r if 'mean_L_mm' in x]))} | {rng([x['rotation_deg'] for x in r], 1)} | "
-                   f"{vessels(r)} | {ranks(r)} |")
+                   f"{ranks(r)} |")
     main = [x for x in rows if not x["oct_mask"]]
     axes = []
     for im in FLIPS:
@@ -262,26 +242,25 @@ def starts_section(st):
         "with the image box centres aligned, the search column the same for the search pose that won the refinement.")
     for group, pre in (("turned", ("i", "j", "k")), ("random", ("rand",))):
         r = [x for x in st if x["start"].startswith(pre)]
-        out += para(f"{group.capitalize()} starts: distance from R {rng([x['mean_mm'] for x in r])} mm, "
-                    f"rotation {rng([x['rotation_deg'] for x in r], 1)}°.")
+        out += para(f"From the {group} starts octreg ends {rng([x['mean_mm'] for x in r])} mm and "
+                    f"{rng([x['rotation_deg'] for x in r], 1)}° from R.")
     out += ["| start | the start: distance from R (mm), rotation (°) | the search pose: distance from R (mm), rotation (°) "
-            "| octreg (mm) | p95 / max (mm) | vessel distance (mm) | search rank |", "|---|---|---|---|---|---|---|"]
+            "| octreg (mm) | p95 / max (mm) | search rank |", "|---|---|---|---|---|---|"]
     for x in st:
         s, q = x["start_pose"], x["search"]
         out.append(f"| {x['start']} | {s['mean_mm']:.1f}, {s['rotation_deg']:.0f} | {q['mean_mm']:.2f}, "
-                   f"{q['rotation_deg']:.1f} | {x['mean_mm']:.2f} | {tails([x])} | {vessels([x])} | {x['search_rank']} |")
+                   f"{q['rotation_deg']:.1f} | {x['mean_mm']:.2f} | {tails([x])} | {x['search_rank']} |")
     return out
 
 
-TOOL_HEAD = ["| method | setting | distance from R, median (range) (mm) | vessel distance (mm) | runs without a transform |",
-             "|---|---|---|---|---|"]
+TOOL_HEAD = ["| method | setting | distance from R, median (range) (mm) | runs without a transform |",
+             "|---|---|---|---|"]
 
 
 def tool_row(method, setting, r):
     """One row of TOOL_HEAD over the runs r."""
     d = [dist(x) for x in r]
-    return (f"| {method} | {setting} | {fmt(med(d))} ({rng(d)}) | "
-            f"{vessels(r) if any('vessel_median_mm' in x for x in r) else ''} | {sum('mean_mm' not in x for x in r)} |")
+    return f"| {method} | {setting} | {fmt(med(d))} ({rng(d)}) | {sum('mean_mm' not in x for x in r)} |"
 
 
 def tools_section(rows, bl, bls):
@@ -441,22 +420,19 @@ def ablation_section(abl, rows):
     out = ["## Ablation", ""] + para(
         "bench/ablate.py: the method with one change, on the C3 crops of the 10° FLASH, on the released OCT with octreg's own "
         "masks as in the main runs (analyses.py). The difference is the variant's distance from R minus the method's on the "
-        "same crop. The variants of the outline are shown on I58 (bench/README.md). The vessel column gives the median "
-        "distance of the MRI vessel labels to the nearest OCT vessel through the affine (common.vessel_score), median over "
-        "the crops.")
-    out += ["| variant | change | distance from R, median (range) (mm) | difference, median (range) (mm) "
-            "| vessel distance (mm) |", "|---|---|---|---|---|"]
+        "same crop. The variants of the outline are shown on I58 (bench/README.md).")
+    out += ["| variant | change | distance from R, median (range) (mm) | difference, median (range) (mm) |",
+            "|---|---|---|---|"]
     crops = sorted({x["crop"] for x in abl})
     base = [main[c] for c in crops if c in main]
     out.append(f"| octreg | the method | {fmt(med([x['mean_mm'] for x in base]))} "
-               f"({rng([x['mean_mm'] for x in base])}) | | {vessels(base)} |")
+               f"({rng([x['mean_mm'] for x in base])}) | |")
     for v in dict.fromkeys(x["variant"] for x in abl):
         r = [x for x in abl if x["variant"] == v]
         d = [dist(x) for x in r]
         diff = [dist(x) - main[x["crop"]]["mean_mm"] for x in r if x["crop"] in main and "mean_mm" in x]
         change = CHANGES[v].replace("|", r"\|")                      # | would end the table cell
-        out.append(f"| {v} | {change} | {fmt(med(d))} ({rng(d)}) | {fmt(med(diff), 3)} ({rng(diff, 3)}) | "
-                   f"{vessels(r)} |")
+        out.append(f"| {v} | {change} | {fmt(med(d))} ({rng(d)}) | {fmt(med(diff), 3)} ({rng(diff, 3)}) |")
     return out
 
 
@@ -476,7 +452,7 @@ def main():
     out = ["# I46: results", ""] + para(
         "Generated by bench/i46/summarise.py from the JSON files next to this one, and for the start rows, the scales of R "
         "and the residual of L from the inputs of prepare.py. bench/i46/README.md describes the test. Distances are the mean "
-        "displacement over the OCT tissue from the authors' registration R, or from the label-only fit L where named. Medians "
+        "displacement over the test's specimen mask from the authors' registration R, or from the label-only fit L where named. Medians "
         "are over all runs of a row, the ten crops of a condition being shifted boxes around the same block. A run that ended "
         "without a readable transform (a tool error) counts as beyond every other.")
     out += reference_section(load("reference_check.json"), load("context.json"))

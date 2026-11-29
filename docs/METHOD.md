@@ -79,9 +79,9 @@ from §3 is refined on the base grid by minimising
 
 $$L = 1 - F + \lambda \Big(\sum_i \ell_i^2 + \sum_i h_i^2\Big), \qquad \lambda = 2.$$
 
-The λ term is a prior that the voxel sizes are right. Adam runs 150 iterations at each of σ = 0.6, 0.4 and 0.3 mm. Each pass
-starts at a step that moves the OCT grid corners by 0.06 mm, which a cosine schedule takes to zero. Of the poses within 10⁻⁵
-of the lowest final L, the one proposed first wins.
+The λ term is the scale and shear prior, since the voxel sizes and axes of both files are taken as right. Adam runs 150
+iterations at each of σ = 0.6, 0.4 and 0.3 mm. Each pass starts at a step that moves the OCT grid corners by 0.06 mm, which a
+cosine schedule takes to zero. Of the poses within 10⁻⁵ of the lowest final L, the one proposed first wins.
 
 ## Parameters
 

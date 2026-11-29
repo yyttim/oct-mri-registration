@@ -42,8 +42,8 @@ axis orientation chosen correlates the OCT best with each FLASH image, 0.39 with
 orientations. The placement chosen, svf.08 on OCT planes 0 to 32, puts the most OCT vessels within 0.15 mm of an MRI vessel
 label, 15.8 % against at most 5.9 %.
 
-R is the authors' registration, not ground truth. L, an affine fitted to the vessels alone (`labelfit.py`), lies 0.155 mm
-from R on average, 0.31 mm at the 95th percentile. Distances from R below about 0.3 mm are therefore not interpreted.
+R is the authors' registration, not ground truth. L, an affine fitted to the vessel labels alone (`labelfit.py`), lies
+0.155 mm from R on average.
 
 ## Inputs
 
@@ -114,10 +114,9 @@ The distance from R of a result T is the mean |Tx − Rx| over the tissue points
 are also stored. A median over runs is over the ten crops of a condition, a run without a transform counting as beyond every
 other.
 
-The vessel distance is the median distance from the MRI vessel labels, placed in the OCT by T⁻¹, to the nearest OCT vessel.
-Only labels more than 0.15 mm inside the test's specimen mask and within OCT planes 0 to 560 count. R was fitted in part to
-the vessels and L to them alone, while octreg does not use them. Where distances from R differ by less than about 0.3 mm, the
-vessel distance compares the results.
+The vessel distance, stored with each result, is the median distance from the MRI vessel labels, placed in the OCT
+by T⁻¹, to the nearest OCT vessel. Only labels more than 0.15 mm inside the test's specimen mask and within OCT planes
+0 to 560 count.
 
 ## Pictures
 
@@ -154,8 +153,8 @@ The commands run from the repository root, with the tools of [bench/baselines/IN
 ```
 export OCTREG_DANDI000026_DIR=/path/to/dandi-000026          # bench/paths.py gives the other roots
 bash bench/i46/fetch.sh                                       # needs the DANDI client (pip install dandi), curl and sha256sum
-python bench/i46/prepare.py                                   # inputs and crops -> crops.json, context.json
 python bench/i46/prepare.py --mask                            # the test's specimen mask octmask_24um.nii.gz, as committed
+python bench/i46/prepare.py                                   # inputs and crops -> crops.json, context.json
 python bench/i46/reference_check.py                           # the checks of the reference and L -> reference_check.json
 python bench/i46/prepare.py --context                         # context.json again, with the 4x4 of L
 python bench/i46/run.py                                       # 60 octreg runs, one at a time, scored -> octreg.json
