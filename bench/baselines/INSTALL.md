@@ -1,7 +1,7 @@
 # Installing the baseline tools
 
-The Linux tools run under WSL2 (Ubuntu 24.04) on Windows 11, and greedy under Python 3.13 on Windows. Each tool is its official
-release, unchanged.
+The Linux tools run under WSL2 (Ubuntu 24.04) on Windows 11, and greedy under Python 3.13 on Windows. Each tool is its
+official release, unchanged.
 
 | tool | version | route |
 |---|---|---|
@@ -12,13 +12,12 @@ release, unchanged.
 | FreeSurfer | 8.2.0 | official release, with `mri_robust_register`, `mri_coreg`, `mri_synthmorph`, `mri_vol2vol`, `lta_convert` |
 | greedy | 1.4.0 | `pip install picsl_greedy` (1.4.0.3) |
 
-NiftyReg 2.1.2 ignores the floating mask of `reg_aladin` (`-fmask`), so its runs with the mask give the same affine as those
-without. In this FreeSurfer build `mri_coreg --ras2ras` writes a voxel matrix under a RAS label, so `mri_coreg` runs with its
-default VOX2VOX output, which `lta_convert` converts.
+NiftyReg 2.1.2 ignores the floating mask of `reg_aladin` (`-fmask`), so masked and unmasked runs give the same affine.
+In this FreeSurfer build `mri_coreg --ras2ras` writes a voxel matrix under a RAS label, so `mri_coreg` runs with its
+default VOX2VOX output and `lta_convert` converts it.
 
-The run scripts of the Linux tools are written by `i58/runs.py` (I58) and `standard_tools.py` (I46). They source
-`~/baselines/tools/env.sh` for ANTs, elastix, NiftyReg and FSL, or `~/baselines/fs_env.sh` for FreeSurfer, both in the WSL
-home on Windows. Any content of the two files that sets up the same programs and variables serves as well.
+`i58/runs.py` (I58) and `standard_tools.py` (I46) write run scripts that source `~/baselines/tools/env.sh` for ANTs,
+elastix, NiftyReg and FSL, and `~/baselines/fs_env.sh` for FreeSurfer, both in the WSL home.
 
 ```bash
 # ~/baselines/tools/env.sh
