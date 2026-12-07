@@ -101,7 +101,7 @@ middle plane of the window is positive.
 The cut surface lies where log10 mu_s steps up most, over three planes either side. Outliers take the median of their
 3 × 3 neighbourhood.
 
-### Correspondences
+### Matches
 
 Three-plane patches of the newer slab are found in the older slab by phase correlation. They start 0.08 to 0.40 mm under
 the cut surface and end no deeper than `deep_mm`. A coarse pass with 2.56 mm patches finds the pair's in-plane shift and

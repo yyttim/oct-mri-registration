@@ -112,7 +112,7 @@ def iter_planes(vol: Volume):
         dt, off, slope, inter = img.header.get_data_dtype(), int(img.dataobj.offset), float(img.dataobj.slope), float(img.dataobj.inter)
         nbytes = ni * nj * dt.itemsize
         with (gzip.open if vol.path.lower().endswith(".gz") else open)(vol.path, "rb") as f:
-            f.read(off)  # nibabel resets vox_offset to 0 in .gz headers, dataobj.offset is right
+            f.read(off)  # a loaded nibabel header has vox_offset 0, dataobj.offset is the file's
             for k in range(nk):
                 buf = f.read(nbytes)
                 if len(buf) != nbytes:

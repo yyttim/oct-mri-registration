@@ -1,4 +1,4 @@
-"""The §2 structure similarity (octreg.features) and the §4 refinement on synthetic volumes."""
+"""The §2 similarity F (octreg.features) and the §4 refinement on synthetic volumes."""
 import dataclasses
 
 import numpy as np
@@ -125,7 +125,7 @@ def test_no_overlap_gives_a_finite_gradient():
     Tt = torch.tensor(far @ T, dtype=torch.float32, requires_grad=True)
     F = score(Tt, OCTTemplate(o, mo, A_O, 0.3, eroded(mo, 0.8, H), device="cpu"), MRITensors(*mri, 0.3, "cpu"))
     F.backward()
-    assert float(F) == 0.0 and bool(torch.isfinite(Tt.grad).all()) and float(Tt.grad.abs().max()) == 0.0
+    assert float(F.detach()) == 0.0 and bool(torch.isfinite(Tt.grad).all()) and float(Tt.grad.abs().max()) == 0.0
 
 
 def test_refine_recovers_offset_pose():

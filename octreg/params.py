@@ -1,4 +1,4 @@
-"""The method constants of octreg in one frozen dataclass. Lengths in mm."""
+"""The parameters of octreg in one frozen dataclass. Lengths in mm."""
 from __future__ import annotations
 
 import dataclasses
@@ -8,10 +8,10 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Params:
-    """Method constants. Variants via dataclasses.replace or from_dict."""
+    """The method parameters. Variants via dataclasses.replace or from_dict."""
     # grids
     search_mm: float = 0.6                    # orientation search
-    base_mm: float = 0.15                     # refinement
+    base_mm: float = 0.15                     # MRI foreground and refinement
     fine_mm: float = 0.04                     # OCT specimen mask
     # masks (§1)
     valley_ratio: float = 0.5                 # MRI histogram valley / smaller neighbouring peak must be below this
