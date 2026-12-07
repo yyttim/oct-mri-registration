@@ -1,5 +1,5 @@
-"""Correspondences between neighbouring slabs inside their depth overlap, by batched phase correlation on the GPU
-(docs/TILESTACK.md, Correspondences). A match says that the centre (zB, yB, xB) of a patch of slab t (B, newer) and the
+"""Matches between neighbouring slabs inside their depth overlap, by batched phase correlation on the GPU
+(docs/TILESTACK.md, Matches). A match says that the centre (zB, yB, xB) of a patch of slab t (B, newer) and the
 point (zA, yA, xA) of slab s (A, older) show the same tissue.
 """
 import os
@@ -46,7 +46,7 @@ def _stacks(L, z0, y0, x0, b):
 
 def _upsampled(Rs, iy, ix, b, up, half):
     """Correlation on a fine grid (step 1/up, +-half pixels) around integer peaks (iy, ix), computed directly from the
-    half spectra Rs (n, b, b // 2 + 1) by matrix-multiply DFT (Guizar-Sicairos 2008): (n, m, m) and the offsets t."""
+    half spectra Rs (n, b, b // 2 + 1) by matrix-multiply DFT (Guizar-Sicairos et al. 2008): (n, m, m) and the offsets t."""
     t = torch.arange(-half, half + 1e-6, 1.0 / up, device=dev)
     ky = torch.fft.fftfreq(b, device=dev) * b
     kx = torch.arange(b // 2 + 1, device=dev).float()
@@ -148,7 +148,7 @@ def keep(c, g):
 
 
 def match_pair(s, t, LA=None, LB=None, out=None):
-    """Dense correspondences between slab s (A) and slab t > s (B). LA, LB: log mu_s on the GPU (loaded if None).
+    """Dense matches between slab s (A) and slab t > s (B). LA, LB: log mu_s on the GPU (loaded if None).
     Raises NoOverlap when the two slabs share no tissue."""
     if out and os.path.exists(out):
         return dict(np.load(out))

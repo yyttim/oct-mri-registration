@@ -1,4 +1,4 @@
-"""Joint placement of all slabs and their mosaic tiles from the correspondences (docs/TILESTACK.md, Placement). The
+"""Joint placement of all slabs and their mosaic tiles from the matches (docs/TILESTACK.md, Placement). The
 in-plane and the depth residuals enter two robust least-squares problems with one design, the L1 penalties by reweighted
 least squares. The mean translation of the slabs is held at zero, and the ridge settles the field they share.
 """
@@ -22,7 +22,7 @@ def _b3(u):
 
 
 class Spline:
-    """Cubic B-spline on the slab field with control spacing G pixels (Rueckert et al. 1999)."""
+    """Cubic B-spline over the in-plane working grid with control spacing G pixels (Rueckert et al. 1999)."""
 
     def __init__(self, G):
         self.G = G
@@ -135,7 +135,7 @@ def solve(m, lay, slabs, huber=HUBER, lam_tile=LAM_TILE, lam_fuse=LAM_FUSE, eps=
 
 
 def displacement(sol, lay, s, x, y):
-    """Displacement (u, v, w) of raw points of slab s, w the depth offset: pixels and planes."""
+    """Displacement (u, v, w) of unplaced points of slab s, w the depth offset: pixels and planes."""
     k = sol["slabs"].index(s)
     x, y = np.asarray(x, float), np.asarray(y, float)
     a = sol["aff"][k]; e = sol["tiles"][k][lay.cell(x, y, s)]

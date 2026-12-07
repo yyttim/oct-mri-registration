@@ -42,7 +42,8 @@ if not np.isclose(RES_MM[1], RES_MM[2], rtol=1e-6) or not np.isclose(FACTOR[0] *
 NP, NY, NX = (n // f for n, f in zip(SHAPE, FACTOR))   # the working grid: planes of the window, in-plane size
 MARGIN, DEEP, DEEP_A = (int(round(float(BLOCK[k]) / VOX)) for k in ("margin_mm", "deep_mm", "deep_a_mm"))
 if DEEP_A + 2 >= NP:
-    raise ValueError(f"deep_a_mm ({BLOCK['deep_a_mm']}) reaches the end of the imaging window ({NP * VOX:g} mm)")
+    raise ValueError(f"deep_a_mm ({BLOCK['deep_a_mm']}) must lie above the last two planes of the window, at most "
+                     f"{(NP - 3) * VOX:g} mm")
 MATCH_MM = (0.08, 0.16, 0.24, 0.32, 0.40)     # depths under the newer slab's cut surface that the matcher reads
 PAD = int(round(0.64 / VOX))                   # in-plane margin of the output grid around the slab files, working pixels
 SURFACE_TOL = round(0.06 / VOX, 6)             # planes a pixel's cut surface may lie off its 3 x 3 neighbourhood's median
@@ -118,4 +119,3 @@ def geometry(s):
         np.savez_compressed(path, surf=surf, valid=valid)
     z = np.load(path)
     return z["surf"], z["valid"]
-

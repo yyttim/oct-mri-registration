@@ -1,4 +1,4 @@
-"""The registration of the slabs of a block (python -m tilestack): the tile layout, the correspondences of every pair of
+"""The registration of the slabs of a block (python -m tilestack): the tile layout, the matches of every pair of
 slabs up to data.NEIGHBOURS apart (cached), the placement, then the registered volume with its source map, the warps and
 run.json.
 """

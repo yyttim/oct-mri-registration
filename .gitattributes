@@ -1,0 +1,2 @@
+*.sh text eol=lf
+bench/i46/checksums.txt text eol=lf
