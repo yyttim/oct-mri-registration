@@ -40,7 +40,7 @@ shows the main run of each tool. [affine.md](../results/I58/baselines/affine.md)
 | `convert_affines.py` | each tool's transform file as one 4×4 from the OCT world to the MRI world (NIfTI RAS mm) |
 | `rundir.py` | `init` makes an octreg run directory from a 4×4. `check` compares octreg's resampling through it with the tool's own |
 | `evaluate_runs.py` | each run's `oct_in_mri.nii.gz` by octreg's resampler and its row of `summary_affine.json`, for runs with a passing check |
-| `summarise.py` | `affine.md` from `summary_affine.json` and `notes.json`, a copy of `summary_affine.json` beside it, and `ablation.json`, `ablation/no_outline.json` and `search.md` of `bench/results/I58` |
+| `summarise.py` | `affine.md` from `summary_affine.json` and `notes.json`, a copy of `summary_affine.json` beside it, and `result.json`, `ablation.json`, `ablation/no_outline.json` and `search.md` of `bench/results/I58` |
 | `standard_tools.py` | the tools and settings of the I46 test with their scripts, conversion and check, for `bench/i46/baselines.py` |
 | `elastix_defaults/` | the model-zoo rigid and affine parameter files of elastix, used by `i58/runs.py` and `standard_tools.py` |
 

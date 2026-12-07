@@ -2,6 +2,7 @@
 """The tables of the I58 results: the baseline comparison from the summary JSON file, and the ablation runs.
 
     python bench/baselines/summarise.py [--affine SUMMARY.json] [--notes NOTES.json] [--out DIR] [--ablation DIR]
+                                        [--octreg-run DIR]
 
 Writes DIR/affine.md (default bench/results/I58/baselines/) from SUMMARY.json, the summary JSON of
 bench/baselines/evaluate_runs.py, and copies SUMMARY.json next to it as summary_affine.json. NOTES.json (default
@@ -9,7 +10,8 @@ bench/results/I58/baselines/notes.json) gives, under its key affine, the tool, v
 table has the main runs, one per tool at the setting its documentation gives (the panels of AFFINE in bench/figures.py),
 and, when there are more, a supplement with every stored run.
 
-When --ablation (default <project root>/bench_runs/I58/ablation) exists, its bench/ablate.py runs, subfolders included,
+With --octreg-run (default <project root>/bench_runs/I58/octreg), bench/results/I58/result.json is the result.json of
+that run with the input paths cut to file names. When --ablation (default <project root>/bench_runs/I58/ablation) exists, its bench/ablate.py runs, subfolders included,
 give bench/results/I58/ablation.json with the pose and the search candidates of every run. They also give
 bench/results/I58/ablation/no_outline.json, the result.json of the no_outline run with the input paths cut to file names.
 search.md in bench/results/I58 comes from result.json and ablation.json there. It lists the candidates of the orientation
@@ -150,6 +152,8 @@ def main():
     ap.add_argument("--out", type=Path, default=I58 / "baselines")
     ap.add_argument("--ablation", type=Path, default=BENCH_RUNS / "I58" / "ablation",
                     help="the bench/ablate.py runs of the I58 pair, for ablation.json and search.md")
+    ap.add_argument("--octreg-run", type=Path, default=BENCH_RUNS / "I58" / "octreg",
+                    help="the octreg run of the I58 pair, for result.json")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     notes = json.loads(a.notes.read_text(encoding="utf-8"))
@@ -158,6 +162,10 @@ def main():
     if a.affine.resolve() != (a.out / "summary_affine.json").resolve():
         shutil.copy(a.affine, a.out / "summary_affine.json")
     print(f"affine: {len(rows)} rows -> {a.out / 'affine.md'}")
+    if (a.octreg_run / "result.json").is_file():
+        res = cut_paths(json.loads((a.octreg_run / "result.json").read_text(encoding="utf-8")))
+        (I58 / "result.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+        print(f"result: -> {I58 / 'result.json'}")
     if a.ablation.is_dir():
         abl = ablation_rows(a.ablation)
         missing = sorted(set(VARIANTS) - {r["run"] for r in abl})
