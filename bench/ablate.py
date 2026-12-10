@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ablation of octreg on one pair: each variant changes one function or Params value, or the OCT it is given.
+"""Ablation of octreg on one pair: each variant changes one thing in the method or its input, two for signed_neg.
 
     python bench/ablate.py OCT MRI -o OUT [--oct-mask MASK] [--oct-spacing-um Z,Y,X] [--only A,B] [--turn RX,RY,RZ]
                            [--start FILE] [--params F] [--device cuda]

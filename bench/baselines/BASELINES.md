@@ -6,22 +6,18 @@ the MRI crop. The moving image is the 20 µm OCT box-averaged to 0.08 mm. The ta
 documented setting, and [affine.md](../results/I58/baselines/affine.md) lists every stored run. The pair has no reference
 registration.
 
-Scale per OCT axis is the length of a unit step along OCT array axes i, j and k after the affine. The sectioning axis is k.
-A determinant (det) of 1 means the affine keeps the volume. Rotation is the angle of its rotation part from the header
-orientation.
-
-| method | run | setting | start | scale per OCT axis | det | rotation from the header (°) |
-|---|---|---|---|---|---|---|
-| image box centres aligned (the start) | `reference_centres` | not a registration: the OCT translated so that the centres of the two image boxes coincide, header orientation kept | image box centres aligned | 1.00 / 1.00 / 1.00 | 1.00 | 0.0 |
-| octreg | `octreg` | default parameters | own orientation search (8,000 rotations) inside the MRI crop | 0.96 / 0.95 / 0.97 | 0.88 | 11.1 |
-| NiftyReg 2.1.2 reg_aladin | `niftyreg_center` | defaults: symmetric block matching, rigid then affine | image centres (default) | 0.97 / 0.96 / 0.98 | 0.91 | 11.6 |
-| greedy 1.4.0 | `greedy_centers` | NMI, -dof 6 then -dof 12, -n 100x50x10, no mask | image centres (-ia-image-centers) | 1.19 / 0.93 / 0.90 | 0.91 | 9.7 |
-| elastix 5.3.1 | `elastix_center` | model-zoo Parameters_Rigid then Parameters_Affine (AdvancedMattesMutualInformation), no mask | image centres (GeometricalCenter) | 0.92 / 0.84 / 0.97 | 0.74 | 1.7 |
-| FreeSurfer 8.2.0 mri_robust_register | `mri_robust_register_default_com` | --cost NMI, rigid then --affine --ixform, tool defaults | centres of mass (default) | 0.99 / 1.00 / 1.07 | 1.06 | 1.2 |
-| ANTs 2.6.5 | `ants_com` | antsRegistrationSyN.sh -t a: rigid then affine, Mattes MI, the script's large-image schedule, no mask | centres of mass (script default) | 0.86 / 0.62 / 0.92 | 0.49 | 3.7 |
-| FreeSurfer 8.2.0 mri_coreg | `mri_coreg_default` | NMI, --dof 6 then --dof 12 --init-reg, tool defaults | image centres + the default brute-force search | 0.92 / 0.81 / 1.00 | 0.74 | 9.3 |
-| FSL FLIRT 6.0.7.23 | `flirt_search_x10` | normmi, -dof 6 then -dof 12 -nosearch, both headers scaled x10 | FLIRT default rotation search (±90°, coarse 60°, fine 18°) | 0.76 / 0.76 / 0.67 | 0.39 | 163.9 |
-| FreeSurfer 8.2.0 mri_synthmorph | `synthmorph_affine` | register -m affine as documented. A model of 1 mm whole-brain images, run on a 0.08 mm block | none (the network predicts the affine) | 0.82 / 0.62 / 1.20 | 0.49 | 31.3 |
+| method | run | setting | start |
+|---|---|---|---|
+| image box centres aligned (the start) | `reference_centres` | not a registration: the OCT translated so that the centres of the two image boxes coincide, header orientation kept | image box centres aligned |
+| octreg | `octreg` | default parameters | own orientation search (8,000 rotations) inside the MRI crop |
+| NiftyReg 2.1.2 reg_aladin | `niftyreg_center` | defaults: symmetric block matching, rigid then affine | image centres (default) |
+| greedy 1.4.0 | `greedy_centers` | NMI, -dof 6 then -dof 12, -n 100x50x10, no mask | image centres (-ia-image-centers) |
+| elastix 5.3.1 | `elastix_center` | model-zoo Parameters_Rigid then Parameters_Affine (AdvancedMattesMutualInformation), no mask | image centres (GeometricalCenter) |
+| FreeSurfer 8.2.0 mri_robust_register | `mri_robust_register_default_com` | --cost NMI, rigid then --affine --ixform, tool defaults | centres of mass (default) |
+| ANTs 2.6.5 | `ants_com` | antsRegistrationSyN.sh -t a: rigid then affine, Mattes MI, the script's large-image schedule, no mask | centres of mass (script default) |
+| FreeSurfer 8.2.0 mri_coreg | `mri_coreg_default` | NMI, --dof 6 then --dof 12 --init-reg, tool defaults | image centres + the default brute-force search |
+| FSL FLIRT 6.0.7.23 | `flirt_search_x10` | normmi, -dof 6 then -dof 12 -nosearch, both headers scaled x10 | FLIRT default rotation search (±90°, coarse 60°, fine 18°) |
+| FreeSurfer 8.2.0 mri_synthmorph | `synthmorph_affine` | register -m affine as documented. A model of 1 mm whole-brain images, run on a 0.08 mm block | none (the network predicts the affine) |
 
 | | sagittal | coronal | axial |
 |---|---|---|---|
@@ -37,14 +33,14 @@ orientation.
 | **FLIRT** | <img src="../../docs/figures/affine/flirt_sagittal.png" width="240" alt="FLIRT, sagittal"> | <img src="../../docs/figures/affine/flirt_coronal.png" width="166" alt="FLIRT, coronal"> | <img src="../../docs/figures/affine/flirt_axial.png" width="166" alt="FLIRT, axial"> |
 | **SynthMorph** | <img src="../../docs/figures/affine/synthmorph_sagittal.png" width="240" alt="SynthMorph, sagittal"> | <img src="../../docs/figures/affine/synthmorph_coronal.png" width="166" alt="SynthMorph, coronal"> | <img src="../../docs/figures/affine/synthmorph_axial.png" width="166" alt="SynthMorph, axial"> |
 
-The 20 µm OCT resampled by octreg through each affine, with the MRI foreground boundary ([§1](../../docs/METHOD.md#1-masks))
-as a red line. Panels show the whole crop at one pixel per 0.08 mm voxel, in freeview's default grey windows of the MRI and
-of the moving image.
+The 20 µm OCT resampled by octreg through each affine, with the boundary of octreg's MRI foreground
+([§1](../../docs/METHOD.md#1-masks)) as a red line. [bench/figures.py](../figures.py) draws the panels in freeview: the whole
+crop at one pixel per 0.08 mm voxel, in the default grey windows of the MRI and of the moving image.
 
 The planes pass through the voxel centre nearest the centroid of the MRI foreground.
-[figures.json](../../docs/figures/figures.json) gives its coordinates and the window limits. Anterior is on the right of the
-sagittal plane. On the coronal and axial planes the subject's right is on the left. On the sagittal and coronal planes the
-line also encloses MRI tissue above and below the block.
+[figures.json](../../docs/figures/figures.json) gives its coordinates and the window limits. In the MRI file's world frame,
+anterior is on the right of the sagittal plane and right is on the left of the coronal and axial planes. On the sagittal and
+coronal planes the line also encloses MRI tissue above and below the block.
 
 | method | what the panels show |
 |---|---|

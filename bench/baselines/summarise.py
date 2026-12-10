@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
-"""Tables of the I58 results: the baseline comparison and the ablation.
+"""The I58 baseline table and the stored results of the I58 runs.
 
     python bench/baselines/summarise.py [--affine SUMMARY.json] [--notes NOTES.json] [--out DIR] [--ablation DIR]
                                         [--octreg-run DIR]
 
-DIR/affine.md tabulates SUMMARY.json, the output of evaluate_runs.py, with the tool, setting and start of each run from
-the key affine of NOTES.json. SUMMARY.json is copied to DIR/summary_affine.json.
+DIR/affine.md lists the runs of SUMMARY.json, the output of evaluate_runs.py, with the tool, setting and start of each
+run from the key affine of NOTES.json. SUMMARY.json is copied to DIR/summary_affine.json.
 
-When the runs exist, result.json and ablation/no_outline.json in bench/results/I58 are the result.json of the octreg run
-and of the no_outline run, with the input paths cut to file names. ablation.json there holds the pose and search
-candidates of every bench/ablate.py run under --ablation, subfolders included. Each run must be complete and made by
-the current octreg code (bench/ablate.py code_id), and each variant must have a run, or the script stops. search.md
-there lists search candidates from the stored result.json and ablation.json.
+When the runs exist, result.json in bench/results/I58 is the result.json of the octreg run, with the input paths cut
+to file names. ablation.json there holds the pose and search candidates of every bench/ablate.py run under --ablation,
+subfolders included. Each run must be complete and made by the current octreg code (bench/ablate.py code_id), and each
+variant must have a run, or the script stops.
 
 Defaults: SUMMARY.json is <project root>/baselines/summary_affine.json, DIR is bench/results/I58/baselines, NOTES.json
 is notes.json in bench/results/I58/baselines, and --octreg-run and --ablation are octreg and ablation in
@@ -38,18 +37,11 @@ DEFAULTS = json.loads(json.dumps(Params().to_dict()))      # as variant.json sto
 
 I58 = REPO / "bench" / "results" / "I58"
 MAIN = ["octreg" if sub.startswith("RUN/") else "_".join(sub.split("/")[1:]) for _, sub in AFFINE]
-HEAD = ["| method | run | setting | start | scale per OCT axis | det | rotation from the header (°) |",
-        "|---|---|---|---|---|---|---|"]
-INTRO = ("The pair has no reference registration, and BASELINES.md shows the overlays. "
-         "Scale per OCT axis: the length of the transform applied to a unit step along each array axis "
-         "of the OCT header (1 = voxel size kept). det: the determinant of its 3x3 (1 = volume kept). Rotation from the "
-         "header: the angle of the rotation part of the transform from the header orientation, that of the first row. The "
-         "summary JSON next to this table also holds each transform, the shift of the OCT box centre from the start (mm) "
-         "and the correlation and support Dice of its check (rundir.py). FLIRT's main run has both headers scaled x10, "
-         "because its "
-         "schedule resamples the images to fixed voxel sizes in mm, and its run on the unscaled headers is "
-         "flirt_search_native.")
-MAIN_TITLE = "Main: each tool at the setting its documentation gives (FLIRT with both headers scaled x10)"
+HEAD = ["| method | run | setting | start |", "|---|---|---|---|"]
+INTRO = ("The pair has no reference registration, and BASELINES.md shows the overlays of the main runs. "
+         "summary_affine.json next to this table holds the row of each run from evaluate_runs.py, with its transform. "
+         "FLIRT's main run has both headers scaled x10, because its schedule resamples the images to fixed voxel sizes "
+         "in mm, and its run on the unscaled headers is flirt_search_native.")
 
 
 def note(notes, run):
@@ -60,9 +52,7 @@ def note(notes, run):
 
 
 def line(r, n):
-    sc = " / ".join(f"{x:.2f}" for x in r["scale_per_oct_axis"])
-    return (f"| {n['tool']} | `{r['run']}` | {n['setting']} | {n['start']} | {sc} | {r['det']:.2f} | "
-            f"{r['rotation_from_header_deg']:.1f} |")
+    return f"| {n['tool']} | `{r['run']}` | {n['setting']} | {n['start']} |"
 
 
 def table(rows, notes):
@@ -71,10 +61,7 @@ def table(rows, notes):
         raise KeyError(f"main runs without a summary row: {missing}")
     rest = sorted(rows.values(), key=lambda r: (r["run"] != "reference_centres", r["run"] != "octreg", r["tool"], r["run"]))
     intro = "\n".join(textwrap.wrap(INTRO, 124, break_on_hyphens=False, break_long_words=False))
-    out = ["# I58 baselines", "", intro, "", f"## {MAIN_TITLE}", "", *HEAD,
-           *[line(rows[run], note(notes, run)) for run in MAIN]]
-    if len(rows) > len(MAIN):
-        out += ["", "## Supplement: every stored run", "", *HEAD, *[line(r, note(notes, r["run"])) for r in rest]]
+    out = ["# I58 baselines", "", intro, "", *HEAD, *[line(r, note(notes, r["run"])) for r in rest]]
     return "\n".join(out) + "\n"
 
 
@@ -106,52 +93,13 @@ def cut_paths(res):
     return res
 
 
-def num(x, nd):
-    return "" if x is None else f"{x:.{nd}f}"
-
-
-def proposed_by_s(variant, topk, outline_used):
-    """The number of first ranks proposed by S."""
-    return 0 if not outline_used else topk if variant == "outline_decides" else topk // 2
-
-
-def search_table(cands, winner, by_s):
-    """Table lines of one run's candidates in result.json order, ranks below by_s proposed by S and the rest by F."""
-    out = ["| rank | proposed by | search F | search O | final L | winner |", "|---|---|---|---|---|---|"]
-    for c in cands:
-        out.append(f"| {c['search_rank']} | {'S' if c['search_rank'] < by_s else 'F'} | {num(c['search_F'], 4)} | "
-                   f"{num(c['search_O'], 4)} | {num(c['L'], 5)} | {'yes' if c['search_rank'] == winner else ''} |")
-    return out
-
-
-def search_md(res, abl):
-    """search.md from the stored result.json of the I58 run and the rows of ablation_rows."""
-    k, pose = res["params"]["topk"], res["pose"]
-    runs = [("the I58 run", res["candidates"], pose["search_rank"], proposed_by_s("base", k, pose["outline_used"]))]
-    runs += [(f"{r['run']}: {VARIANTS.get(r['variant'], 'the method')}", r["candidates"], r["search_rank"],
-              proposed_by_s(r["variant"], r["search_topk"], r["outline_used"]))
-             for r in abl if r["variant"] in ("no_outline", "outline_decides") or r["run"].startswith("fine/")]
-    intro = textwrap.wrap(
-        "Generated by bench/baselines/summarise.py from result.json and ablation.json next to this file: the poses the "
-        "orientation search keeps (docs/METHOD.md §3) in the order of result.json, by final L after the refinement (§4), "
-        "the poses within 10⁻⁵ of the lowest first by rank. rank: the order in which the search kept the pose. proposed "
-        f"by: S = (F + O) / 2 for the first {k // 2} ranks and F for the rest where the outline is used, F for all {k} in "
-        f"no_outline and S for all {k} in outline_decides. search F and search O: at the search pose. final L: after the "
-        "refinement. The winner is the pose with the lowest final L, among equals the one proposed first. The runs under "
-        "fine/ search on a 0.4 mm grid with σ 0.8 mm (bench/README.md).", 124)
-    out = ["# I58: the search candidates", "", *intro]
-    for title, cands, winner, b in runs:
-        out += ["", f"## {title}", "", *search_table(cands, winner, b)]
-    return "\n".join(out) + "\n"
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--affine", type=Path, default=ROOT / "baselines" / "summary_affine.json")
     ap.add_argument("--notes", type=Path, default=I58 / "baselines" / "notes.json")
     ap.add_argument("--out", type=Path, default=I58 / "baselines")
     ap.add_argument("--ablation", type=Path, default=BENCH_RUNS / "I58" / "ablation",
-                    help="the bench/ablate.py runs of the I58 pair, for ablation.json and search.md")
+                    help="the bench/ablate.py runs of the I58 pair, for ablation.json")
     ap.add_argument("--octreg-run", type=Path, default=BENCH_RUNS / "I58" / "octreg",
                     help="the octreg run of the I58 pair, for result.json")
     a = ap.parse_args()
@@ -171,15 +119,8 @@ def main():
         missing = sorted(set(VARIANTS) - {r["run"] for r in abl})
         if missing:
             sys.exit(f"{a.ablation}: no run of {missing}")
-        res = cut_paths(json.loads((a.ablation / "no_outline" / "result.json").read_text(encoding="utf-8")))
         (I58 / "ablation.json").write_text(json.dumps(abl, indent=1), encoding="utf-8")
-        (I58 / "ablation").mkdir(exist_ok=True)
-        (I58 / "ablation" / "no_outline.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
         print(f"ablation: {len(abl)} runs -> {I58 / 'ablation.json'}")
-    if (I58 / "ablation.json").is_file():
-        res, abl = (json.loads((I58 / f).read_text(encoding="utf-8")) for f in ("result.json", "ablation.json"))
-        (I58 / "search.md").write_text(search_md(res, abl), encoding="utf-8", newline="\n")
-        print(f"search: -> {I58 / 'search.md'}")
 
 
 if __name__ == "__main__":
