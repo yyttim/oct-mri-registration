@@ -21,8 +21,10 @@ OUTPUTS = ("T_oct2mri.txt", "oct2mri.lta", "oct2mri_itk.txt", "oct_in_mri.nii.gz
 def register(oct_path, mri_path, out_dir, oct_spacing_um=None, oct_mask=None, mri_mask=None, params: Params = Params(),
              device="cuda") -> dict:
     """Register an OCT block to an MRI cropped around it and write OUTPUTS into out_dir.
-    oct_spacing_um: (z, y, x) um. oct_mask, mri_mask: files with voxels > 0 in the world of their image. -> result.json dict.
-    Raises ValueError for a refused input."""
+
+    oct_spacing_um is the OCT spacing (z, y, x) in um. oct_mask and mri_mask are mask files (voxels > 0) in the world
+    of their image. Returns the result.json dict. Raises ValueError for a refused input.
+    """
     P, out, t0, sec = params, Path(out_dir), time.time(), {}
     cuda = str(device).startswith("cuda")
     if cuda and not torch.cuda.is_available():
@@ -96,8 +98,10 @@ def register(oct_path, mri_path, out_dir, oct_spacing_um=None, oct_mask=None, mr
 
 
 def prepare_mri(vol, params: Params = Params(), mask=None):
-    """§1 for the MRI: base grid and foreground, from the mask file if given, else from the histogram valley.
-    -> ((mri_h float32 [D, H, W], foreground bool, affine), info)."""
+    """Resample the MRI to the base grid and find its foreground (§1), or take it from the mask file.
+
+    Returns ((mri_h float32 [D, H, W], foreground bool, affine), info).
+    """
     h = params.base_mm
     arr, A = G.resample_iso(vol, h)
     fg, info = pp.foreground(arr, h, params) if mask is None else (_mask_on(mask, arr.shape, A, h), {})
@@ -105,8 +109,10 @@ def prepare_mri(vol, params: Params = Params(), mask=None):
 
 
 def prepare_oct(fine, affine, params: Params = Params(), mask=None):
-    """§1 for the OCT: specimen mask on the fine grid, then OCT, mask and measured fraction pooled to base_mm.
-    -> ((oct_h float32, mask bool, base affine), measured bool, info)."""
+    """Make the OCT specimen mask on the fine grid (§1) and pool OCT, mask and measured voxels to base_mm.
+
+    Returns ((oct_h float32, mask bool, base affine), measured bool, info).
+    """
     P = params
     mask_f, info = fine_mask(fine, affine, P, mask)
     arr, A = G.pool_iso(fine, affine, P.base_mm)
@@ -115,8 +121,10 @@ def prepare_oct(fine, affine, params: Params = Params(), mask=None):
 
 
 def fine_mask(fine, affine, params: Params = Params(), mask=None):
-    """OCT specimen mask on the fine grid: the mask file AND fine > 0 if given, else preprocess.specimen_mask.
-    Voxels <= 0 are missing data. -> (bool [D, H, W], info)."""
+    """Return the OCT specimen mask on the fine grid, bool [D, H, W], and its info.
+
+    A mask file is kept only where fine > 0, since voxels <= 0 are missing data.
+    """
     if mask is not None:
         m, info = _mask_on(mask, fine.shape, affine, params.fine_mm) & (fine > 0), {}
     else:
@@ -128,8 +136,10 @@ def fine_mask(fine, affine, params: Params = Params(), mask=None):
 
 
 def outline_used(mask_o, measured_o, mask_m, params: Params = Params()):
-    """§2: use the outline only if both images have at least outline_min_outside measured outside the tissue.
-    -> (bool, {'oct': fraction, 'mri': fraction})."""
+    """Decide whether to use the outline (§2), which needs outline_min_outside of each image outside the tissue.
+
+    The fractions are of the measured OCT and of the MRI crop. Returns (bool, {'oct': fraction, 'mri': fraction}).
+    """
     # the erosion removes the resampling shell of a mask
     out_o = float(ndimage.binary_erosion(np.asarray(measured_o, bool) & ~np.asarray(mask_o, bool)).sum()
                   / max(np.sum(measured_o), 1))
@@ -138,9 +148,11 @@ def outline_used(mask_o, measured_o, mask_m, params: Params = Params()):
 
 
 def apply(run_dir, moving, reference, out, inverse=False, oct_spacing_um=None) -> Path:
-    """Resample `moving` onto the grid of `reference` through the run's T, or T^-1 with inverse. oct_spacing_um: (z, y, x)
-    um of the OCT-frame file, by default the run's for its own OCT file at its recorded path. -> out.
-    Raises ValueError for a refused input."""
+    """Resample `moving` onto the grid of `reference` through the run's T, or T^-1 with inverse, and write it to out.
+
+    oct_spacing_um is the spacing (z, y, x) in um of the file in the OCT frame. Without it, the run's own OCT file at
+    its recorded path gets the run's spacing. Raises ValueError for a refused input.
+    """
     run = Path(run_dir)
     for f in (run / "T_oct2mri.txt", run / "result.json"):
         if not f.is_file():
@@ -158,7 +170,7 @@ def apply(run_dir, moving, reference, out, inverse=False, oct_spacing_um=None) -
 
 
 def pose_label(pose):
-    """One line of the §3 and §4 read-outs from the pose of result.json."""
+    """Format the §3 and §4 read-outs of a result.json pose as one line."""
     F = ", ".join(f"{p['start']:.4f} -> {p['end']:.4f} at {p['sigma_mm']:g} mm" for p in pose["F"])
     O = "" if pose["search_O"] is None else f", O {pose['search_O']:.4f}"
     return f"§3: rank {pose['search_rank']} (F {pose['search_F']:.4f}{O}). §4: F {F}"
@@ -169,7 +181,7 @@ def _abs(path):
 
 
 def _mask_on(vol, shape, affine, voxel_mm):
-    """A mask file (voxels > 0) box-averaged and resampled onto a grid of spacing voxel_mm in the same world. -> bool array."""
+    """Box-average and resample a mask file (voxels > 0) onto a grid of spacing voxel_mm in the same world, as bool."""
     frac, A = G.resample_iso(vol, max(voxel_mm, G.mm6(vol.spacing_mm.min())), binary=True)
     return G.resample_to(frac, A, shape, affine, np.eye(4)) > 0.5
 
@@ -178,7 +190,7 @@ QC_COLOURS, QC_CELL_IN, QC_HEAD_IN, QC_DPI = ("#ff3030", "#30d0ff"), 2.8, 0.4, 1
 
 
 def _match(x, y, where, n=256):
-    """x mapped by rank onto the grey scale of y over the voxels `where`, for display."""
+    """Map x by rank onto the grey scale of y over the voxels `where`, for display."""
     if where.sum() < 100:
         return x
     q = np.linspace(0, 1, n)
@@ -186,8 +198,10 @@ def _match(x, y, where, n=256):
 
 
 def qc_figures(prefix, oct_grid, mri_grid, T, oct_file_affine, label):
-    """Visual QC: one plane per OCT axis through the mask centroid in prefix.png, 4 per axis in prefix_montage.png.
-    oct_grid, mri_grid: (array, mask, affine) on the base grids."""
+    """Write prefix.png, one plane per OCT axis through the mask centroid, and prefix_montage.png, 4 per axis.
+
+    oct_grid and mri_grid are (array, mask, affine) on the base grids, and label is the title.
+    """
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     from matplotlib.figure import Figure
     from mpl_toolkits.axes_grid1.anchored_artists import AnchoredSizeBar

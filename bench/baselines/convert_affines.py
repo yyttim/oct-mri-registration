@@ -1,4 +1,5 @@
 """Transform files of the baseline tools as one 4x4 matrix T: moving world -> fixed world, NIfTI RAS mm.
+
 The conventions follow ITK ComputeOffset, the ANTs wiki, the reg_aladin usage text, the FLIRT FAQ with fslpy, FreeSurfer
 include/transform.h and the greedy reference docs.
 """
@@ -18,8 +19,7 @@ def _homog(M, t):
 
 
 def itk_affine_fixed2moving_lps(params, center):
-    """An ITK affine (MatrixOffsetTransformBase) as a 4x4 map fixed -> moving in LPS mm.
-    params: 9 matrix entries row-major then 3 translations. center: the FixedParameters."""
+    """An ITK MatrixOffsetTransformBase as a 4x4 map fixed -> moving in LPS mm, center being its FixedParameters."""
     p = np.asarray(params, float)
     M = p[:9].reshape(3, 3)
     t = p[9:12]
@@ -57,7 +57,7 @@ def _elastix_param(txt, name):
 
 
 def elastix_tp_fixed2moving_lps(path):
-    """An affine or Euler elastix TransformParameters file with its initial transforms, as a map fixed -> moving in LPS mm."""
+    """An affine or Euler elastix TransformParameters file with its initial transforms, fixed -> moving in LPS mm."""
     txt = open(path).read()
     kind = _elastix_param(txt, "Transform")[0]
     p = np.array(_elastix_param(txt, "TransformParameters"), float)
@@ -121,7 +121,9 @@ def lta_to_mov2fix_ras(path):
 
 def scale_header(img, s):
     """The image with its voxel -> world map scaled by s about the world origin, voxel data unchanged.
-    For tools whose schedule is in mm, as FLIRT's."""
+
+    For tools whose schedule is in mm, such as FLIRT.
+    """
     S = np.diag([s, s, s, 1.0])
     A = S @ img.affine
     out = nib.Nifti1Image(np.asanyarray(img.dataobj), A, img.header)

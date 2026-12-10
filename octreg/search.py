@@ -1,5 +1,4 @@
-"""Orientation search (docs/METHOD.md §3): for each rotation of a near-uniform set, F and the outline term O at every
-translation by FFT, in the masked form of Padfield (IEEE Trans. Image Process. 21:2706, 2012)."""
+"""Orientation search: F and the outline term O at every translation of each rotation, by FFT (docs/METHOD.md §3)."""
 from __future__ import annotations
 
 import math
@@ -25,8 +24,11 @@ class Searcher:
     """Score maps of one orientation at a time against the zero-padded MRI grid."""
 
     def __init__(self, mri, mri_mask, mri_affine, oct_, oct_w, oct_measured, oct_affine, sigma_mm, erode_mm, device="cuda"):
-        """mri and mri_mask (foreground fraction M) on the isotropic grid mri_affine, oct_, oct_w (specimen mask) and
-        oct_measured (measured fraction) on oct_affine. The OCT points lie farther than erode_mm inside the specimen mask."""
+        """mri and mri_mask lie on the isotropic grid mri_affine, and oct_, oct_w and oct_measured on oct_affine.
+
+        mri_mask is the MRI foreground fraction M, oct_w the specimen-mask fraction w and oct_measured the measured
+        fraction q.
+        """
         self.dev = device
         I, M, o, w, q = (to_torch(x, device) for x in (mri, mri_mask, oct_, oct_w, oct_measured))
         A_M, A_O = np.asarray(mri_affine, float), np.asarray(oct_affine, float)
@@ -52,7 +54,7 @@ class Searcher:
         self.FT, self.FT2 = torch.fft.rfftn(TMp, dim=DIMS), torch.fft.rfftn((TMp * TMp).sum(0), dim=DIMS)
         self.FM, self.FM2, self.FM3 = (torch.fft.rfftn(Mp ** k, dim=DIMS) for k in (1, 2, 3))
         self.FE = torch.fft.rfftn(F.pad(M[None], [pad] * 6, value=1.0)[0], dim=DIMS)             # E: M in the crop, 1 outside
-        self.var_floor = 0.02 * float(M.var())
+        self.var_floor = 0.02 * float(M.var())        # O stays near 0 where M hardly varies under the template
         del TMp, Mp, TM
         self.src = F.pad(torch.stack([o, w, q, inner])[None], [1] * 6)[0]
         self.A_src = A_O.copy()
@@ -75,8 +77,11 @@ class Searcher:
 
     @torch.no_grad()
     def score(self, R, outline=True):
-        """Orientation R (numpy 3x3) -> (F, O) maps [D', H', W'], O None without the outline.
-        Index u means x_mri = R (x_oct - c_o) + t_u. O weights the OCT voxels by q (1 - (1 - w) E) (docs/METHOD.md §2)."""
+        """F and O maps [D', H', W'] of the orientation R (numpy 3x3), O None without the outline.
+
+        Index u stands for x_mri = R (x_oct - c_o) + t_u. Both maps are masked FFT correlations (Padfield, IEEE Trans.
+        Image Process. 21:2706, 2012). O weights the OCT voxels by q (1 - (1 - w) E), see docs/METHOD.md §2.
+        """
         n = self.n
         pts = self.c_t + self.tgrid @ torch.as_tensor(np.asarray(R), dtype=torch.float32, device=self.dev)   # x_o = c_o + R^T y
         v, w, q, inner = G.sample_world(self.src, self.A_src, pts).reshape(4, n, n, n)
@@ -113,9 +118,11 @@ class Searcher:
 
 def search(mri, mri_mask, mri_affine, oct_, oct_w, oct_measured, oct_affine, params: Params = Params(), device="cuda",
            outline=True):
-    """Orientation search over geometry.rotations(n_rot), arguments as Searcher. -> candidates [{T 4x4, F, O}]
-    After non-maximum suppression, with the outline the best topk // 2 by S = (F + O) / 2 come first, then the best by F up
-    to topk. Without the outline O is None."""
+    """Candidate poses [{T 4x4, F, O}] of the search over geometry.rotations(n_rot), arguments as for Searcher.
+
+    After non-maximum suppression, the best topk // 2 by S = (F + O) / 2 come first, then the best by F up to topk.
+    Without the outline all are the best by F and O is None.
+    """
     P = params
     s = Searcher(mri, mri_mask, mri_affine, oct_, oct_w, oct_measured, oct_affine, P.search_sigma_mm, P.erode_mm, device)
     Rs = G.rotations(P.n_rot)

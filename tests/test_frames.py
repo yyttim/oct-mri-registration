@@ -91,7 +91,7 @@ def test_oblique_det_negative_nifti_roundtrip(tmp_path, suffix, form):
     w = io.load_volume(tmp_path / f"s{suffix}")
     assert np.abs(corners(shape) @ (w.affine - v.affine)[:3, :3].T + (w.affine - v.affine)[:3, 3]).max() < 1e-6
     assert np.array_equal(stack(w), data)
-    s = io.load_volume(tmp_path / f"o{suffix}", spacing_um=(45, 30, 25))              # Z,Y,X = along (k, j, i)
+    s = io.load_volume(tmp_path / f"o{suffix}", spacing_um=(45, 30, 25))              # Z, Y, X along (k, j, i)
     assert np.allclose(s.spacing_mm, (0.025, 0.03, 0.045)) and np.allclose(s.affine[:3, 3], A[:3, 3] / 1000, atol=1e-6)
     assert np.allclose(s.affine[:3, :3] / s.spacing_mm, A[:3, :3] / (20.0, 25.0, 30.0), atol=1e-6)
 

@@ -18,7 +18,7 @@ SEMI = np.array([6.5, 5.5, 4.5])                         # semi-axes of the spec
 
 
 def structure(x):
-    """A smooth random field at world points x [..., 3] in mm, a sum of 12 plane waves."""
+    """A smooth random field at world points x [..., 3] in mm."""
     rng = np.random.default_rng(0)
     k = rng.normal(size=(12, 3))
     k *= (2 * np.pi / rng.uniform(5.0, 9.0, 12) / np.linalg.norm(k, axis=1))[:, None]
@@ -26,8 +26,11 @@ def structure(x):
 
 
 def phantom(rot_index, cut=None):
-    """A synthetic MRI and an OCT block at rotation rot_index of the search set, cut off the specimen at axis-0 index cut.
-    -> ((mri, M, A_M), (oct, mask, measured, A_O), T_true)."""
+    """A synthetic MRI and an OCT block at rotation rot_index of the search set.
+
+    If cut is given, the specimen ends at OCT axis-0 index cut.
+    Returns ((mri, M, A_M), (oct, mask, measured, A_O), T_true).
+    """
     shape_m = (36, 36, 36)
     A_M = np.diag([H, H, H, 1.0])
     A_M[:3, 3] = -H * 35 / 2 + np.array([1.0, -0.5, 0.3])
@@ -81,9 +84,10 @@ def masked_ncc(a, b, w):
 
 
 class Outline:
-    """The outline O at one pose T in direct form, as the FFT maps of Searcher give it at every translation: the NCC of the
-    OCT mask w with the MRI foreground M over the measured voxels, weighted by q (1 - (1 - w) E), E = M inside the MRI grid
-    and 1 outside. As in the search it is one-sided, so medium over MRI tissue or beyond the crop is left out."""
+    """The outline O at one pose T in direct form, as the FFT maps of Searcher give it at every translation.
+
+    As in the search it is one-sided, so medium over MRI tissue or beyond the crop is left out.
+    """
 
     def __init__(self, mri_mask, A_M, oct_mask, oct_measured, A_O, device="cuda"):
         q, w = to_torch(oct_measured, device), to_torch(oct_mask, device)
@@ -130,8 +134,7 @@ def test_maps_are_the_direct_sums():
 @pytest.mark.parametrize("outline", [True, False])
 @pytest.mark.parametrize("rot_index", [5, 17])
 def test_search_recovers_the_pose(rot_index, outline, cut):
-    """The first candidate has the true pose. With the outline the first half of the candidates is ranked by S = (F + O) / 2
-    and the rest by F, and every pair is apart by the suppression rule."""
+    """The first candidate has the true pose, and the candidates follow the ranking and suppression rules."""
     mri, oct_, T = phantom(rot_index, cut)
     cands = search(*mri, *oct_, FAST, "cpu", outline)
     assert len(cands) == FAST.topk and all(np.linalg.det(c["T"][:3, :3]) > 0 for c in cands)

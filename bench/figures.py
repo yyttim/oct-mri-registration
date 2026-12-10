@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The freeview figures of the I58 pair in docs/figures.
+"""freeview panels of the I58 pair in docs/figures.
 
     python bench/figures.py [--mri MRI] [--oct OCT] [--octreg-run DIR] [--baselines DIR] [--ablation DIR] [--stages S]
                             [--window-from OCT] [-o docs/figures] [--work DIR]
@@ -8,21 +8,19 @@
                 the MRI, the registered OCT, and the same OCT with the MRI foreground boundary
   affine/       the MRI, the start (the image box centres aligned), octreg and the main run of each affine baseline
                 (bench/baselines/README.md) on the same planes, with the boundary
-  ablation/     the variants of bench/ablate.py on the sagittal plane, with the boundary, read from --ablation. Its turned/
-                folder gives the turned runs and their start, and its fine/ folder the no_outline run on the finer search
-                grid
+  ablation/     the variants of bench/ablate.py in --ablation, the turned runs and their start in its turned/ folder,
+                and the no_outline run in its fine/ folder (bench/README.md), on the sagittal plane with the boundary
 
-The boundary is the MRI foreground of docs/METHOD.md §1, computed on octreg's 0.15 mm base grid and resampled onto the MRI
-grid. mri_mc and mris_smooth -n 3 -nw make it a surface, drawn as a 2-pixel red line. Every panel shows the whole plane at
-one screen pixel per MRI voxel, in freeview's default orientation: anterior on the right in sagittal planes, the subject's
-right on the left in coronal and axial planes. The MRI takes freeview's default grey window and every OCT panel that of
+The boundary is the MRI foreground of docs/METHOD.md §1 on octreg's 0.15 mm base grid, resampled onto the MRI grid.
+mri_mc and mris_smooth -n 3 -nw make it a surface, drawn as a 2-pixel red line. Every panel shows the whole plane at one
+screen pixel per MRI voxel, in freeview's default orientation: anterior on the right in sagittal planes, the subject's
+right on the left in coronal and axial planes. The MRI takes freeview's default grey window, and every OCT panel that of
 --window-from. figures.json records the grey windows, the point the planes pass through, and the threshold and volume of
 the MRI foreground.
 
-The baseline overlays are read from the bench/baselines run directories under --baselines (default
-<project root>/baselines). FreeSurfer 8.2 (freeview, mri_mc, mris_smooth) must be set up in the shell with FS_LICENSE
-(default ~/freesurfer/license.txt), or on Windows in WSL (FREESURFER_HOME, default /usr/local/freesurfer/8.2.0, and
-FS_LICENSE passed through WSLENV or at the default path).
+--baselines holds the bench/baselines runs (default <project root>/baselines). FreeSurfer 8.2 (freeview, mri_mc,
+mris_smooth) is set up from FREESURFER_HOME or /usr/local/freesurfer/8.2.0, else taken from the PATH, with the licence
+FS_LICENSE (default ~/freesurfer/license.txt). On Windows it runs in WSL, where Windows variables arrive through WSLENV.
 """
 from __future__ import annotations
 
@@ -53,7 +51,7 @@ STAGES = ("result", "affine", "ablation")
 
 
 def freeview_window(path):
-    """freeview's default grey window (lo, hi) of a non-negative volume, as in FreeSurfer 8.2 LayerPropertyMRI and FSVolume."""
+    """freeview's default grey window (lo, hi) of a non-negative volume (FreeSurfer 8.2 LayerPropertyMRI, FSVolume)."""
     img = nib.load(str(path))
     slabs = lambda: (np.asarray(img.dataobj[:, :, i:i + 32], np.float32).ravel() for i in range(0, img.shape[2], 32))
     vmin = min(float(a.min()) for a in slabs())
@@ -72,8 +70,7 @@ def freeview_window(path):
 
 
 def view(img, plane, point):
-    """freeview options that show `plane` of the grid of img through `point` (RAS mm) at one screen pixel per voxel.
-    -> (lines, (W, H))"""
+    """freeview options and view size (W, H) for `plane` of img through `point` (RAS mm), one screen pixel per voxel."""
     A, shape = img.affine, img.shape[:3]
     ax = [int(np.argmax(np.abs(A[w, :3]))) for w in range(3)]      # array axis along each world axis
     centre, size = list(point), [0, 0]
@@ -86,7 +83,7 @@ def view(img, plane, point):
 
 
 def overlays(abl, run, oct_path, mri):
-    """{panel: OCT on the MRI grid} for the ABLATION panels, made by octreg apply for a 4x4 text file."""
+    """{panel: OCT on the MRI grid} for the ABLATION panels, made by octreg apply for the 4x4 text files."""
     from octreg import io
     from octreg.register import apply
     missing = [str(abl / sub) for _, sub in ABLATION if not (abl / sub).exists()]
@@ -112,8 +109,7 @@ def overlays(abl, run, oct_path, mri):
 
 
 def mri_tissue(path, img):
-    """octreg's MRI foreground (register.prepare_mri, on the base grid) resampled onto the grid of the crop img.
-    -> (bool array, {threshold, volume_cm3})"""
+    """MRI foreground of register.prepare_mri resampled onto the grid of img, and its {threshold, volume_cm3}."""
     from octreg import geometry as G, io
     from octreg.register import prepare_mri
     (_, fg, A), info = prepare_mri(io.load_volume(path))
@@ -121,8 +117,11 @@ def mri_tissue(path, img):
 
 
 def sessions(mri, run, baselines, out, surf, middle, windows, ablation=None, stages=STAGES):
-    """freeview -cmd sessions, one per panel size, for the folders in stages. -> [(name, lines)], {png path: (W, H)}.
-    middle is the RAS point (mm) the planes pass through, windows the (lo, hi) of the MRI and of the OCT."""
+    """freeview -cmd sessions [(name, lines)], one per folder and plane, and the size {path: (W, H)} of each panel.
+
+    stages names the folders, middle is the RAS point (mm) the planes pass through, and windows holds the grey windows
+    (lo, hi) of the MRI and of the OCT.
+    """
     img = nib.load(str(mri))
     grey_mri, grey_oct = windows
     v_mri = "-v {}:grayscale={!r},{!r}".format(host_path(mri), *grey_mri)
@@ -163,7 +162,7 @@ def sessions(mri, run, baselines, out, surf, middle, windows, ablation=None, sta
 
 
 def fs_script(work, body):
-    """bash lines that set up FreeSurfer 8.2 and its licence, change to the folder work and run the lines body."""
+    """bash lines that set up FreeSurfer 8.2 and its licence, change to `work` and run `body`."""
     return ["#!/bin/bash", "set -e", 'if [ -n "$FREESURFER_HOME" ] || [ -d /usr/local/freesurfer/8.2.0 ]; then',
             '  export FREESURFER_HOME=${FREESURFER_HOME:-/usr/local/freesurfer/8.2.0}',
             '  source $FREESURFER_HOME/SetUpFreeSurfer.sh >/dev/null 2>&1; fi',

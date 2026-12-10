@@ -1,6 +1,4 @@
-"""The similarity F (docs/METHOD.md §2): the correlation of the gradient-orientation tensors of OCT and MRI.
-The tensor n n^T of the normalised gradient n = g / sqrt(|g|^2 + eps^2) ignores the sign of g, so F needs no intensity
-mapping."""
+"""Similarity F, the correlation of the gradient-orientation tensors of OCT and MRI (docs/METHOD.md §2)."""
 from __future__ import annotations
 
 import math
@@ -19,14 +17,16 @@ def to_torch(x, device):
 
 
 def orientation_tensor(n):
-    """Orientation tensor n n^T of vectors n [3, ...] as six channels whose dot product is (n . n')^2. -> [6, ...]"""
+    """Orientation tensors n n^T [6, ...] of vectors n [3, ...], as six channels whose dot product is (n . n')^2."""
     r2 = math.sqrt(2.0)
     return torch.stack([n[0] * n[0], n[1] * n[1], n[2] * n[2], r2 * n[0] * n[1], r2 * n[0] * n[2], r2 * n[1] * n[2]])
 
 
 def gradient_field(arr, mask, affine, sigma_mm, device="cuda"):
     """World-frame gradient [3, D, H, W] per mm of arr smoothed inside mask by normalised convolution, zero outside it.
-    arr and mask lie on an isotropic grid, affine voxel -> world."""
+
+    arr and mask lie on an isotropic grid with the voxel -> world affine.
+    """
     h = float(np.linalg.norm(np.asarray(affine)[:3, 0]))
     x, m = to_torch(arr, device), to_torch(mask, device)
     g = G.nc_gradient(x * m, m, sigma_mm / h)
@@ -35,16 +35,17 @@ def gradient_field(arr, mask, affine, sigma_mm, device="cuda"):
 
 
 def median_norm(g, mask):
-    """eps: the median gradient magnitude over the mask."""
+    """Median gradient magnitude over the mask, the eps of the normalised gradients."""
     return g.norm(dim=0)[to_torch(mask, g.device) > 0].median()
 
 
 def tensors(g, eps):
+    """Orientation tensors [6, ...] of the gradients g [3, ...] normalised with eps."""
     return orientation_tensor(g / torch.sqrt((g * g).sum(0) + eps * eps))
 
 
 class MRITensors:
-    """The MRI tensor field on its grid, zero outside the mask."""
+    """MRI tensor field [6, D, H, W] on the MRI grid, zero outside the mask."""
 
     def __init__(self, arr, mask, affine, sigma_mm, device="cuda"):
         g = gradient_field(arr, mask, affine, sigma_mm, device)
@@ -52,12 +53,15 @@ class MRITensors:
         self.affine = np.asarray(affine, float)
 
     def at(self, y):
-        """Tensors at MRI world points y [N, 3], zero outside the grid. -> [6, N]"""
+        """Tensors [6, N] at MRI world points y [N, 3], zero outside the grid."""
         return G.sample_world(self.field, self.affine, y)
 
 
 class OCTTemplate:
-    """OCT side: world positions of every second voxel of `points` and their gradients smoothed inside `mask`."""
+    """The OCT points of F with their gradients smoothed inside `mask`.
+
+    pts [N, 3] are every second voxel of `points` in world mm, and g [3, N] their world-frame gradients per mm.
+    """
 
     def __init__(self, arr, mask, affine, sigma_mm, points, device="cuda"):
         sel = np.zeros(np.shape(points), bool)
@@ -78,10 +82,10 @@ def correlation(a, b):
 
 
 def score(T, tpl: OCTTemplate, mri: MRITensors):
-    """F of the pose T (torch 4x4). The OCT gradients go through A^-T, A the linear part of T."""
+    """F of the pose T (torch 4x4)."""
     return correlation(tensors(torch.linalg.inv(T[:3, :3]).T @ tpl.g, tpl.eps), mri.at(G.apply_affine(T, tpl.pts)))
 
 
 def eroded(mask, mm, h):
-    """Voxels of mask farther than mm from its outside on a grid of spacing h. Beyond the array counts as outside."""
+    """Voxels of mask, on a grid of spacing h, farther than mm from its outside, which extends beyond the array."""
     return ndimage.distance_transform_edt(np.pad(np.asarray(mask, bool), 1), sampling=h)[1:-1, 1:-1, 1:-1] > mm

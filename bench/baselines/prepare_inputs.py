@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""The shared inputs of the I58 baseline comparison.
+"""Shared inputs of the I58 baseline comparison.
 
     python bench/baselines/prepare_inputs.py --oct OCT.nii.gz --mri MRI.nii.gz -o DIR
 
-Writes into DIR the inputs, oct_0.08mm.nii.gz (the OCT box-averaged to 0.08 mm in its own world), its field-of-view mask
-oct_fov_0.08mm.nii.gz (voxels > 0), mri_0.08mm.nii.gz (the crop as given) and oct_0.15mm.nii.gz, the moving image of the antsAI
-rotation search.
+In DIR, oct_0.08mm.nii.gz is the OCT box-averaged to 0.08 mm in its own world and oct_fov_0.08mm.nii.gz its
+field-of-view mask (voxels > 0). mri_0.08mm.nii.gz is a copy of the MRI crop, and oct_0.15mm.nii.gz the OCT at 0.15 mm
+for the antsAI rotation search.
 """
 from __future__ import annotations
 

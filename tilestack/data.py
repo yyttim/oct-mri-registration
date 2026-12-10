@@ -1,7 +1,4 @@
-"""The block, its slabs and their cut surfaces (docs/TILESTACK.md, Grid and Cut surface). The block is the JSON named by
-the environment variable TILESTACK_BLOCK, which python -m tilestack sets (docs/TILESTACK.md, Block JSON). Its lengths are
-in mm and are rounded here to whole working planes.
-"""
+"""The block, its slabs and their cut surfaces (docs/TILESTACK.md, Block JSON, Grid and Cut surface)."""
 import json
 import os
 
@@ -19,7 +16,7 @@ os.makedirs(WORK, exist_ok=True)
 
 
 def _slabs():
-    """Shape (z, y, x) and voxel in mm (z, y, x) of the slab files, the same for every slab."""
+    """Shape and voxel in mm of the slab files, both (z, y, x)."""
     found = {}
     for s in SLABS:
         with h5py.File(SLAB_FILE.format(s), "r") as f:
@@ -32,7 +29,7 @@ def _slabs():
     return found[SLABS[0]]
 
 
-SHAPE, RES_MM = _slabs()                       # the slab files: shape and voxel in mm, (z, y, x)
+SHAPE, RES_MM = _slabs()
 _f = max(1, int(round(GRID_MM / RES_MM[2])))
 VOX = RES_MM[2] * _f                           # the working voxel, mm
 FACTOR = (int(round(VOX / RES_MM[0])), _f, _f)
@@ -45,13 +42,13 @@ if DEEP_A + 2 >= NP:
     raise ValueError(f"deep_a_mm ({BLOCK['deep_a_mm']}) must lie above the last two planes of the window, at most "
                      f"{(NP - 3) * VOX:g} mm")
 MATCH_MM = (0.08, 0.16, 0.24, 0.32, 0.40)     # depths under the newer slab's cut surface that the matcher reads
-PAD = int(round(0.64 / VOX))                   # in-plane margin of the output grid around the slab files, working pixels
-SURFACE_TOL = round(0.06 / VOX, 6)             # planes a pixel's cut surface may lie off its 3 x 3 neighbourhood's median
+PAD = int(round(0.64 / VOX))                   # output grid's in-plane margin around the slab files, working pixels
+SURFACE_TOL = round(0.06 / VOX, 6)             # planes a surface pixel may lie off its 3 x 3 neighbourhood's median
 XC, YC = NX / 2.0, (NY + 1) / 2.0              # in-plane centre, the origin of the terms linear in x and y
 
 
 def check_work(settings):
-    """The caches in WORK hold for the settings they were made with: record them, or stop where they differ."""
+    """Record the settings of the caches in WORK, or stop if they differ from those recorded."""
     path = f"{WORK}/settings.json"
     settings = json.loads(json.dumps(settings))
     if not os.path.exists(path):
@@ -70,8 +67,7 @@ def load(s):
 
 
 def load_grid(s):
-    """mu_s of slab s on the working grid, the slab file averaged over FACTOR voxels along (z, y, x), read row by row
-    (cached unless FACTOR is 1)."""
+    """mu_s of slab s on the working grid, averaged over FACTOR voxels along (z, y, x), cached unless FACTOR is 1."""
     if FACTOR == (1, 1, 1):
         return load(s)
     path = f"{WORK}/grid_{s:03d}.npy"
@@ -94,8 +90,10 @@ def load_log(s):
 
 
 def surface(M, tol=SURFACE_TOL):
-    """Cut surface (plane index per pixel, float32) of M (z, y, x) on the working grid (docs/TILESTACK.md, Cut surface)
-    and the coverage mask, where the middle plane of the window holds data."""
+    """Cut surface and coverage mask of M (z, y, x) on the working grid (docs/TILESTACK.md, Cut surface).
+
+    The surface is a float32 plane index per pixel.
+    """
     valid = M[M.shape[0] // 2] > 0
     L = np.log10(np.clip(M, 1e-6, None))
     J = np.minimum(np.minimum(L[:-2], L[1:-1]), L[2:])                  # the three planes from z down
@@ -112,7 +110,7 @@ def surface(M, tol=SURFACE_TOL):
 
 
 def geometry(s):
-    """Cached cut surface and coverage mask of slab s on the working grid."""
+    """Cut surface and coverage mask of slab s on the working grid, cached."""
     path = f"{WORK}/geom_{s:03d}.npz"
     if not os.path.exists(path):
         surf, valid = surface(load_grid(s))

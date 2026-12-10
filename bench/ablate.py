@@ -1,34 +1,24 @@
 #!/usr/bin/env python3
-"""Ablations of octreg: the method with one change per variant, run on one pair.
+"""Ablation of octreg on one pair: each variant changes one function or Params value, or the OCT it is given.
 
     python bench/ablate.py OCT MRI -o OUT [--oct-mask MASK] [--oct-spacing-um Z,Y,X] [--only A,B] [--turn RX,RY,RZ]
                            [--start FILE] [--params F] [--device cuda]
 
-Each variant changes one function or Params value for its run, or the OCT it is given. F, O, S and the § numbers are
-those of docs/METHOD.md.
+F, O, S and the § numbers refer to docs/METHOD.md.
 
 {variants}
 
-OUT/<variant>/ holds the outputs of octreg register, variant.json (the change, the Params, the turn, the start and the voxel
-size given) and code.txt (the code_id of the octreg code that made it). A variant finished by the same octreg code is
+OUT/<variant>/ holds the outputs of octreg register, variant.json (the change, the Params, the turn, the start and the
+voxel size given) and code.txt (the code_id of the octreg code that made it). A variant finished by the same code is
 skipped.
 
---turn starts every run from the OCT and its mask turned about the centre of the OCT image box by the rotation vector
-RX,RY,RZ in degrees. T_oct2mri.txt and result.json are then rewritten for the original OCT world (T @ turn). The files tied
-to the turned header (oct2mri.lta, oct2mri_itk.txt, mri_in_oct.nii.gz) are removed, and no_search writes its start to
-T_start.txt. --turn excludes --start and the spacing variants.
-
---start FILE gives no_search its start instead of the header orientation. FILE holds a 4x4 OCT world -> MRI world pose, as
-the key H of a JSON file (the start.json of bench/i46/baselines.py --near) or as a text matrix.
-
-The spacing variants scale the OCT voxel size of the file (or of --oct-spacing-um) by their factor. Their T_oct2mri.txt and
-result.json are rewritten for the OCT world of the file as for --turn. In result.json the key turn holds the 4x4 from that
-world to the world of the run. The scale per OCT axis and the OCT voxel size are recomputed for the world of the file, and
-the foreground entries keep the voxel size of the run. With a spacing variant an --oct-mask must have the OCT's array
-shape, since a mask on its own grid keeps the spacing of its file.
-
---params F applies the Params overrides of F, a JSON file or JSON text, after the variant's change, as octreg register
---params does.
+--turn starts every run from the OCT and its mask turned about the OCT image box centre. The spacing variants scale the
+OCT voxel size of the file or of --oct-spacing-um, and an --oct-mask must then have the OCT's array shape, since a mask
+on its own grid keeps the voxel size of its file. In both cases T_oct2mri.txt and result.json are rewritten for the OCT
+world of the file, each pose T as T @ turn, and the key turn of result.json holds the 4x4 from that world to the world
+of the run. The scale per OCT axis and the OCT voxel size are recomputed for that world, and the foreground entries keep
+the voxel size of the run. oct2mri.lta, oct2mri_itk.txt and mri_in_oct.nii.gz, tied to the OCT world of the run, are
+removed, and no_search writes its start to T_start.txt. --turn excludes --start and the spacing variants.
 """
 from __future__ import annotations
 
@@ -63,7 +53,7 @@ VARIANTS = {
     "no_prior": "no scale and shear prior (lam 0)",
     "prior_0.5": "the scale and shear prior at a quarter of its weight (lam 0.5)",
     "prior_8": "the scale and shear prior at four times its weight (lam 8)",
-    "rigid": "rigid refinement: the scales and shears held at zero",
+    "rigid": "rigid refinement: the log-scales and shears held at zero",
     "signed": "the signed normalised gradient n instead of its tensor n n^T",
     "signed_neg": "the signed normalised gradient n instead of its tensor n n^T, with the OCT intensities negated",
     "tracefree": "the trace-free tensor n n^T - |n|^2 I / 3 instead of n n^T",
@@ -83,7 +73,7 @@ FLAT_MM = 5.0
 
 
 def header_start(mri_affine, mri_shape, oct_affine, oct_shape):
-    """Pose with the header orientation and the two image box centres aligned, 4x4 OCT world to MRI world."""
+    """4x4 OCT world -> MRI world pose with the header orientation and the image box centres aligned."""
     T = np.eye(4)
     T[:3, 3] = G.box(mri_affine, mri_shape)[0] - G.box(oct_affine, oct_shape)[0]
     return T
@@ -95,7 +85,7 @@ def fixed_start(T):
 
 
 def read_start(path):
-    """A 4x4 OCT world -> MRI world pose: the key H of a JSON file, or a text matrix."""
+    """4x4 OCT world -> MRI world pose from the key H of a JSON file or from a text matrix."""
     path = Path(path)
     T = np.array(json.loads(path.read_text(encoding="utf-8"))["H"] if path.suffix == ".json" else np.loadtxt(path), float)
     if T.shape != (4, 4):
@@ -118,13 +108,13 @@ def tracefree(n):
 
 
 def negated_oct(fine, affine, params, mask=None):
-    """register.prepare_oct with the base grid OCT intensities negated and the masks of the method."""
+    """register.prepare_oct with the OCT intensities on the base grid negated and the masks unchanged."""
     (arr, m, A), measured, info = PREPARE_OCT(fine, affine, params, mask)
     return (-arr, m, A), measured, info
 
 
 def flatfield_mri(vol, params=Params(), mask=None):
-    """register.prepare_mri, the MRI divided by its Gaussian blur (normalised convolution, FLAT_MM) inside the foreground."""
+    """register.prepare_mri with the MRI divided by its Gaussian blur of sigma FLAT_MM inside the foreground."""
     from scipy import ndimage
     (arr, fg, A), info = PREPARE_MRI(vol, params, mask)
     s, m = FLAT_MM / params.base_mm, fg.astype(np.float32)
@@ -133,7 +123,7 @@ def flatfield_mri(vol, params=Params(), mask=None):
 
 
 def signal_only_mask(fine, voxel_mm, params=Params()):
-    """preprocess.specimen_mask from the signal threshold alone: the components and holes of §1, no texture rule."""
+    """preprocess.specimen_mask from the signal threshold alone, with the components and holes of §1."""
     chunks = lambda: (np.asarray(fine[z:z + pp._CHUNK], np.float32) for z in range(0, fine.shape[0], pp._CHUNK))
     ts = float(np.exp(pp.threshold(*pp._hist(lambda: (np.log(x[x > 0]) for x in chunks())))))
     out = pp._fill_planes(pp._components(np.asarray(fine) > ts, params.min_component))
@@ -142,7 +132,7 @@ def signal_only_mask(fine, voxel_mm, params=Params()):
 
 
 def patched(method, *pairs):
-    """A copy of a function of octreg.search with source replacements (old, new), each of which must occur once."""
+    """Copy of a function of octreg.search with the source replacements (old, new), each of which must occur once."""
     import inspect
     import textwrap
     src = textwrap.dedent(inspect.getsource(method))
@@ -156,7 +146,7 @@ def patched(method, *pairs):
 
 
 def whole_mask_searcher():
-    """search.Searcher.__init__ and score with the template gradients and their eps taken inside the whole specimen mask."""
+    """search.Searcher.__init__ and score with the template gradients and their eps inside the whole specimen mask."""
     wb = "(w > 0.5).float()"
     return (patched(Se.Searcher.__init__, ("gradient_field(o, inner, A_O, sigma_mm, device), inner)",
                                            f"gradient_field(o, {wb}, A_O, sigma_mm, device), {wb})")),
@@ -164,7 +154,7 @@ def whole_mask_searcher():
 
 
 def rigid_compose(r, t, ls, sh, c):
-    """refine.compose with the scales and shears held at zero."""
+    """refine.compose with the log-scales and shears held at zero."""
     return COMPOSE(r, t, 0 * ls, 0 * sh, c)
 
 
@@ -191,15 +181,17 @@ def mirrored_planes(paths):
 
 
 def spacing_change(oct_path, spacing_um, factor):
-    """The OCT voxel size (um, Z,Y,X) scaled by factor, and the 4x4 from the OCT world to the world of that voxel size."""
+    """OCT voxel size (um, Z,Y,X) scaled by factor, and the 4x4 from the OCT world to the world of that voxel size."""
     v = io.load_volume(oct_path, spacing_um)
     um = tuple(round(float(x), 6) for x in (v.spacing_mm * 1000.0 * factor)[::-1])
     return um, io.load_volume(oct_path, um).affine @ np.linalg.inv(v.affine)
 
 
 def turned(oct_paths, rotvec_deg, spacing_um=None):
-    """Turn about the OCT image box centre and an io.load_volume that reads oct_paths with the turned header.
-    -> (4x4 OCT world to turned OCT world, loader)"""
+    """4x4 turn by rotvec_deg about the OCT image box centre, and an io.load_volume that turns the headers of oct_paths.
+
+    The turn maps the OCT world to the turned OCT world.
+    """
     load = io.load_volume
     vo = load(oct_paths[0], spacing_um)
     c = G.box(vo.affine, vo.shape)[0]
@@ -216,8 +208,9 @@ def turned(oct_paths, rotvec_deg, spacing_um=None):
 @contextlib.contextmanager
 def variant(name, oct_path, mri_path, oct_spacing_um=None, start=None, oct_mask=None):
     """Context with the change of variant `name` in force, yielding the Params of the run.
-    oct_path, mri_path and oct_spacing_um give no_search its start, unless the pose `start` is given. oct_path and
-    oct_mask are the files mirrored. The spacing variants change nothing here (main gives them their voxel size)."""
+
+    no_search starts from `start` if given, else from header_start. The spacing variants get their voxel size from main.
+    """
     P = Params()
     with contextlib.ExitStack() as st:
         patch = lambda obj, attr, new: st.enter_context(mock.patch.object(obj, attr, new))
@@ -339,9 +332,9 @@ def main():
 
 
 def _tokens(src):
-    """The tokens of src, an f-string as one STRING token as Python 3.11 and older give it."""
+    """Tokens of src with each f-string as one STRING token, as Python 3.11 and older give it."""
     off = [0]
-    for line in StringIO(src):                         # line starts as tokenize counts them
+    for line in StringIO(src):                         # offset of each line start, as tokenize counts lines
         off.append(off[-1] + len(line))
     depth, fs, fe = 0, getattr(tokenize, "FSTRING_START", None), getattr(tokenize, "FSTRING_END", None)
     for t in tokenize.generate_tokens(StringIO(src).readline):
@@ -380,7 +373,7 @@ def code_id():
 
 
 def made_by(out):
-    """code_id in out/code.txt if out holds a finished run with a complete result.json, else None."""
+    """code_id in out/code.txt if out holds a complete result.json, else None."""
     try:
         res = json.loads((Path(out) / "result.json").read_text(encoding="utf-8"))
         return (Path(out) / "code.txt").read_text(encoding="utf-8").strip() if "seconds" in res else None

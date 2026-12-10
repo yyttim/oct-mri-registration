@@ -830,7 +830,7 @@ variants of the outline run on I58 (bench/README.md).
 | no_prior | no scale and shear prior (lam 0) | 0.47 (0.46 to 0.49) | 0.108 (0.100 to 0.140) |
 | prior_0.5 | the scale and shear prior at a quarter of its weight (lam 0.5) | 0.36 (0.35 to 0.36) | 0.002 (-0.005 to 0.007) |
 | prior_8 | the scale and shear prior at four times its weight (lam 8) | 0.37 (0.36 to 0.37) | 0.013 (0.012 to 0.018) |
-| rigid | rigid refinement: the scales and shears held at zero | 0.38 (0.37 to 0.39) | 0.024 (0.023 to 0.026) |
+| rigid | rigid refinement: the log-scales and shears held at zero | 0.38 (0.37 to 0.39) | 0.024 (0.023 to 0.026) |
 | signed | the signed normalised gradient n instead of its tensor n n^T | 1.28 (1.26 to 1.29) | 0.926 (0.908 to 0.927) |
 | signed_neg | the signed normalised gradient n instead of its tensor n n^T, with the OCT intensities negated | 8.82 (8.79 to 10.51) | 8.465 (8.436 to 10.163) |
 | tracefree | the trace-free tensor n n^T - \|n\|^2 I / 3 instead of n n^T | 0.38 (0.38) | 0.023 (0.020 to 0.028) |

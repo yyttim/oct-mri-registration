@@ -1,13 +1,12 @@
 # Test on DANDI:000026 sub-I46
 
-This test compares octreg and eight standard tools with the registration of Costantini et al.
-(2023, [doi 10.1126/sciadv.adg3844](https://doi.org/10.1126/sciadv.adg3844)) between 7 T MRI and serial-sectioning OCT.
-The reference R is their registration, from
-[github.com/neuroscales/biccn-broca-I46](https://github.com/neuroscales/biccn-broca-I46). Sample I46, one block of one
-specimen, is in [DANDI:000026](https://dandiarchive.org/dandiset/000026/draft) (CC BY 4.0). The conditions vary the MRI crop
-and contrast. Parts of octreg were set on these data, so the test is not held out. The
+This test compares octreg and eight standard tools with the registration of Costantini et al. (2023, [doi
+10.1126/sciadv.adg3844](https://doi.org/10.1126/sciadv.adg3844)) between 7 T MRI and serial-sectioning OCT. The reference R
+is their registration, from [github.com/neuroscales/biccn-broca-I46](https://github.com/neuroscales/biccn-broca-I46). Sample
+I46, one block of one specimen, is in [DANDI:000026](https://dandiarchive.org/dandiset/000026/draft) (CC BY 4.0). The
+conditions vary the MRI crop and contrast. Parts of octreg were tuned on these data, so the test is not held out. The
 [README](../../README.md#test-on-the-data-of-costantini-et-al-2023) shows the results, and
-[tables.md](../results/I46/tables.md) gives every number.
+[tables.md](../results/I46/tables.md) has the full tables.
 
 ## Data
 
@@ -26,9 +25,9 @@ the DANDI files, about 11 GB, into `DEST/sub-I46/{oct,mri,labels,costantini_repo
 `$OCTREG_DANDI000026_DIR` ([bench/README.md](../README.md#data-layout)). The test uses the DANDI:000026 draft as downloaded
 on 2026-10-15, and `fetch.sh` checks the files against `checksums.txt`.
 
-The test's OCT world is the TIFF array frame (x, y, plane) with spacing 0.012, 0.012 and 0.01515 mm, the 500 µm slab over 33
-planes. The MRI arrays are voxel aligned but carry two headers that differ by a 120° rotation of the voxel axes. All are
-read with the flip-1 header, whose world is the test's MRI world.
+The test's OCT world is the TIFF array frame (x, y, plane) with spacing 0.012, 0.012 and 0.01515 mm. The last is the 500 µm
+slab divided by its 33 planes. The MRI arrays are voxel aligned but carry two headers that differ by a 120° rotation of the
+voxel axes. All are read with the flip-1 header, whose world is the test's MRI world.
 
 ## Reference
 
@@ -38,29 +37,29 @@ grey- and white-matter Dice and a distance between vessel segmentations (their `
 
 `common.py` rebuilds the authors' OCT header from the OCT→LSFM fields of 16 of the 19 slabs
 ([reference_check.json](../results/I46/reference_check.json)). The fields leave two choices open, which the data fix. The
-axis orientation chosen correlates the OCT best with each FLASH image, 0.39 with the 20° FLASH against at most 0.19 for other
-orientations. The placement chosen, svf.08 on OCT planes 0 to 32, puts the most OCT vessels within 0.15 mm of an MRI vessel
-label, 15.8 % against at most 5.9 %.
+chosen axis orientation correlates the OCT best with each FLASH image. With the 20° FLASH it gives 0.39, and the best other
+orientation gives 0.19. The chosen placement, svf.08 on OCT planes 0 to 32, puts 15.8 % of the OCT vessels within 0.15 mm of
+an MRI vessel label. No other placement puts more than 5.9 % there.
 
 R is the authors' registration, not ground truth. L, an affine fitted to the vessel labels alone (`labelfit.py`), lies
 0.155 mm from R on average.
 
 ## Inputs
 
-Every run gets the OCT as released, with most of its agarose zero, except the `--near-zeroed` control and the ablation
-variants that change the OCT. Through R one OCT voxel spans 12.46, 11.82 and 14.48 µm of the MRI along x, y and depth,
-against the dataset's 12 µm on every axis ([reference_check.json](../results/I46/reference_check.json)).
+Every run gets the OCT as released, in which most of the agarose is zero. The exceptions are the `--near-zeroed` control and
+the ablation variants that change the OCT. Through R one OCT voxel spans 12.46, 11.82 and 14.48 µm of the MRI along x, y and
+depth, where the dataset gives 12 µm on every axis ([reference_check.json](../results/I46/reference_check.json)).
 
 `python bench/i46/prepare.py --mask` makes the test's specimen mask [`octmask_24um.nii.gz`](octmask_24um.nii.gz) from the OCT
 alone. It is the largest component of the smoothed OCT above 40, after morphology and hole filling. It leaves out the first
-six and last nine OCT planes. Sampled at every eighth OCT voxel, it gives the 843,465 tissue points.
+six and last nine OCT planes. Sampled at every eighth OCT voxel along each axis, it gives the 843,465 tissue points.
 
 The 10° FLASH (flip1), with the strongest grey/white contrast under the authors' layer labels, is the primary image.
 
-Each crop is a box of MRI voxels around the tissue points placed by R, from their 0.5 to 99.5 percentiles plus a margin m. A
-random shift of up to s mm per axis, from `default_rng(4600 + k)` for crop k, moves it off centre. C3 (m = 3 mm, s = 2 mm)
-uses all three FLASH images, C6 (6 and 5 mm) and C12 (12 and 10 mm) only the 10° FLASH. Each condition has ten crops per
-image, k = 0 to 9, named as in flip1_C3_k0.
+Each crop is a box of MRI voxels that spans the 0.5 to 99.5 percentiles of the tissue points placed by R, plus a margin m.
+The box is then moved off centre by a random shift of up to s mm per axis, drawn from `default_rng(4600 + k)` for crop k. C3
+(m = 3 mm, s = 2 mm) uses all three FLASH images. C6 (m = 6 mm, s = 5 mm) and C12 (m = 12 mm, s = 10 mm) use only the 10°
+FLASH. Each condition has ten crops per image, k = 0 to 9, named as in flip1_C3_k0.
 
 ## Runs
 
@@ -87,8 +86,8 @@ fixed seed, while antsAI and greedy use one. Each converted transform is checked
 
 The further runs use the flip1_C3 crops. The start near R of crop k is R turned by 10° about a random axis through the tissue
 centre and shifted by 1 mm in a random direction. The axis and the direction come from `default_rng(4700 + k)`. The start at
-R is R itself. Both starts are used in their closest shear-free form, written as the moving image's header, since the qform
-that ANTs, elastix and greedy read cannot hold a shear.
+R is R itself. ANTs, elastix and greedy read the qform, which cannot hold a shear. Both starts are therefore written into the
+moving image's header in their closest shear-free form.
 
 | option of `baselines.py` | runs |
 |---|---|
@@ -103,48 +102,48 @@ that ANTs, elastix and greedy read cannot hold a shear.
 The last four rows are controls. octreg's refinement alone ([§4 of METHOD.md](../../docs/METHOD.md#4-affine-refinement)) also
 runs from both starts of each crop with its own masks.
 
-The start test runs octreg on flip1_C3_k0 from the OCT turned by 90° and 180° about each array axis and 10 random rotations
-(seed 4646). The ablation runs the variants of `bench/ablate.py` ([README](../../README.md#ablations)) on the flip1_C3 crops,
-where the outline term is not computed ([§2 of METHOD.md](../../docs/METHOD.md#2-similarity)). Its outline variants run on
-I58 only ([bench/README.md](../README.md)).
+The start test runs octreg on flip1_C3_k0 from the OCT turned by 90° and 180° about each array axis and by 10 random
+rotations (seed 4646). The ablation runs the variants of `bench/ablate.py` ([README](../../README.md#ablations)) on the
+flip1_C3 crops, where the outline term is not computed ([§2 of METHOD.md](../../docs/METHOD.md#2-similarity)). Its outline
+variants run on I58 only ([bench/README.md](../README.md)).
 
 ## Metrics
 
 The distance from R of a result T is the mean |Tx − Rx| over the tissue points x. The median, p95 and maximum of |Tx − Rx|
-are also stored. A median over runs is over the ten crops of a condition, a run without a transform counting as beyond every
-other.
+are also stored. Medians are taken over the ten crops of a condition. A run with no transform counts as worse than every
+other run.
 
-The vessel distance, stored with each result, is the median distance from the MRI vessel labels, placed in the OCT
-by T⁻¹, to the nearest OCT vessel. Only labels more than 0.15 mm inside the test's specimen mask and within OCT planes
-0 to 560 count.
+Each result also stores a vessel distance. T⁻¹ places the MRI vessel labels in the OCT, and the vessel distance is the median
+distance from them to the nearest OCT vessel. Only labels more than 0.15 mm inside the test's specimen mask and within OCT
+planes 0 to 560 count. With fewer than 50 such labels it is null.
 
 ## Pictures
 
-`figures.py` draws flip1_C3_k8, the crop at the lower median of octreg's ten distances on the flip1_C3 crops with its own
+`figures.py` draws crop flip1_C3_k8. Of the ten flip1_C3 crops, it ranks fifth by the distance from R of octreg with its own
 masks. The panels show en-face OCT planes 102, 300 and 498 at one screen pixel per two voxels. The line is the white-matter
-boundary of the authors' labels, a surface made by mri_mc and mris_smooth. With each transform as an LTA file from
-lta_convert, freeview places the line and the MRI crop. Outside the OCT tissue the line continues through the MRI, and it
+boundary of the authors' labels, a surface made by mri_mc and mris_smooth. lta_convert writes each transform as an LTA file,
+and freeview uses it to place the line and the MRI crop. Outside the OCT tissue the line continues through the MRI, and it
 runs along the crop edge where the white matter reaches it. The grey windows are freeview's defaults
 ([figures.json](../../docs/figures/i46/figures.json)).
 
-| OCT plane | OCT | OCT with the lines through R and through octreg | MRI through R | MRI through octreg |
+| OCT plane | OCT | OCT with both lines | MRI placed by R | MRI placed by octreg |
 |---|---|---|---|---|
-| 102 | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p102_oct.png" width="175" alt="OCT, plane 102"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p102_oct_lines.png" width="175" alt="OCT with the lines through R and through octreg, plane 102"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p102_mri_reference.png" width="175" alt="MRI through R, plane 102"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p102_mri_octreg.png" width="175" alt="MRI through octreg, plane 102"> |
-| 300 | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct.png" width="175" alt="OCT, plane 300"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_lines.png" width="175" alt="OCT with the lines through R and through octreg, plane 300"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_mri_reference.png" width="175" alt="MRI through R, plane 300"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_mri_octreg.png" width="175" alt="MRI through octreg, plane 300"> |
-| 498 | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p498_oct.png" width="175" alt="OCT, plane 498"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p498_oct_lines.png" width="175" alt="OCT with the lines through R and through octreg, plane 498"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p498_mri_reference.png" width="175" alt="MRI through R, plane 498"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p498_mri_octreg.png" width="175" alt="MRI through octreg, plane 498"> |
+| 102 | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p102_oct.png" width="175" alt="OCT, plane 102"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p102_oct_lines.png" width="175" alt="OCT with both lines, plane 102"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p102_mri_reference.png" width="175" alt="MRI placed by R, plane 102"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p102_mri_octreg.png" width="175" alt="MRI placed by octreg, plane 102"> |
+| 300 | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct.png" width="175" alt="OCT, plane 300"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_lines.png" width="175" alt="OCT with both lines, plane 300"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_mri_reference.png" width="175" alt="MRI placed by R, plane 300"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_mri_octreg.png" width="175" alt="MRI placed by octreg, plane 300"> |
+| 498 | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p498_oct.png" width="175" alt="OCT, plane 498"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p498_oct_lines.png" width="175" alt="OCT with both lines, plane 498"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p498_mri_reference.png" width="175" alt="MRI placed by R, plane 498"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p498_mri_octreg.png" width="175" alt="MRI placed by octreg, plane 498"> |
 
 R's line is red and octreg's yellow. White matter is dark in the MRI panels.
 
 | R | octreg | NiftyReg reg_aladin | greedy | ANTs |
 |---|---|---|---|---|
-| <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_line_reference.png" width="110" alt="OCT plane 300 with the line through R"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_line_octreg.png" width="110" alt="OCT plane 300 with the line through octreg"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_line_reg_aladin.png" width="110" alt="OCT plane 300 with the line through NiftyReg reg_aladin"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_line_greedy.png" width="110" alt="OCT plane 300 with the line through greedy"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_line_ants.png" width="110" alt="OCT plane 300 with the line through ANTs"> |
+| <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_line_reference.png" width="110" alt="OCT plane 300 with the line placed by R"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_line_octreg.png" width="110" alt="OCT plane 300 with the line placed by octreg"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_line_reg_aladin.png" width="110" alt="OCT plane 300 with the line placed by NiftyReg reg_aladin"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_line_greedy.png" width="110" alt="OCT plane 300 with the line placed by greedy"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_line_ants.png" width="110" alt="OCT plane 300 with the line placed by ANTs"> |
 | **mri_robust_register** | **mri_coreg** | **FLIRT** | **SynthMorph** | **elastix** |
-| <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_line_mri_robust_register.png" width="110" alt="OCT plane 300 with the line through mri_robust_register"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_line_mri_coreg.png" width="110" alt="OCT plane 300 with the line through mri_coreg"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_line_flirt.png" width="110" alt="OCT plane 300 with the line through FLIRT"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_line_synthmorph.png" width="110" alt="OCT plane 300 with the line through SynthMorph"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_line_elastix.png" width="110" alt="OCT plane 300 with the line through elastix"> |
-| **FLIRT, its search over ±180°** | **ANTs, antsAI start** | **greedy, its search** |  |  |
-| <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_line_flirt_search.png" width="110" alt="OCT plane 300 with the line through FLIRT, its search over ±180°"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_line_ants_antsai.png" width="110" alt="OCT plane 300 with the line through ANTs, antsAI start"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_line_greedy_search.png" width="110" alt="OCT plane 300 with the line through greedy, its search"> |  |  |
+| <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_line_mri_robust_register.png" width="110" alt="OCT plane 300 with the line placed by mri_robust_register"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_line_mri_coreg.png" width="110" alt="OCT plane 300 with the line placed by mri_coreg"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_line_flirt.png" width="110" alt="OCT plane 300 with the line placed by FLIRT"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_line_synthmorph.png" width="110" alt="OCT plane 300 with the line placed by SynthMorph"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_line_elastix.png" width="110" alt="OCT plane 300 with the line placed by elastix"> |
+| **FLIRT with its ±180° search** | **ANTs from the antsAI start** | **greedy with its search** |  |  |
+| <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_line_flirt_search.png" width="110" alt="OCT plane 300 with the line placed by FLIRT with its ±180° search"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_line_ants_antsai.png" width="110" alt="OCT plane 300 with the line placed by ANTs from the antsAI start"> | <img src="../../docs/figures/i46/enface/flip1_C3_k8_p300_oct_line_greedy_search.png" width="110" alt="OCT plane 300 with the line placed by greedy with its search"> |  |  |
 
-Plane 300 with the boundary in red through each transform. Through greedy, FLIRT, SynthMorph and the three searches it misses
-this plane inside the OCT field of view, so no line shows.
+Plane 300 with the boundary in red, placed by each transform. For greedy, FLIRT, SynthMorph and the three searches no
+line shows, because the boundary they place misses this plane inside the OCT field of view.
 
 ## Running
 

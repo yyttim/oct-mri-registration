@@ -18,7 +18,7 @@ def _zyx(text):
 
 
 def main(argv=None) -> int:
-    """Run a subcommand. -> exit code: 0 done, 2 input refused with the message on stderr."""
+    """Run a subcommand and return 0, or 2 for a refused input."""
     ap = argparse.ArgumentParser(prog="octreg", description="Label-free affine registration of an OCT block to an MRI crop.")
     sub = ap.add_subparsers(dest="command", required=True)
     r = sub.add_parser("register", help="register OCT to MRI and write the transform, overlays, visual QC and result.json")

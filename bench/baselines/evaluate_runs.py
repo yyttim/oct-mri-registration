@@ -1,21 +1,20 @@
 #!/usr/bin/env python3
-"""Properties of the affine baseline runs that need no reference.
+"""Overlays and reference-free measures of the affine baseline runs.
 
     python bench/baselines/evaluate_runs.py [RUN ...] [--octreg-run DIR] [--oct OCT] [--mri MRI] [--oct-grid OCT_0.08MM]
         [--summary OUT.json] [--force]
 
-For every RUN made by rundir.py init with a check.json that is ok:
-  1. octreg apply: the 20 um OCT (--oct) through RUN/T_oct2mri.txt onto the grid of the MRI (--mri) -> RUN/oct_in_mri.nii.gz,
-     with the same resampler for every method, kept when it exists unless --force is given.
-  2. T itself, the scale along each OCT array axis (1 = voxel size kept), the determinant of the 3x3 of T (1 = volume kept),
-     the rotation of T from the start below (deg), the shift of the OCT box centre under T from its place under the start
-     (mm), and the correlation and support Dice of RUN/check.json.
-  3. The wall time of the registration in seconds from RUN/time.txt and the hardware from RUN/threads.txt.
-With --octreg-run, a row "octreg" is added for that run, timed by the sum of its §1 to §4 steps in result.json, and the start
-"reference_centres" (the header orientation with the image box centres aligned, bench/ablate.py header_start of --oct and
---mri) is written by rundir.py init to <project root>/baselines/affine/reference/centres with its overlay and row. A row per
-run goes into --summary (default <project root>/baselines/summary_affine.json). The roots and the defaults of --oct and --mri,
-the two I58 files, come from bench/paths.py.
+RUN is a run directory of rundir.py init, skipped without a passing check.json. octreg apply writes its overlay
+RUN/oct_in_mri.nii.gz with the same resampler for every method, and --force redoes an existing one. The row of a run
+holds T of RUN/T_oct2mri.txt, its scale along each OCT array axis (1 = voxel size kept), its determinant (1 = volume
+kept), the rotation from the start S (deg), the shift of the OCT box centre from its place under S (mm), the correlation
+and support Dice of its check, and the wall time (s) and hardware. S is the header orientation with the image box
+centres aligned (bench/ablate.py header_start).
+
+--octreg-run adds the octreg row, timed by its §1 to §4 steps, and the row of S, written as the run
+<project root>/baselines/affine/reference/centres with its overlay. The rows are merged by run name into --summary
+(default <project root>/baselines/summary_affine.json). <project root> and the defaults of --oct and --mri, the two I58
+files, come from bench/paths.py.
 """
 from __future__ import annotations
 
@@ -52,14 +51,14 @@ def run(cmd, log=None):
 
 
 def scales(T, oct_affine):
-    """Scale of T along each OCT array axis as in octreg's pose.scale_per_oct_axis, 1 where the voxel size is kept."""
+    """Scale of T along each OCT array axis of oct_affine, as scale_per_oct_axis in octreg's result.json."""
     A = np.asarray(oct_affine, float)
     sp = np.linalg.norm(A[:3, :3], axis=0)
     return np.linalg.norm(T[:3, :3] @ (A[:3, :3] / sp), axis=0).round(4).tolist()
 
 
 def hardware(run_dir: Path, tool: str) -> str:
-    """The thread count a run recorded in threads.txt."""
+    """The hardware entry of a run from its threads.txt."""
     f = run_dir / "threads.txt"
     n = re.findall(r"\d+", f.read_text(encoding="utf-8", errors="replace")) if f.is_file() else []
     return "" if not n else "CPU (FLIRT runs single-threaded)" if tool == "flirt" else f"CPU, {n[0]} threads"
@@ -72,13 +71,13 @@ def rotation_deg(T, S):
 
 
 def start_of(oct_path: Path, mri_path: Path):
-    """The start S, header_start of the two files, and the OCT box centre (mm)."""
+    """The start S of the two files and the centre of the OCT box (mm), as (S, c)."""
     vo, vm = io.load_volume(oct_path), io.load_volume(mri_path)
     return header_start(vm.affine, vm.shape, vo.affine, vo.shape), G.box(vo.affine, vo.shape)[0]
 
 
 def row_of(name, tool, variant, T, wall, hw, scale, start, check=None):
-    """One row of the summary. start: (S, c) of start_of. check: RUN/check.json of a converted transform."""
+    """A summary row, where start is the (S, c) of start_of and check is the RUN/check.json of a converted transform."""
     S, c = start
     check = check or {}
     return {"run": name, "tool": tool, "variant": variant, "T_oct2mri": np.round(T, 10).tolist(), "scale_per_oct_axis": scale,
@@ -118,7 +117,7 @@ def octreg_row(run_dir: Path, start):
 
 
 def start_row(octreg_run: Path, force: bool, oct_affine, oct_path: Path, mri_path: Path, start):
-    """The start S as the run directory START with its overlay."""
+    """The row of the start S, written as the run directory START with its overlay."""
     S = start[0]
     rundir.init(START, S, octreg_run / "result.json")
     overlay(START, force, oct_path, mri_path)

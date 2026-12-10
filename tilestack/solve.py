@@ -1,6 +1,7 @@
-"""Joint placement of all slabs and their mosaic tiles from the matches (docs/TILESTACK.md, Placement). The
-in-plane and the depth residuals enter two robust least-squares problems with one design, the L1 penalties by reweighted
-least squares. The mean translation of the slabs is held at zero, and the ridge settles the field they share.
+"""Joint placement of all slabs and their mosaic tiles from the matches (docs/TILESTACK.md, Placement).
+
+The placement is fitted once in-plane and once in depth, by iteratively reweighted least squares with a Huber loss and
+L1 penalties. The mean translation of the slabs is held at zero, and the ridge settles the field they share.
 """
 import numpy as np
 import scipy.sparse as sp
@@ -9,10 +10,12 @@ from scipy.sparse.linalg import splu
 from . import data
 
 FIELD = int(round(2.56 / data.VOX))     # control spacing of the field, pixels
-HUBER = round(0.005 / data.VOX, 6)      # robust threshold of the residuals, pixels and planes
+HUBER = round(0.005 / data.VOX, 6)      # threshold of the Huber loss, pixels and planes
 EPS = round(0.001 / data.VOX, 6)        # smoothing of the L1 penalties
-LAM_TILE = round(0.0006 / data.VOX, 6)  # L1 weights, 0.0006 mm on the tiles and 0.015 mm between neighbouring tiles: in
-LAM_FUSE = round(0.015 / data.VOX, 6)   # pixels both scale as 1 / VOX against the squared residuals, at any voxel
+# L1 weights on the tiles and between neighbouring tiles, divided by VOX to keep their balance with the squared
+# residuals in pixels at any voxel
+LAM_TILE = round(0.0006 / data.VOX, 6)
+LAM_FUSE = round(0.015 / data.VOX, 6)
 LAM_FIELD = 0.1                         # ridge on the field's control values
 
 
@@ -22,7 +25,7 @@ def _b3(u):
 
 
 class Spline:
-    """Cubic B-spline over the in-plane working grid with control spacing G pixels (Rueckert et al. 1999)."""
+    """Cubic B-spline over the in-plane working grid with control spacing G pixels (Rueckert et al., 1999)."""
 
     def __init__(self, G):
         self.G = G
@@ -30,6 +33,7 @@ class Spline:
         self.n = self.gy * self.gx
 
     def weights(self, y, x):
+        """Indices and weights, both (N, 16), of the control values acting at points y, x in working pixels."""
         fy, fx = np.clip(y, 0, data.NY - 1e-3) / self.G, np.clip(x, 0, data.NX - 1e-3) / self.G
         jy, jx = np.floor(fy).astype(int), np.floor(fx).astype(int)
         by, bx = _b3(fy - jy), _b3(fx - jx)
@@ -38,8 +42,10 @@ class Spline:
 
 
 def _design(m, lay, slabs, spl, na):
-    """The design shared by the three axes and the right-hand sides. Columns per slab: the translation (and the two
-    linear terms without a field, na 3), the tiles, the field."""
+    """Design matrix shared by the three axes, and the right-hand sides.
+
+    Columns per slab: the translation, the two linear terms when there is no field (na = 3), the tiles, the field.
+    """
     kof = {s: i for i, s in enumerate(slabs)}
     K, n = len(slabs), lay.n
     per = na + n + (spl.n if spl else 0)
@@ -66,7 +72,7 @@ def _design(m, lay, slabs, spl, na):
 
 
 def _mean_zero(groups, size, w=1e6):
-    """w (sum of the columns of a group)^2 for each group of columns: holds the mean of each group at zero."""
+    """Quadratic penalty w (sum over a group)^2 per group of columns, which holds the mean of each group at zero."""
     g = [np.asarray(c) for c in groups]
     r = np.concatenate([np.repeat(c, len(c)) for c in g]); c = np.concatenate([np.tile(c, len(c)) for c in g])
     return sp.csr_matrix((np.full(len(r), w), (r, c)), shape=(size, size))
@@ -74,8 +80,11 @@ def _mean_zero(groups, size, w=1e6):
 
 def solve(m, lay, slabs, huber=HUBER, lam_tile=LAM_TILE, lam_fuse=LAM_FUSE, eps=EPS, G=FIELD, lam_field=LAM_FIELD,
           iters=60, tol=0.01):
-    """m: correspondence sets (dicts with zA, yA, xA, zB, yB, xB, s, t), in pixels and planes. G: control spacing of the
-    field in pixels, None for two linear terms instead. huber, eps and tol in pixels."""
+    """Placement of the slabs and their tiles that fits the matches m.
+
+    m: correspondence sets, dicts with zA, yA, xA, zB, yB, xB, s, t in pixels and planes. G: control spacing of the
+    field in pixels, None for two linear terms instead. huber, eps and tol in pixels and planes.
+    """
     slabs = list(slabs)
     K, n = len(slabs), lay.n
     if G and lam_field <= 0:
@@ -128,14 +137,14 @@ def solve(m, lay, slabs, huber=HUBER, lam_tile=LAM_TILE, lam_fuse=LAM_FUSE, eps=
         if prev is not None and np.abs(cur - prev).max() < tol:
             break
         prev = cur
-    P = np.stack([px.reshape(K, per), py.reshape(K, per), pz.reshape(K, per)], 1)                 # (K, 3, per)
-    aff = np.zeros((K, 3, 3))                                                                       # [a, b_x, b_y] per axis
+    P = np.stack([px.reshape(K, per), py.reshape(K, per), pz.reshape(K, per)], 1)  # (K, 3, per)
+    aff = np.zeros((K, 3, 3))                                                      # [a, b_x, b_y] per axis
     aff[:, :, :na] = P[:, :, :na]
     return dict(slabs=slabs, aff=aff, field=P[:, :, na + n:] if spl else None, G=G, tiles=np.transpose(P[:, :, na:na + n], (0, 2, 1)))
 
 
 def displacement(sol, lay, s, x, y):
-    """Displacement (u, v, w) of unplaced points of slab s, w the depth offset: pixels and planes."""
+    """Displacement (u, v, w) of unplaced points (x, y) of slab s: u, v in pixels and the depth offset w in planes."""
     k = sol["slabs"].index(s)
     x, y = np.asarray(x, float), np.asarray(y, float)
     a = sol["aff"][k]; e = sol["tiles"][k][lay.cell(x, y, s)]

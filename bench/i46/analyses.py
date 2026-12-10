@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
-"""The I46 ablation and start test (bench/i46/README.md), through bench/ablate.py on the released OCT with octreg's own masks.
-
-ablate   the variants of bench/ablate.py except the outline ones (run on I58 only), on the C3 crops
-         k = 0..9 of the 10 deg FLASH, into <project root>/bench_runs/I46/ablation/<crop>/<variant>/
-starts   the method on flip1_C3_k0 from the OCT turned about the centre of its image box by 90 and 180 deg about each array
-         axis and by 10 uniform random rotations (seed 4646), into <project root>/bench_runs/I46/starts/<start>/base/
-collect  scores the affine of every run against the reference, and the search pose of the start runs, and keeps the affines
-         -> bench/results/I46/ablation.json and starts.json. It stops and writes nothing if a run was not made by the
-         checkout's octreg code.
-
-ablate and starts skip the runs already made by the checkout's octreg code and exit with an error listing the runs that
-failed.
+"""I46 ablation and start test (bench/i46/README.md) run by bench/ablate.py on the released OCT with octreg's own masks.
 
     python bench/i46/analyses.py ablate | starts | collect
+
+ablate   the variants of bench/ablate.py except the outline ones, on the flip1_C3 crops,
+         into <project root>/bench_runs/I46/ablation/<crop>/<variant>/
+starts   octreg on flip1_C3_k0 with bench/ablate.py --turn, from the OCT turned by 90 and 180 deg about each array axis
+         and by 10 random rotations (seed 4646), into <project root>/bench_runs/I46/starts/<start>/base/
+collect  scores the affine of every run against the reference, for the start runs also the start and the search pose,
+         and keeps the affines -> bench/results/I46/ablation.json and starts.json
+
+ablate and starts skip the runs already made by the checkout's octreg code and exit with an error listing the runs that
+failed. collect writes nothing if a run was not made by that code.
 """
 from __future__ import annotations
 
@@ -46,7 +45,7 @@ def starts():
 
 
 def ablate_one(crop, out, only, extra=()):
-    """bench/ablate.py --only `only` on a crop into out/<only>. -> whether it finished with the checkout's octreg code."""
+    """Run bench/ablate.py --only `only` into out/<only> and return True if the checkout's octreg code finished it."""
     cmd = [sys.executable, str(REPO / "bench" / "ablate.py"), str(OCT), str(crop_file(crop)), "-o", str(out), "--only", only,
            *extra]
     out.mkdir(parents=True, exist_ok=True)
@@ -72,7 +71,7 @@ def searched(run):
 
 
 def turned_start(turn):
-    """Start of a turned run in the original OCT world: header_start of the turned OCT and the crop, composed with the turn."""
+    """Start of a turned run in the original OCT world: header_start of the turned OCT, composed with the turn."""
     from octreg import io
     vo, vm = io.load_volume(OCT), io.load_volume(crop_file(START_CROP))
     return header_start(vm.affine, vm.shape, turn @ vo.affine, vo.shape) @ turn

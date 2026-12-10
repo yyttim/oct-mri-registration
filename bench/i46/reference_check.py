@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Checks of the I46 reference R (bench/i46/README.md), on the inputs of prepare.py -> bench/results/I46/reference_check.json.
-
-lattice  the steps between the 16 lattice centres of the authors' OCT -> LSFM fields, against 33 planes of 12 um
-frame    the 96 choices of the rebuilt OCT header (depth sign, slab, order and signs of the plane axes), each scored by
-         the correlation of the OCT with each FLASH image and the share of OCT vessels within 0.15 mm of an MRI vessel label
-labels   the label-only fits S9 and A12 of labelfit.py from R, compared with R, by thirds of the depth and on split halves
-search   the global search of labelfit.py with no transform of the authors, about an hour on 12 processes
-vessels  the vessel check of common.vessel_score at R and at L, and at R moved by small shifts, rotations and depth scales
-         over the labels R places inside
+"""Checks of the I46 reference R (bench/i46/README.md) on prepare.py's inputs -> bench/results/I46/reference_check.json.
 
     python bench/i46/reference_check.py [--jobs N] [--only STAGE ...]
 
---only runs the named stages and keeps the others from an existing reference_check.json.
+lattice  the steps between the 16 lattice centres of the authors' OCT -> LSFM fields, against 33 planes of 12 um
+frame    the 96 choices of the rebuilt OCT header (depth sign, slab, order and signs of the plane axes), each scored by
+         the OCT's correlation with each FLASH image and the share of OCT vessels within 0.15 mm of an MRI vessel label
+labels   the label-only fits S9 and A12 of labelfit.py from R, compared with R, by depth third and on split halves
+search   the global search of labelfit.py with no transform of the authors, about an hour on 12 processes
+vessels  common.vessel_score at R and at L, and at R moved by small shifts, rotations and depth scales
+         over the labels R places inside
+
+--only keeps the other stages from an existing reference_check.json.
 """
 from __future__ import annotations
 
@@ -79,7 +79,7 @@ def headers():
 
 
 def oct_blocks():
-    """OCT_BLOCKS random DS^3 OCT blocks at least 90 % non-zero: TIFF index of their centres and their mean intensity."""
+    """OCT_BLOCKS random DS^3 OCT blocks more than 90 % non-zero: their centres (TIFF index) and mean intensity."""
     import tifffile
     n = np.array(TIFF_SHAPE) // DS
     val, frac = np.zeros(n), np.zeros(n)
@@ -162,7 +162,10 @@ def frame_check(box, box_aff):
 
 
 def label_box():
-    """The MRI vessel labels in their bounding box, LABEL_BOX wider on every face, its voxel -> flip-1 world affine, lo, hi."""
+    """MRI vessel labels in their bounding box, LABEL_BOX wider on every face.
+
+    Returns the box, its voxel -> flip-1 world affine and its bounds lo, hi on the flip-1 grid.
+    """
     A = nib.load(str(mri_file("flip1"))).affine
     lab = np.asarray(nib.load(str(LABELS["vessels"])).dataobj) == 255
     v = np.argwhere(lab)
@@ -183,7 +186,7 @@ def _init(data):
 
 
 def _fit(job):
-    """job: key, start, model, c stages, side of a split half (None, "mri" or "oct") and the components of the half."""
+    """labelfit.fit of one job in a worker, on the split half of the MRI or OCT components when side is set."""
     key, T0, model, cs, side, half = job
     P = G["P"]
     kw = {}
@@ -320,10 +323,11 @@ def search(pool, data, Ts, Ta):
 
 
 def vessel_moves(R, L):
-    """The vessel score of R, of L, and of R moved with the label set held fixed to the labels R places inside: shifted along
-    each OCT axis as R places it, turned about the depth axis z and the in-plane axis x through the tissue centre, and
-    stretched along the depth axis about the tissue centre. Each move gives the labels of that set still on the OCT grid,
-    their score and the mean displacement of the tissue from R."""
+    """Vessel score of R and of L, and of moves of R over the fixed set of labels that R places inside.
+
+    The moves are shifts along each OCT axis as R places it, turns about the depth axis z and the in-plane axis x, and
+    stretches along the depth axis, the last two about the tissue centre.
+    """
     from scipy import ndimage
     from scipy.spatial.transform import Rotation
     x, dist, sp, shp, inner = _vessels()

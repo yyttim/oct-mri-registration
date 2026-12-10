@@ -1,6 +1,8 @@
-"""Mosaic tile layout of the slabs: rows x cols tiles of W x H working pixels with top-left corners x = X0 + j PX + i SX,
-y = Y0 + i PY + j SY (row i along y, column j along x), the same in every slab. A pixel belongs to the tile whose centre
-is nearest in lattice coordinates.
+"""Mosaic tile layout of the slabs (docs/TILESTACK.md, Tile lattice).
+
+All slabs share rows x cols tiles of W x H working pixels with top-left corners x = X0 + j PX + i SX,
+y = Y0 + i PY + j SY, row i along y and column j along x. A pixel belongs to the tile whose centre is nearest in lattice
+coordinates.
 """
 import json
 import os
@@ -11,8 +13,10 @@ from . import data
 
 
 def _runs(v):
-    """Values, lengths and starts of the runs of constant value in a 1-D integer array, those longer than a tenth of the
-    longest. The short runs at the ends of an edge come from the neighbouring tile column or row of a rotated lattice."""
+    """Values, lengths and starts of the runs in the 1-D integer array v that are longer than a tenth of the longest.
+
+    The short runs at the ends of an edge come from the neighbouring tile column or row of a rotated lattice.
+    """
     cut = np.r_[0, np.nonzero(np.diff(v))[0] + 1, len(v)]
     val, n, start = v[cut[:-1]], np.diff(cut), cut[:-1]
     keep = n > 0.1 * n.max()
@@ -20,11 +24,13 @@ def _runs(v):
 
 
 class Layout:
+    """Tile lattice and the tiles present in each slab, tile (i, j) having id i * cols + j."""
+
     def __init__(self, X0, Y0, PX, PY, SX, SY, W, H, rows, cols, exists=None):
         self.X0, self.Y0, self.PX, self.PY, self.SX, self.SY = X0, Y0, PX, PY, SX, SY
         self.W, self.H, self.rows, self.cols = W, H, rows, cols
         self.n = rows * cols
-        self.exists = exists or {}            # slab -> list of tile ids present in that slab's mosaic
+        self.exists = exists or {}            # slab -> ids of the tiles present in its mosaic
         self._A = np.array([[PX, SX], [SY, PY]])
         self._cellmap = {}
 
@@ -32,7 +38,7 @@ class Layout:
         return self.X0 + j * self.PX + i * self.SX, self.Y0 + i * self.PY + j * self.SY
 
     def lattice(self, x, y):
-        """Continuous lattice coordinates (i, j) of points, tile centres at integers."""
+        """Continuous lattice coordinates (i, j) of points (x, y), tile centres at integers."""
         cx = np.asarray(x, float) - self.X0 - self.W / 2
         cy = np.asarray(y, float) - self.Y0 - self.H / 2
         ji = np.linalg.solve(self._A, np.vstack([np.ravel(cx), np.ravel(cy)]))
@@ -45,7 +51,7 @@ class Layout:
         return g
 
     def cellmap(self, s):
-        """For every lattice cell, the id of the nearest tile present in slab s (itself if present)."""
+        """For every lattice cell, the id of the nearest tile present in slab s."""
         if s not in self._cellmap:
             g = self.present(s)
             ii, jj = np.nonzero(g)
@@ -56,8 +62,7 @@ class Layout:
         return self._cellmap[s]
 
     def cell(self, x, y, s):
-        """Tile id of points of slab s: the tile of their lattice cell or, where slab s lacks that tile, the nearest tile
-        it has."""
+        """Tile id of points (x, y) of slab s: the tile present in s nearest to their lattice cell."""
         i, j = self.lattice(x, y)
         i = np.clip(np.rint(i), 0, self.rows - 1).astype(int)
         j = np.clip(np.rint(j), 0, self.cols - 1).astype(int)
@@ -69,8 +74,7 @@ class Layout:
 
 
 def present_tiles(lay, masks):
-    """The tiles present in each slab: those whose PX x PY box around the tile centre is more than 90 % covered by the
-    slab's coverage mask."""
+    """Set lay.exists[s] to the tiles with over 90 % of their central PX x PY box in the coverage mask of slab s."""
     for s, m in masks.items():
         ok = []
         for i in range(lay.rows):
@@ -87,18 +91,23 @@ def present_tiles(lay, masks):
 
 
 def _staircase(v, n, step, v0, pitch, size):
-    """Whether the runs of one edge form a staircase, one run per tile row (or column). The runs lie within a working
-    pixel of the fitted line and step by more than a working pixel on average. Every run but the outermost is one pitch
-    long within two working pixels, and the outermost, which spans the whole tile, is shorter than two pitches."""
+    """Whether the runs of one edge form a staircase, one run per tile row or column.
+
+    The runs lie within a working pixel of the fitted line and step by more than a working pixel on average. Every run
+    but the outermost is one pitch long within two working pixels, and the outermost, which spans the whole tile, is
+    shorter than two pitches.
+    """
     other = n[1:] if step > 0 else n[:-1]
     return (np.abs(v - v0 - step * np.arange(len(v))).max() <= 1 and abs(int(v[-1]) - int(v[0])) > len(v) - 1
             and np.abs(other - pitch).max() <= 2 and size < 2 * pitch)
 
 
 def fit_layout(masks):
-    """Tile lattice from the outline of the union of the coverage masks {slab: bool (y, x)}. Each tile row is one run of
-    the left edge and each tile column one run of the top edge. Raises ValueError unless both edges form a staircase of
-    at least three runs."""
+    """Tile lattice from the outline of the union of the coverage masks {slab: bool (y, x)}.
+
+    Each tile row is one run of the left edge and each tile column one run of the top edge. Raises ValueError unless
+    both edges form a staircase of at least three runs.
+    """
     U = np.zeros_like(next(iter(masks.values())), bool)
     for m in masks.values():
         U |= m
@@ -120,13 +129,15 @@ def fit_layout(masks):
 
 
 def layout(spec=None):
-    """Cached tile layout of the slabs on the working grid. spec: the lattice from the acquisition metadata (X0, Y0, PX, PY,
-    SX, SY, W, H in pixels of the slab files, rows, cols), else fit_layout reads it from the coverage masks. The tiles
-    present in each slab come from the coverage masks."""
+    """Tile layout of the slabs on the working grid, cached.
+
+    spec: the lattice from the acquisition metadata, with rows, cols and X0, Y0, PX, PY, SX, SY, W, H in pixels of the
+    slab files, or None to fit it to the coverage masks.
+    """
     path = f"{data.WORK}/layout.json"
     if spec or not os.path.exists(path):
         if spec:
-            f = data.FACTOR[2]                     # the working grid's factor in-plane (the same on x and y)
+            f = data.FACTOR[2]                     # in-plane factor of the working grid, the same on x and y
             spec = {k: (v - (f - 1) / 2) / f if k in ("X0", "Y0") else v / f if k in ("PX", "PY", "SX", "SY", "W", "H") else v
                     for k, v in spec.items()}
         masks = {s: data.geometry(s)[1] for s in data.SLABS}

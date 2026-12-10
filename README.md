@@ -11,8 +11,8 @@ one volume.
 | <img src="docs/figures/result/sagittal_oct_boundary.png" width="300" alt="registered OCT with the MRI foreground boundary, sagittal"> | <img src="docs/figures/result/coronal_oct_boundary.png" width="208" alt="registered OCT with the MRI foreground boundary, coronal"> | <img src="docs/figures/result/axial_oct_boundary.png" width="208" alt="registered OCT with the MRI foreground boundary, axial"> |
 | <img src="docs/figures/result/sagittal_mri.png" width="300" alt="MRI, sagittal"> | <img src="docs/figures/result/coronal_mri.png" width="208" alt="MRI, coronal"> | <img src="docs/figures/result/axial_mri.png" width="208" alt="MRI, axial"> |
 
-The OCT of the I58 brainstem block through octreg's affine (top), with the MRI foreground boundary in red (middle), and
-the MRI crop (bottom). Anterior is on the right of the sagittal plane, and the subject's right on the left of the others.
+The OCT of the I58 brainstem block through octreg's affine (top), with the MRI foreground boundary in red (middle), and the
+MRI crop (bottom). Anterior is on the right of the sagittal plane. On the other planes the subject's right is on the left.
 
 ## Installation
 
@@ -22,25 +22,26 @@ cd oct-mri-registration
 pip install -e .
 ```
 
-Both tools need Python 3.10 or newer and PyTorch. octreg runs on a CUDA GPU, recommended for full-size volumes, or with
-`--device cpu` on the CPU. tilestack needs a CUDA GPU and the `tilestack` extra, `pip install -e ".[tilestack]"`, which
-adds h5py. `pip install -e ".[test]"` adds the test dependencies, and `pytest` runs the tests on synthetic data on the CPU.
+Both tools need Python 3.10 or newer and PyTorch. octreg runs on a CUDA GPU or, with `--device cpu`, on the CPU. A GPU is
+recommended for full-size volumes. tilestack needs a CUDA GPU and the `tilestack` extra, which adds h5py (`pip install -e
+".[tilestack]"`). `pip install -e ".[test]"` adds the test dependencies, and `pytest` runs the tests on synthetic data on the
+CPU.
 
 ## octreg
 
 ### Method
 
-The search and the refinement maximise F ([§2](docs/METHOD.md#2-similarity)), the correlation of the orientation tensors
-of OCT and MRI, made from normalised gradients n (Haber and Modersitzki, 2007).
+The search and the refinement maximise F ([§2](docs/METHOD.md#2-similarity)), the correlation between the orientation
+tensors of OCT and MRI. The tensors are built from normalised gradients n (Haber and Modersitzki, 2007).
 
 $$F = \mathrm{corr}\big(P(n_\text{OCT}),\, P(n_\text{MRI})\big), \qquad P(n) = n n^\top$$
 
 Since n is normalised and P(n) = P(−n), F needs no intensity mapping and ignores contrast polarity.
 
 - The OCT specimen mask and the MRI foreground come from histogram thresholds ([§1](docs/METHOD.md#1-masks)).
-- The orientation search scores F at every translation of each of 8,000 rotations by FFT and keeps 24 poses
-  ([§3](docs/METHOD.md#3-orientation-search)). Where both images show medium around the tissue, half of them are the best
-  by (F + O) / 2. The outline term O is the correlation of the specimen mask with the MRI foreground.
+- For each of 8,000 rotations, the orientation search scores F at every translation by FFT. It keeps 24 poses
+  ([§3](docs/METHOD.md#3-orientation-search)). The outline term O is the correlation of the specimen mask with the MRI
+  foreground. Where both images show medium around the tissue, half of the 24 are the best by (F + O) / 2.
 - Each pose is refined to an affine under a scale and shear prior (λ = 2), and the one with the lowest loss wins
   ([§4](docs/METHOD.md#4-affine-refinement)).
 
@@ -52,16 +53,16 @@ octreg apply --run OUT --moving MOVING --reference REFERENCE -o RESULT [--invers
 ```
 
 `register` writes the files below into `OUT`. The OCT can be NIfTI, OME-TIFF, TIFF or NPY, and the MRI is NIfTI.
-`--oct-spacing-um` gives the OCT voxel size in µm along numpy z, y, x (NIfTI axes k, j, i), which a file without spacing
-needs. The MRI crop must hold the whole block, and both files must show the specimen with the same handedness
+`--oct-spacing-um` gives the OCT voxel size in µm along numpy z, y, x (NIfTI axes k, j, i). A file without spacing needs it.
+The MRI crop must hold the whole block, and both files must show the specimen with the same handedness
 ([Scope](docs/METHOD.md#scope)). `--oct-mask` and `--mri-mask` replace the specimen mask and the MRI foreground with mask
-files, and `--params` reads parameter overrides from a JSON file ([Parameters](docs/METHOD.md#parameters)). `apply`
-resamples an OCT-frame volume onto an MRI-frame grid, or the reverse with `--inverse`.
+files, and `--params` reads parameter overrides from a JSON file ([Parameters](docs/METHOD.md#parameters)). `apply` resamples
+an OCT-frame volume onto an MRI-frame grid, or the reverse with `--inverse`.
 
 | file | content |
 |---|---|
 | `T_oct2mri.txt` | the 4×4 affine in mm from the OCT file's world frame to the MRI file's |
-| `oct2mri.lta`, `oct2mri_itk.txt` | the same transform for FreeSurfer and ITK, for NIfTI files whose sform and qform hold the world octreg read ([Scope](docs/METHOD.md#scope)) |
+| `oct2mri.lta`, `oct2mri_itk.txt` | the same transform for FreeSurfer and ITK, for NIfTI files whose sform and qform give the world frames octreg used ([Scope](docs/METHOD.md#scope)) |
 | `oct_in_mri.nii.gz` | the OCT on the MRI grid |
 | `mri_in_oct.nii.gz` | the MRI on the OCT base grid (0.15 mm) |
 | `qc.png`, `qc_montage.png` | the OCT, the MRI, their checkerboard and the mask outlines, on one or four planes per axis |
@@ -90,11 +91,11 @@ MRI foreground boundary in red. All panels show the axial plane of the top figur
 
 #### Test on the data of Costantini et al. (2023)
 
-Costantini et al. registered 7 T MRI to OCT of a block holding Broca's area
-([Science Advances 9:eadg3844, 2023](https://doi.org/10.1126/sciadv.adg3844)), with the data of sample I46 in
-[DANDI:000026](https://dandiarchive.org/dandiset/000026/draft). Their registration R is not ground truth. L, an affine
-fitted to the vessel labels alone, lies 0.16 mm from R on average. Parts of octreg were set with runs on these data, so
-the test is not held out.
+Costantini et al. registered 7 T MRI to OCT of a block containing Broca's area ([Science Advances 9:eadg3844,
+2023](https://doi.org/10.1126/sciadv.adg3844)). The data of this block, I46, are in
+[DANDI:000026](https://dandiarchive.org/dandiset/000026/draft). Their registration R is not ground truth. L, an affine fitted
+to the vessel labels alone, lies 0.16 mm from R on average. Parts of octreg were tuned on these data, so the test is not held
+out.
 
 The MRI is cropped around the block as R places it, ten times per condition with a random shift. The distance from R or
 L is the mean displacement over the test's specimen mask, a mask of the OCT tissue made by a threshold and morphology. The
@@ -112,18 +113,18 @@ table gives octreg's median over the ten crops.
 On one crop, octreg also starts from the OCT turned by 90° and 180° about each array axis and by 10 random rotations. From
 every start it ends 0.35 to 0.37 mm from R.
 
-| OCT | OCT with the lines through R and through octreg | MRI through R | MRI through octreg |
+| OCT | OCT with both lines | MRI placed by R | MRI placed by octreg |
 |---|---|---|---|
-| <img src="docs/figures/i46/enface/flip1_C3_k8_p300_oct.png" width="190" alt="OCT, plane 300"> | <img src="docs/figures/i46/enface/flip1_C3_k8_p300_oct_lines.png" width="190" alt="OCT with the lines through R and through octreg"> | <img src="docs/figures/i46/enface/flip1_C3_k8_p300_mri_reference.png" width="190" alt="MRI through R"> | <img src="docs/figures/i46/enface/flip1_C3_k8_p300_mri_octreg.png" width="190" alt="MRI through octreg"> |
+| <img src="docs/figures/i46/enface/flip1_C3_k8_p300_oct.png" width="190" alt="OCT, plane 300"> | <img src="docs/figures/i46/enface/flip1_C3_k8_p300_oct_lines.png" width="190" alt="OCT with both lines"> | <img src="docs/figures/i46/enface/flip1_C3_k8_p300_mri_reference.png" width="190" alt="MRI placed by R"> | <img src="docs/figures/i46/enface/flip1_C3_k8_p300_mri_octreg.png" width="190" alt="MRI placed by octreg"> |
 
-En-face plane 300 of a 10° FLASH crop with a 3 mm margin, the crop at octreg's lower median distance from R. The red and
-yellow lines are the white-matter boundary of the authors' labels through R and through octreg.
+En-face plane 300 of a 10° FLASH crop with a 3 mm margin, the fifth of the ten crops by octreg's distance from R. The
+white-matter boundary of the authors' labels is drawn in red as placed by R and in yellow as placed by octreg.
 
 | method | header orientation | near R |
 |---|---|---|
 | the start | 7.02 | 1.18 |
 | octreg | 0.36 | |
-| octreg's refinement (§4) alone | | 0.36 |
+| octreg, refinement (§4) only | | 0.36 |
 | NiftyReg reg_aladin | 8.44 | 3.02 |
 | greedy | 14.32 | 11.32 |
 | elastix | 7.50 | 4.05 |
@@ -132,16 +133,16 @@ yellow lines are the white-matter boundary of the authors' labels through R and 
 | mri_coreg | 9.25 | 5.87 |
 | FLIRT | 17.26 | 17.83 |
 | SynthMorph | 16.49 | 9.80 |
-| FLIRT, its search over ±180° | 18.60 | |
-| ANTs, antsAI start | 16.96 | |
-| greedy, its search | 23.95 | |
+| FLIRT with its ±180° search | 18.60 | |
+| ANTs from the antsAI start | 16.96 | |
+| greedy with its search | 23.95 | |
 
 Median distance from R (mm) of standard tools at their documented settings, without masks, on the ten crops of 10° FLASH with
-a 3 mm margin. The header orientation is that of the file headers, turned 122° from R, and each tool starts from it with its
-own initialisation. Near R is R turned 10° and shifted 1 mm, as the closest shear-free pose. The first row is each start
-itself, for the header orientation with the image box centres aligned. [tables.md](bench/results/I46/tables.md) gives every
-number, also with the test's specimen mask as the tools' moving mask, and [bench/i46/README.md](bench/i46/README.md) the
-protocol.
+a 3 mm margin. The header orientation is the one the file headers give, 122° from R. Each tool starts there with its own
+initialisation. The near-R start is the pose without shear closest to R turned by 10° and shifted by 1 mm. The
+first row scores the starts themselves, with the image box centres aligned for the header orientation.
+[tables.md](bench/results/I46/tables.md) has every number, including runs with the test's specimen mask as the tools' moving
+mask. The protocol is in [bench/i46/README.md](bench/i46/README.md).
 
 #### Ablations
 
@@ -157,16 +158,16 @@ over the same ten crops for the variants that change it by more than 0.3 mm.
 | the same, OCT intensities negated | 8.82 |
 | OCT mirrored along one axis | 7.25 |
 
-With the search gradients over the whole specimen mask, not only 0.8 mm inside it, two of the ten crops end 9.42 and
-11.61 mm from R. For the other eleven variants ([tables.md](bench/results/I46/tables.md#ablation)), the distance from R
-differs from octreg's by at most 0.14 mm on every crop. The outline term is not computed on these crops, whose MRI is all
-tissue, so its variants run on I58 only ([bench/README.md](bench/README.md)).
+When the search takes the gradients over the whole specimen mask instead of only 0.8 mm inside it, two of the ten crops end
+9.42 and 11.61 mm from R. For the other eleven variants ([tables.md](bench/results/I46/tables.md#ablation)), the distance
+from R differs from octreg's by at most 0.14 mm on every crop. The outline term is not computed on these crops, whose MRI is
+all tissue, so its variants run on I58 only ([bench/README.md](bench/README.md)).
 
 ### Reproducing the results
 
-[bench/README.md](bench/README.md) gives the commands for I58, and
-[bench/i46/README.md](bench/i46/README.md) those for the test. `bench/results/` holds the stored results. A second run with
-the same GPU and PyTorch build gives byte-identical affines on I58 and on one test crop
+[bench/README.md](bench/README.md) has the commands for I58.
+[bench/i46/README.md](bench/i46/README.md) has those for the test. `bench/results/` holds the stored results. A second run
+with the same GPU and PyTorch build gives byte-identical affines on I58 and on one test crop
 ([repeat.json](bench/results/repeat.json)).
 
 ## tilestack
@@ -186,8 +187,8 @@ A point (x, y, z) of slab s, with n the tile that holds it, is placed at
 
 $$(X, Y, Z) = (x, y, z) + a_s + f_s(x, y) + e_s[n].$$
 
-The translation a_s takes up the stage step and block motion, and the tile translation e_s[n] stitching errors. The cubic
-B-spline f_s (Rueckert et al., 1999) takes up smooth deformation and tilt. Each part acts in-plane and in depth.
+The translation a_s takes up the stage step and block motion. The tile translations e_s[n] take up stitching errors. The
+cubic B-spline f_s (Rueckert et al., 1999) takes up smooth deformation and tilt. Each part acts in-plane and in depth.
 
 <img src="docs/figures/tilestack/placement.png" width="700" alt="the tiles of one slab and the three parts of the placement">
 
@@ -195,12 +196,11 @@ The tiles of one slab in the x-y plane (top) and the x-z plane (bottom), and how
 from the dashed grey position.
 
 - The cut surface of each slab lies where the log of the scattering coefficient mu_s steps up most with depth.
-- Patches just under the cut surface of each slab are found in the deeper planes of the slabs before it by phase
-  correlation, to a fraction of a voxel (Guizar-Sicairos et al., 2008).
-- All slabs are fitted to these matches at once, with a Huber loss and penalties that keep tile translations small and let
-  a row or a column of tiles move together (Tibshirani et al., 2005).
-- Each voxel of the registered volume takes the mu_s of the newest slab that holds it under its cut surface, resampled at
-  the registered position with no other change of the values.
+- Phase correlation finds patches from just under each slab's cut surface in the deeper planes of the slabs before it,
+  to a fraction of a voxel (Guizar-Sicairos et al., 2008).
+- All slabs are fitted to these matches at once, with a Huber loss and penalties that keep tile translations small and favour neighbouring tiles moving together (Tibshirani et al., 2005).
+- Each voxel of the registered volume takes the mu_s of the newest slab that covers it under its cut surface. The value
+  is resampled at the registered position and otherwise left as measured.
 
 [docs/TILESTACK.md](docs/TILESTACK.md#method) gives the details.
 
@@ -210,9 +210,9 @@ from the dashed grey position.
 python -m tilestack BLOCK_JSON OUT_DIR [--layout LATTICE_JSON]
 ```
 
-The slab files are MATLAB v7.3 files with the mu_s volume `M` and its voxel size `res_um`. `BLOCK_JSON` names the slab
-files and sets, among others, how many following slabs each slab is matched to and the depth range that is searched and
-written. tilestack reads the tile lattice from the outline of the mosaic, or from the acquisition metadata with `--layout`
+The slab files are MATLAB v7.3 files with the mu_s volume `M` and its voxel size `res_um`. `BLOCK_JSON` names the slab files.
+It also sets how many of the next slabs each slab is matched to and which depths are searched and written. tilestack reads
+the tile lattice from the outline of the mosaic, or from the acquisition metadata with `--layout`
 ([docs/TILESTACK.md](docs/TILESTACK.md#usage)).
 
 | file | content |

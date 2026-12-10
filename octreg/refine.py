@@ -1,6 +1,4 @@
-"""Affine refinement (docs/METHOD.md §4): every search candidate refined on F under a scale and shear prior, coarse to fine.
-Model x_mri = R(r) Sh(sh) diag(exp(ls)) (x_oct - c) + t, with c the OCT grid box centre (mm).
-"""
+"""Affine refinement of the search poses on F under a scale and shear prior, coarse to fine (docs/METHOD.md §4)."""
 from __future__ import annotations
 
 import numpy as np
@@ -15,8 +13,11 @@ TIE = 1e-5          # round-off of the fit: a final L this close to the lowest c
 
 
 def compose(r, t, ls, sh, c):
-    """Differentiable 4x4 OCT world -> MRI world from torch parameters, each [3].
-    r: rotation vector (rad). t: image of c (mm). ls: log-scales. sh: shears Sh[0,1], Sh[0,2], Sh[1,2]. c: box centre (mm)."""
+    """Return the 4x4 affine from the OCT world to the MRI world, differentiable in the torch parameters, each [3].
+
+    x_mri = R(r) Sh(sh) diag(exp(ls)) (x_oct - c) + t. r is a rotation vector (rad), ls the log-scales and sh the
+    shears Sh[0,1], Sh[0,2] and Sh[1,2]. c is the OCT grid box centre and t its image (mm).
+    """
     z, one = torch.zeros_like(r[0]), torch.ones_like(r[0])
     K = torch.stack([torch.stack([z, -r[2], r[1]]), torch.stack([r[2], z, -r[0]]), torch.stack([-r[1], r[0], z])])
     Sh = torch.stack([torch.stack([one, sh[0], sh[1]]), torch.stack([z, one, sh[2]]), torch.stack([z, z, one])])
@@ -25,7 +26,7 @@ def compose(r, t, ls, sh, c):
 
 
 def decompose(T, c):
-    """Inverse of compose for a proper 4x4 numpy affine, by QR with diag U > 0. -> (r, t, ls, sh), numpy [3] each."""
+    """Invert compose for a proper 4x4 affine T by QR with diag U > 0, returning numpy (r, t, ls, sh), [3] each."""
     A = np.asarray(T, float)[:3, :3]
     Q, U = np.linalg.qr(A)
     d = np.where(np.diag(U) < 0, -1.0, 1.0)
@@ -37,8 +38,10 @@ def decompose(T, c):
 
 
 def fit_adam(objective, c, rho, T0, params: Params = Params(), device="cuda"):
-    """Adam on L = 1 - objective(T) + lam (sum ls^2 + sum sh^2) from T0 over the twelve affine parameters.
-    rho: OCT box radius (mm), so lr_mm / rho is the step of r, ls and sh. -> (T, objective, L) at the end, objective at T0."""
+    """Minimise L = 1 - objective(T) + lam (sum ls^2 + sum sh^2) by Adam from T0 over the twelve affine parameters.
+
+    rho is the OCT box radius (mm). Returns T, objective and L at the end, and objective at T0.
+    """
     P = params
     f = lambda x: torch.tensor(np.asarray(x, float), dtype=torch.float32, device=device, requires_grad=True)
     r, t, ls, sh = (f(x) for x in decompose(T0, c))
@@ -61,9 +64,11 @@ def fit_adam(objective, c, rho, T0, params: Params = Params(), device="cuda"):
 
 
 def refine(starts, mri, oct_, params: Params = Params(), device="cuda"):
-    """Refine every start pose on L, one pass per sigma of params.sigmas_mm. mri, oct_: (arr, mask, affine) on the base grid.
-    -> [{T, L, F: [{sigma_mm, start, end}], search_rank}], those within TIE of the lowest final L first by search rank, then
-    the others by L."""
+    """Refine every start pose on L, one pass per sigma of params.sigmas_mm.
+
+    mri and oct_ are (arr, mask, affine) on the base grid. Returns [{T, L, F: [{sigma_mm, start, end}], search_rank}],
+    first the poses within TIE of the lowest final L by search rank, then the others by L.
+    """
     P = params
     (m_arr, m_mask, A_M), (o_arr, o_mask, A_O) = mri, oct_
     h_o = float(np.linalg.norm(np.asarray(A_O)[:3, 0]))
