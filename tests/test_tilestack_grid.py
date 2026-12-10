@@ -22,7 +22,7 @@ def _block(tmp_path, um, shape=(64, 48, 40), empty_cols=0):
             f["res_um"] = np.asarray(um, float).reshape(3, 1)
     window = shape[0] * um[2] / 1000
     block = dict(slab_file=str(tmp_path / "s{:03d}.mat"), work=str(tmp_path / "work"), slabs=[1, 2], neighbours=1,
-                 margin_mm=0.06, deep_mm=0.5 * window, deep_a_mm=0.6 * window)
+                 margin_mm=0.04, deep_mm=0.5 * window, deep_a_mm=0.6 * window)
     (tmp_path / "block.json").write_text(json.dumps(block))
     return tmp_path / "block.json"
 
@@ -76,7 +76,7 @@ def test_voxel_without_working_grid_is_refused(tmp_path, um):
 
 
 @pytest.mark.parametrize("um,name", [([20, 20, 20], "registered_20um"), ([10, 10, 10], "registered_10um"),
-                                     ([5, 5, 5], "registered_5um"), ([5, 5, 2.5], "registered_5x5x2.5um")])
+                                     ([5, 5, 5], "registered_5um"), ([10, 10, 5], "registered_10x10x5um")])
 def test_volume_voxel_and_slab_voxel_share_the_world(tmp_path, um, name):
     """With no placement, output voxel (j, l, i) and slab voxel (j - PAD fx, l - PAD fy, i + z0 fz) share a world point.
 
@@ -256,7 +256,7 @@ print(json.dumps(dict(n=int(k.sum()), tile=bool((lay.cell(x[k], y[k], 1) == cell
     assert out["n"] > 1000 and out["tile"] and out["inplane"] < 0.1 and out["depth"] < 1e-5
 
 
-@pytest.mark.parametrize("um,factor", [([5, 5, 5], [4, 4, 4]), ([5, 5, 2.5], [8, 4, 4])])
+@pytest.mark.parametrize("um,factor", [([5, 5, 5], [4, 4, 4]), ([10, 10, 5], [4, 2, 2])])
 def test_volume_samples_the_files_at_the_placed_points(tmp_path, um, factor):
     """compose writes the trilinear samples of the newest slab, from files whose sizes are not multiples of the factors.
 
@@ -289,7 +289,7 @@ print(json.dumps(dict(err=err, n=n, factor=data.FACTOR, last=last, nx=data.SHAPE
 
 
 @pytest.mark.parametrize("um,tiles2,field", [([20, 20, 20], False, False), ([5, 5, 5], False, False), ([20, 20, 20], True, False),
-                                             ([5, 5, 5], True, False), ([20, 20, 20], True, True), ([5, 5, 2.5], True, True)])
+                                             ([5, 5, 5], True, False), ([20, 20, 20], True, True), ([10, 10, 5], True, True)])
 def test_warps_resample_the_slabs_as_composed(tmp_path, um, tiles2, field):
     """SimpleITK resamples a slab in the world of export.slab_affine through its warp as compose placed it.
 

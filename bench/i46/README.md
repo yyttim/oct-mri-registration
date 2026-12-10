@@ -35,7 +35,7 @@ R maps the test's OCT world to its MRI world through the TIFF index, the authors
 (`results/mri2oct/affine.lta`) and `results/mri/recon2raw.lta`. They fitted A with local intensity correlation,
 grey- and white-matter Dice and a distance between vessel segmentations (their `scripts/registration/mri2oct_affine.sh`).
 
-`common.py` rebuilds the authors' unpublished OCT header from the OCT→LSFM fields of 16 of the 19 slabs
+`common.py` rebuilds the authors' OCT header from the OCT→LSFM fields of 16 of the 19 slabs
 ([reference_check.json](../results/I46/reference_check.json)). The fields leave two choices open, which the data fix. The
 chosen axis orientation correlates the OCT best with each FLASH image. With the 20° FLASH it gives 0.39, and the best other
 orientation gives 0.19. The chosen placement, svf.08 on OCT planes 0 to 32, puts 15.8 % of the OCT vessels within 0.15 mm of
@@ -175,7 +175,7 @@ python bench/repeat.py $RUNS/inputs/oct.nii.gz $RUNS/inputs/crops/flip1_C3_k0.ni
 
 `python bench/i46/run.py collect --runs DIR -o FILE` scores a folder of the 60 runs and stops if one is missing, incomplete
 or from other octreg code. On Windows the commands run in Git Bash, and the scripts start the Linux tools in WSL. The runs go
-to `<project root>/bench_runs/I46`, which is not part of the repository ([bench/README.md](../README.md#data-layout)).
+to `<project root>/bench_runs/I46` ([bench/README.md](../README.md#data-layout)).
 
 ## Stored results
 

@@ -275,7 +275,8 @@ elastix_atR_mask on flip1_C3 k = 0 to 9, mri_robust_register_atR_mask on flip1_C
 
 bench/ablate.py: the method with one change (two for signed_neg), on the C3 crops of the 10° FLASH, on the released OCT with
 octreg's own masks as in the main runs (analyses.py). The difference is the variant's distance from R minus the method's on
-the same crop. The variants of the outline are shown on I58 (bench/README.md).
+the same crop. The outline term is not computed on these crops, whose MRI is all tissue (§2), so its variants run on I58
+only (bench/README.md).
 
 | variant | change | distance from R, median (range) (mm) | difference, median (range) (mm) |
 |---|---|---|---|

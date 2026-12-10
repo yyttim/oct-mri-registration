@@ -78,7 +78,7 @@ should follow the edge of the specimen.
 #### I58 brainstem block
 
 The pair is an OCT volume of the scattering coefficient mu_s at 20 µm and an ex-vivo MRI cropped to the block at 0.08 mm.
-octreg was developed on it. It has no reference registration, so its results are shown and not scored.
+octreg was developed on it. It has no reference registration.
 
 | MRI | image box centres aligned (the start) | octreg | NiftyReg reg_aladin |
 |---|---|---|---|
@@ -166,15 +166,14 @@ OCT. The table gives the median distance from R over the same ten crops for the 
 When the search takes the gradients over the whole specimen mask instead of only 0.8 mm inside it, two of the ten crops end
 9.42 and 11.61 mm from R ([ablation.json](bench/results/I46/ablation.json)). For the other eleven variants
 ([tables.md](bench/results/I46/tables.md#ablation)), the distance from R differs from octreg's by at most 0.14 mm on every
-crop. The outline term is not computed on these crops, whose MRI is all tissue, so its variants are shown on I58 only
+crop. The outline term is not computed on these crops, whose MRI is all tissue, so its variants run on I58 only
 ([bench/README.md](bench/README.md)).
 
 ### Reproducing the results
 
-[bench/README.md](bench/README.md) has the commands for I58, whose data are not distributed.
-[bench/i46/README.md](bench/i46/README.md) has those for the test. `bench/results/` holds the stored results. A second run
-with the same GPU and PyTorch build gives byte-identical affines on I58 and on one test crop
-([repeat.json](bench/results/repeat.json)).
+[bench/README.md](bench/README.md) has the commands for I58. [bench/i46/README.md](bench/i46/README.md) has those for the
+test. `bench/results/` holds the stored results. A second run with the same GPU and PyTorch build gives byte-identical
+affines on I58 and on one test crop ([repeat.json](bench/results/repeat.json)).
 
 ## tilestack
 

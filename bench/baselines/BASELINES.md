@@ -4,7 +4,7 @@ Eight standard registration tools run on the I58 pair ([README](../../README.md#
 their standard starts and once more with a field-of-view (FOV) mask of the OCT, and SynthMorph runs once. The fixed image is
 the MRI crop. The moving image is the 20 µm OCT box-averaged to 0.08 mm. The table and figures show each tool at its
 documented setting, and [affine.md](../results/I58/baselines/affine.md) lists every stored run. The pair has no reference
-registration, so the runs are shown and not scored.
+registration.
 
 | method | run | setting | start |
 |---|---|---|---|

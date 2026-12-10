@@ -16,8 +16,8 @@ move them.
 | `OCTREG_I58_DIR` | folder of the I58 files | `<data root>/I58` |
 | `OCTREG_DANDI000026_DIR` | downloads of `i46/fetch.sh` | `<data root>/dandi-000026` |
 
-The I58 files `I58_Brainstem_mus_Slice_full_20um_corr.nii.gz` and `I58_brainstem_MRI_cropped_to_OCT.nii.gz` are not
-distributed with the repository.
+The I58 files are the OCT `I58_Brainstem_mus_Slice_full_20um_corr.nii.gz` and the MRI crop
+`I58_brainstem_MRI_cropped_to_OCT.nii.gz`.
 
 ## I58
 
