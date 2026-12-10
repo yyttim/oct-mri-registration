@@ -171,10 +171,9 @@ crop. The outline term is not computed on these crops, whose MRI is all tissue, 
 
 ### Reproducing the results
 
-[bench/README.md](bench/README.md) has the commands for I58.
-[bench/i46/README.md](bench/i46/README.md) has those for the test. `bench/results/` holds the stored results. A second run
-with the same GPU and PyTorch build gives byte-identical affines on I58 and on one test crop
-([repeat.json](bench/results/repeat.json)).
+[bench/README.md](bench/README.md) has the commands for I58. [bench/i46/README.md](bench/i46/README.md) has those for the
+test. `bench/results/` holds the stored results. A second run with the same GPU and PyTorch build gives byte-identical
+affines on I58 and on one test crop ([repeat.json](bench/results/repeat.json)).
 
 ## tilestack
 

@@ -322,7 +322,8 @@ def ablation_section(abl, rows):
     out = ["## Ablation", ""] + para(
         "bench/ablate.py: the method with one change (two for signed_neg), on the C3 crops of the 10° FLASH, on the "
         "released OCT with octreg's own masks as in the main runs (analyses.py). The difference is the variant's distance "
-        "from R minus the method's on the same crop. The variants of the outline run on I58 (bench/README.md).")
+        "from R minus the method's on the same crop. The outline term is not computed on these crops, whose MRI is all "
+        "tissue (§2), so its variants run on I58 only (bench/README.md).")
     out += ["| variant | change | distance from R, median (range) (mm) | difference, median (range) (mm) |",
             "|---|---|---|---|"]
     crops = sorted({x["crop"] for x in abl})
