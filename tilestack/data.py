@@ -44,7 +44,7 @@ if DEEP_A + 2 >= NP:
 MATCH_MM = (0.08, 0.16, 0.24, 0.32, 0.40)     # depths under the newer slab's cut surface that the matcher reads
 PAD = int(round(0.64 / VOX))                   # output grid's in-plane margin around the slab files, working pixels
 SURFACE_TOL = round(0.06 / VOX, 6)             # planes a surface pixel may lie off its 3 x 3 neighbourhood's median
-XC, YC = NX / 2.0, (NY + 1) / 2.0              # in-plane centre, the origin of the terms linear in x and y
+XC, YC = NX / 2.0, NY / 2.0                    # in-plane centre, the origin of the depth offset plane of a pair
 
 
 def check_work(settings):

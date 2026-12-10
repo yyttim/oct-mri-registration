@@ -107,10 +107,12 @@ the median of its 3 × 3 neighbourhood takes that median.
 The tissue just under the cut surface of a slab was imaged deeper in the window of the slabs before it. Three-plane patches
 of the newer slab start 0.08 to 0.40 mm under its cut surface and end no deeper than `deep_mm`. Phase correlation finds them
 in the older slab, down to `deep_a_mm`. A coarse pass with 2.56 mm patches finds the pair's in-plane shift and fits its depth
-offset as a plane, refitted without outliers. A dense pass with 1.28 mm patches searches within ±0.10 mm of that plane. Peaks
-are refined in-plane on an upsampled DFT (Guizar-Sicairos et al., 2008) and in depth at quarter planes. A pair is skipped,
-and listed in [`run.json`](#outputs), when fewer than eight coarse matches lie within 0.04 mm of the plane or the plane's
-depth offset at the slab centre is not between 0 and `deep_a_mm`. tilestack stops when the remaining pairs do not join every
+offset as a plane by RANSAC with a capped cost (Torr and Zisserman, 2000). Distances from the plane are capped at 0.04 mm,
+and a ridge on the tilt keeps the plane of a small group of matches from tilting towards one false match far away. A dense
+pass with 1.28 mm patches searches within ±0.10 mm of that plane. Peaks are refined in-plane on an upsampled DFT
+(Guizar-Sicairos et al., 2008) and in depth at quarter planes. A pair is skipped, and listed in [`run.json`](#outputs), when
+fewer than eight coarse matches lie within 0.04 mm of the plane, when the plane's depth offset at the slab centre is not
+between 0 and `deep_a_mm`, or when the dense pass keeps no match. tilestack stops when the remaining pairs do not join every
 slab.
 
 ### Placement
