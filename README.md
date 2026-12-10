@@ -11,8 +11,10 @@ one volume.
 | <img src="docs/figures/result/sagittal_oct_boundary.png" width="300" alt="registered OCT with the MRI foreground boundary, sagittal"> | <img src="docs/figures/result/coronal_oct_boundary.png" width="208" alt="registered OCT with the MRI foreground boundary, coronal"> | <img src="docs/figures/result/axial_oct_boundary.png" width="208" alt="registered OCT with the MRI foreground boundary, axial"> |
 | <img src="docs/figures/result/sagittal_mri.png" width="300" alt="MRI, sagittal"> | <img src="docs/figures/result/coronal_mri.png" width="208" alt="MRI, coronal"> | <img src="docs/figures/result/axial_mri.png" width="208" alt="MRI, axial"> |
 
-The OCT of the I58 brainstem block through octreg's affine (top), with the MRI foreground boundary in red (middle), and the
-MRI crop (bottom). Anterior is on the right of the sagittal plane. On the other planes the subject's right is on the left.
+The OCT of the [I58 brainstem block](#i58-brainstem-block) through octreg's affine (top), with the boundary of octreg's MRI
+foreground ([§1](docs/METHOD.md#1-masks)) in red (middle), and the MRI crop (bottom). In the MRI file's world frame, anterior
+is on the right of the sagittal plane and right is on the left of the other planes. [bench/figures.py](bench/figures.py)
+draws the I58 panels in freeview.
 
 ## Installation
 
@@ -75,7 +77,8 @@ should follow the edge of the specimen.
 
 #### I58 brainstem block
 
-octreg was developed on this pair. It has no reference registration, so its results are shown and not scored.
+The pair is an OCT volume of the scattering coefficient mu_s at 20 µm and an ex-vivo MRI cropped to the block at 0.08 mm.
+octreg was developed on it. It has no reference registration, so its results are shown and not scored.
 
 | MRI | image box centres aligned (the start) | octreg | NiftyReg reg_aladin |
 |---|---|---|---|
@@ -86,7 +89,7 @@ octreg was developed on this pair. It has no reference registration, so its resu
 | <img src="docs/figures/affine/mri_coreg_axial.png" width="175" alt="mri_coreg"> | <img src="docs/figures/affine/flirt_axial.png" width="175" alt="FLIRT"> | <img src="docs/figures/affine/synthmorph_axial.png" width="175" alt="SynthMorph"> | |
 
 The MRI, the OCT at the start and the OCT through octreg and eight standard tools at their documented settings, with the
-MRI foreground boundary in red. All panels show the axial plane of the top figure, and
+boundary of octreg's MRI foreground in red. All panels show the axial plane of the top figure, and
 [BASELINES.md](bench/baselines/BASELINES.md) shows all three planes.
 
 #### Test on the data of Costantini et al. (2023)
@@ -94,7 +97,8 @@ MRI foreground boundary in red. All panels show the axial plane of the top figur
 Costantini et al. registered 7 T MRI to OCT of a block containing Broca's area ([Science Advances 9:eadg3844,
 2023](https://doi.org/10.1126/sciadv.adg3844)). The data of this block, I46, are in
 [DANDI:000026](https://dandiarchive.org/dandiset/000026/draft). Their registration R is not ground truth. L, an affine fitted
-to the vessel labels alone, lies 0.16 mm from R on average. Parts of octreg were tuned on these data, so the test is not held
+in this repository to the authors' vessel labels alone, lies 0.16 mm from R on average
+([bench/i46/README.md](bench/i46/README.md#reference)). Parts of octreg were tuned on these data, so the test is not held
 out.
 
 The MRI is cropped around the block as R places it, ten times per condition with a random shift. The distance from R or
@@ -118,7 +122,8 @@ every start it ends 0.35 to 0.37 mm from R.
 | <img src="docs/figures/i46/enface/flip1_C3_k8_p300_oct.png" width="190" alt="OCT, plane 300"> | <img src="docs/figures/i46/enface/flip1_C3_k8_p300_oct_lines.png" width="190" alt="OCT with both lines"> | <img src="docs/figures/i46/enface/flip1_C3_k8_p300_mri_reference.png" width="190" alt="MRI placed by R"> | <img src="docs/figures/i46/enface/flip1_C3_k8_p300_mri_octreg.png" width="190" alt="MRI placed by octreg"> |
 
 En-face plane 300 of a 10° FLASH crop with a 3 mm margin, the fifth of the ten crops by octreg's distance from R. The
-white-matter boundary of the authors' labels is drawn in red as placed by R and in yellow as placed by octreg.
+white-matter boundary of the authors' labels is drawn in red as placed by R and in yellow as placed by octreg
+([bench/i46/README.md](bench/i46/README.md#pictures)).
 
 | method | header orientation | near R |
 |---|---|---|
@@ -146,8 +151,8 @@ mask. The protocol is in [bench/i46/README.md](bench/i46/README.md).
 
 #### Ablations
 
-Each variant of `bench/ablate.py` changes one thing in the method or its input. The table gives the median distance from R
-over the same ten crops for the variants that change it by more than 0.3 mm.
+Each variant of `bench/ablate.py` changes one thing in the method or its input, or two for signed gradients on the negated
+OCT. The table gives the median distance from R over the same ten crops for the variants that change it by more than 0.3 mm.
 
 | variant | distance from R (mm) |
 |---|---|
@@ -155,13 +160,14 @@ over the same ten crops for the variants that change it by more than 0.3 mm.
 | no orientation search | 6.53 |
 | no refinement (the first search pose) | 0.87 |
 | signed gradients instead of the tensor | 1.28 |
-| the same, OCT intensities negated | 8.82 |
+| signed gradients on the negated OCT | 8.82 |
 | OCT mirrored along one axis | 7.25 |
 
 When the search takes the gradients over the whole specimen mask instead of only 0.8 mm inside it, two of the ten crops end
-9.42 and 11.61 mm from R. For the other eleven variants ([tables.md](bench/results/I46/tables.md#ablation)), the distance
-from R differs from octreg's by at most 0.14 mm on every crop. The outline term is not computed on these crops, whose MRI is
-all tissue, so its variants are shown on I58 only ([bench/README.md](bench/README.md)).
+9.42 and 11.61 mm from R ([ablation.json](bench/results/I46/ablation.json)). For the other eleven variants
+([tables.md](bench/results/I46/tables.md#ablation)), the distance from R differs from octreg's by at most 0.14 mm on every
+crop. The outline term is not computed on these crops, whose MRI is all tissue, so its variants are shown on I58 only
+([bench/README.md](bench/README.md)).
 
 ### Reproducing the results
 

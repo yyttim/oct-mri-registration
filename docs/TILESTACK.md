@@ -32,11 +32,11 @@ face seen from above. Outside the imaged tiles, `M` must be 0. All slabs must ha
 {
  "slab_file": "/data/block/slab_{:03d}.mat",
  "work": "/data/block/tilestack_work",
- "slabs": [5, 6, 7, 8],
+ "slabs": [1, 2, 3, 4],
  "neighbours": 2,
- "margin_mm": 0.06,
- "deep_mm": 0.86,
- "deep_a_mm": 1.12
+ "margin_mm": 0.04,
+ "deep_mm": 0.8,
+ "deep_a_mm": 1.0
 }
 ```
 
@@ -69,7 +69,7 @@ that union, and |SX| and |SY| above one working pixel. Otherwise tilestack stops
 
 | file | content |
 |---|---|
-| `registered_<voxel>um.nii.gz` | the registered volume (float32) at the voxel size of the slab files, named by that size in µm, as in `registered_20um` or `registered_5x5x2.5um` |
+| `registered_<voxel>um.nii.gz` | the registered volume (float32) at the voxel size of the slab files, named by that size in µm, as in `registered_20um` or `registered_10x10x5um` |
 | `registered_<voxel>um_source.nii.gz` | the source map (int16): the number of the slab that gives each voxel, plus 1000 below `deep_mm`, or −1 where no slab does |
 | `warps/slab_NNN.nii.gz` | the warp, an ITK displacement field in mm (LPS) from the registered volume to the slab file. It does not vary with depth and is stored in two planes. |
 | `run.json` | the code hash, the block JSON without `work`, the number of pairs used, the pairs skipped, and the match residuals in µm per slab distance |

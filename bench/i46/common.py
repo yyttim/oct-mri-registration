@@ -162,23 +162,6 @@ def rotation(T, R):
     return axis_angle(polar((T @ np.linalg.inv(R))[:3, :3])[0])
 
 
-def rigid_fit(T):
-    """The rigid transform closest to T over the tissue points (least squares)."""
-    X = tissue()
-    Y = (T[:3, :3] @ X.T).T + T[:3, 3]
-    U, _, Vt = np.linalg.svd((X - X.mean(0)).T @ (Y - Y.mean(0)))
-    Q = Vt.T @ np.diag([1.0, 1.0, np.sign(np.linalg.det(Vt.T @ U.T))]) @ U.T
-    K = np.eye(4)
-    K[:3, :3], K[:3, 3] = Q, Y.mean(0) - Q @ X.mean(0)
-    return K
-
-
-def distance(T1, T2):
-    """Mean displacement (mm) between two affines over the tissue points."""
-    X = homogeneous()
-    return float(np.linalg.norm((T1 @ X - T2 @ X)[:3], axis=0).mean())
-
-
 def by_thirds(T, R):
     """Mean distance (mm) of T from R over the tissue points in each third of the OCT depth."""
     X = homogeneous()

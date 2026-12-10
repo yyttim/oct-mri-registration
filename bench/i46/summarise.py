@@ -3,11 +3,10 @@
 
     python bench/i46/summarise.py
 
-The start rows, the precision paragraph, the scales of R and the residual of L also need the inputs of prepare.py.
+The start row of the standard tools table and its rotation from R also need the inputs of prepare.py.
 """
 from __future__ import annotations
 
-import itertools
 import json
 import re
 import sys
@@ -15,17 +14,15 @@ import textwrap
 from collections import Counter
 from pathlib import Path
 
-import numpy as np
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (CONDITIONS, FLIPS, OCT, PRIMARY, RESULTS, SEEDS, crop_file, crop_name, distance,  # noqa: E402
-                    error, label_fit, reference, rigid_fit, rotation)
+from common import CONDITIONS, FLIPS, OCT, PRIMARY, RESULTS, SEEDS, crop_file, crop_name, error  # noqa: E402
 from analyses import N_RANDOM, SEED  # noqa: E402
-from baselines import NEAR_DEG, NEAR_MM, NEAR_SEED  # noqa: E402
+from baselines import H, NEAR_DEG, NEAR_MM, NEAR_SEED  # noqa: E402
 from bench.ablate import VARIANTS as CHANGES, header_start  # noqa: E402
 
 INF = float("inf")
 NBSP = " "
+CHECK_VOXELS = 10_000                       # non-zero voxels of each image for a run to count in the convention check
 
 
 def load(name):
@@ -80,11 +77,6 @@ def ranks(rows):
     return ", ".join(f"{r} ({n})" for r, n in sorted(Counter(x["search_rank"] for x in rows).items()))
 
 
-def between(a, b):
-    """Mean displacement (mm) over the tissue and rotation (deg) between two affines."""
-    return distance(a, b), rotation(a, b)[0]
-
-
 def label(image, cond, masked=False):
     m, s = CONDITIONS[cond]
     return (f"{FLIPS[image][1]}° FLASH, {cond} (margin {m:g} mm, shift up to {s:g} mm)"
@@ -112,12 +104,13 @@ def reference_section(ref, ctx):
         f"L (reference_check.py, an affine fitted to the vessel labels alone) lies {a['mean_mm']:.3f} mm from R on average "
         f"(p95 {a['p95_mm']:.2f} mm, rotation {a['rotation_deg']:.2f}°), and {th} mm in the upper, middle and deepest "
         f"third of the OCT depth.")
-    return out + para("Grey/white contrast-to-noise ratio of the images inside the box of the OCT: " + ", ".join(
+    return out + para("Grey/white contrast-to-noise ratio of the images in the box of the OCT as R places it, 8.1 mm wider "
+                      "on every side: " + ", ".join(
         f"{FLIPS[k][1]}° FLASH {v:.2f}" if k in FLIPS else f"T1 map {v:.2f}"
         for k, v in ctx["grey_white_cnr"].items() if k != "box_voxels") + ".")
 
 
-def octreg_section(rows, st):
+def octreg_section(rows):
     out = ["## octreg", ""] + para(
         "octreg at its default parameters on the released OCT, with its own specimen mask and MRI foreground (§1). The last "
         "row repeats the first with the test's specimen mask as --oct-mask in place of octreg's own. p95 / max are medians "
@@ -132,95 +125,10 @@ def octreg_section(rows, st):
                    f"{fmt(med([x['mean_L_mm'] for x in r if 'mean_L_mm' in x]))} | {rng([x['rotation_deg'] for x in r], 1)} | "
                    f"{ranks(r)} |")
     main = [x for x in rows if not x["oct_mask"]]
-    axes = []
-    for im in FLIPS:
-        a = np.array([x["rotation_axis"] for x in main if x["image"] == im and x["cond"] == "C3"]).reshape(-1, 3)
-        axes.append(f"{FLIPS[im][1]}° FLASH " + (str((a.mean(0) / np.linalg.norm(a.mean(0))).round(2).tolist()) if len(a)
-                                                  else "none"))
-    sc = np.array([x["scales"] for x in main]).reshape(-1, 3)
-    out += [""] + para(
-        f"Over the {len(main)} runs without --oct-mask: the rotation axis of T R^-1 (MRI world), "
-        "mean over the C3 runs of each image, " + ", ".join(axes) + f". Over the same runs the scale along the OCT axes is "
-        f"{rng(sc[:, 0], 3)}, "
-        f"{rng(sc[:, 1], 3)} and {rng(sc[:, 2], 3)}, and that of R "
-        f"{', '.join(f'{x:.3f}' for x in np.linalg.norm(reference()[:3, :3], axis=0))}.")
-    return trim(out + precision_text(rows, st) + residual_text(main) + search_text(rows))
-
-
-def short(im, cond, masked):
-    return f"{FLIPS[im][1]}° FLASH {cond}" + (" with --oct-mask" if masked else "")
-
-
-def precision_text(rows, st):
-    """The spread of the affines across crops, contrasts and starts, and the rigid transform closest to R."""
-    T = lambda x: np.array(x["T_oct2mri"], float)
-    cross = []
-    for im, cond, masked in conditions():
-        r = [x for x in rows if x["image"] == im and x["cond"] == cond and x["oct_mask"] == masked]
-        cross.append(f"{short(im, cond, masked)} "
-                     f"{rng([distance(T(a), T(b)) for a, b in itertools.combinations(r, 2)], 3)} mm")
-    by = {x["name"]: T(x) for x in rows}
-    pairs = []
-    for a, b in itertools.combinations(FLIPS, 2):
-        p = [between(by[crop_name(a, "C3", k)], by[crop_name(b, "C3", k)]) for k in range(SEEDS)]
-        pairs.append(f"{FLIPS[a][1]}° vs {FLIPS[b][1]}° {rng([d for d, _ in p], 3)} mm and {rng([g for _, g in p], 2)}°")
-    starts = [between(T(a), T(b)) for a, b in itertools.combinations(st, 2)]
-    R, main = reference(), [x for x in rows if not x["oct_mask"]]
-    KR = rigid_fit(R)
-    ours, theirs = [], []
-    for x in main:
-        KT = rigid_fit(T(x))
-        ours.append(distance(KR @ np.linalg.inv(KT) @ T(x), R))
-        theirs.append(distance(KT @ np.linalg.inv(KR) @ R, R))
-    return para(
-        "Precision. The mean displacement over the tissue between the ten affines of a condition is " + ", ".join(cross)
-        + ", between the contrasts on the same C3 crop k " + ", ".join(pairs)
-        + (f", and between the {len(st)} affines of the start test {rng([d for d, _ in starts], 3)} mm and "
-           f"{rng([g for _, g in starts], 2)}°. " if starts else ". ")
-        + f"The rigid transform closest to R over the tissue points (least squares) lies {distance(KR, R):.3f} mm from R. "
-        f"Over the {len(main)} runs without --oct-mask, R's rotation and translation (that rigid transform) with octreg's "
-        f"stretch (T with its own closest rigid transform removed) lies {fmt(med(ours), 3)} mm ({rng(ours, 3)}) from R, "
-        f"and octreg's rotation and translation with R's stretch {fmt(med(theirs), 3)} mm ({rng(theirs, 3)}).")
-
-
-def residual_text(main):
-    """The residual against R split into rotation, stretch and shift, by depth third and by direction, and that of L."""
-    m = lambda k, nd=3: fmt(med([x[k] for x in main]), nd)
     thirds = lambda k: " / ".join(fmt(med([x[k][i] for x in main])) for i in range(3))
-    L = error(label_fit())
-    return para(
-        f"Residual. Over the {len(main)} runs without --oct-mask, T R^-1 about the centroid of the tissue (medians): its "
-        f"rotation alone moves the tissue by {m('rotation_only_mm')} mm, its stretch alone by {m('strain_only_mm')} mm, "
-        f"and the centroid shifts by {m('centroid_mm')} mm. The |cos| of the rotation axis with the OCT depth axis placed by "
-        f"R is {m('rotation_axis_cos_depth', 2)} ({rng([x['rotation_axis_cos_depth'] for x in main])}). By thirds of the "
-        f"OCT depth the distance from R is {thirds('by_depth_third_mm')} mm and from L {thirds('by_depth_third_L_mm')} mm. "
-        f"Along the depth axis placed by R the displacement from R is {m('along_depth_mm')} mm, in the plane "
-        f"{m('in_plane_mm')} mm. "
-        f"For L against R: rotation alone {L['rotation_only_mm']:.3f} mm, stretch alone {L['strain_only_mm']:.3f} mm, "
-        f"centroid {L['centroid_mm']:.3f} mm, |cos| {L['rotation_axis_cos_depth']:.2f}, along the depth axis "
-        f"{L['along_depth_mm']:.3f} mm, in the plane {L['in_plane_mm']:.3f} mm.")
-
-
-def search_text(rows):
-    """The winning search ranks, the final losses where rank 0 lost, and the poses proposed by S where the outline was used."""
-    rank0 = lambda x: next(c["L"] for c in x["candidates"] if c["search_rank"] == 0)
-    lost = [x for x in rows if x["search_rank"] != 0]
-    outl = [x for x in rows if x["outline_used"]]
-    text = (f"Search. The search pose of rank 0 won the refinement in {len(rows) - len(lost)} of the {len(rows)} runs, the "
-            f"winning ranks {ranks(rows)}.")
-    if lost:
-        text += (f" Where it lost, it ended at a final loss (§4) of {rng([rank0(x) for x in lost], 3)} against the "
-                 f"winner's {rng([x['L'] for x in lost], 3)}.")
-    text += f" The outline was used in {len(outl)} runs"
-    if outl:
-        half = "/".join(str(h) for h in sorted({x["search_topk"] // 2 for x in outl}))
-        won_s = sum(x["search_rank"] < x["search_topk"] // 2 for x in outl)
-        by_s = [c["L"] for x in outl for c in x["candidates"] if c["search_rank"] < x["search_topk"] // 2]
-        text += (f" ({', '.join(x['name'] for x in outl)}), where the first {half} search poses are proposed by "
-                 f"S = (F + O) / 2 and the rest by F. Their winners, of rank {ranks(outl)}, ended at a final loss of "
-                 f"{rng([x['L'] for x in outl], 3)}, {won_s or 'none'} of them proposed by S. The poses proposed by S "
-                 f"ended at a final loss of {rng(by_s, 3)}")
-    return para(text + ".")
+    return out + [""] + trim(para(
+        f"Over the {len(main)} runs without --oct-mask, the median distance from R in the upper, middle and deepest "
+        f"third of the OCT depth is {thirds('by_depth_third_mm')} mm, and from L {thirds('by_depth_third_L_mm')} mm."))
 
 
 def starts_section(st):
@@ -379,37 +287,42 @@ def controls_section(groups):
 
 
 def check_section(*groups):
-    """One convention-check table over the tool runs of every file."""
+    """The convention check over the tool runs of every file: the lowest r and Dice of each tool and OCT."""
     rows = [x for g in groups for x in g]
     out = ["## Convention check", ""] + para(
         "Each converted transform against the tool's own resampling of the OCT it ran on (bench/baselines/standard_tools.py "
-        "check), on every run: the Pearson r over the voxels where either is non-zero, the Dice of the two supports, and the "
-        "number of non-zero voxels of each. Where few voxels of the registered OCT fall inside the crop, r and Dice are over "
-        "those few. r is none where neither image has "
-        "a voxel inside the crop and nan where one of them is zero on every voxel compared. elastix resamples with a cubic "
-        "B-spline (FinalBSplineInterpolationOrder 3), which overshoots at the hard edge of the zeroed OCT and leaves small "
-        "non-zero values around the tissue, so on that OCT its own resampling has more non-zero voxels than the converted one.")
-    out += ["| tool | setting | crop | r | Dice | voxels: the tool's, the converted |", "|---|---|---|---|---|---|"]
-    for x in rows:
-        if "check_r" in x:
-            v = x.get("check_voxels")
-            out.append(f"| {x['tool']} | {x['setting']} | {x['crop']} | {fmt(x['check_r'])} | {fmt(x['check_dice'])} | "
-                       + ("" if v is None else f"{v['tool']}, {v['converted']}") + " |")
+        "check): the Pearson r over the voxels where either is non-zero and the Dice of the two supports. The table gives "
+        f"the lowest of each over the runs where both images have at least {CHECK_VOXELS:,} non-zero voxels inside the "
+        "crop. Runs with fewer, where a tool moved the OCT mostly out of the crop or shrank it to a small part of its "
+        "volume, are left out, since r and Dice are then over those few voxels. The keys check_r, check_dice and "
+        "check_voxels of the baselines JSON files hold every standard-tool run with a transform. elastix resamples with a "
+        "cubic B-spline (FinalBSplineInterpolationOrder 3), which overshoots at the hard edge of the zeroed OCT and leaves "
+        "small non-zero values around the tissue, so on that OCT its own resampling has more non-zero voxels than the "
+        "converted one, hence its lower Dice.")
+    out += ["| tool | OCT | runs | lowest r | lowest Dice |", "|---|---|---|---|---|"]
     by = {}
     for x in rows:
+        v = x.get("check_voxels")
+        if x.get("check_r") is not None and v and min(v["tool"], v["converted"]) >= CHECK_VOXELS:
+            tool = next(t for t in H.TOOLS if x["tool"] == t or x["tool"].startswith(t + "_"))
+            by.setdefault((tool, x["tool"].endswith("_zeroed")), []).append(x)
+    for (tool, zeroed), r in sorted(by.items(), key=lambda kv: (H.TOOLS.index(kv[0][0]), kv[0][1])):
+        out.append(f"| {tool} | {'zeroed outside the specimen mask' if zeroed else 'as released'} | {len(r)} | "
+                   f"{fmt(min(x['check_r'] for x in r))} | {fmt(min(x['check_dice'] for x in r))} |")
+    none = {}
+    for x in rows:
         if "mean_mm" not in x:
-            by.setdefault((x["tool"], x["crop"].rsplit("_k", 1)[0]), []).append(x)
-    none = [f"{t} on {c} k = {ks(r)}" for (t, c), r in by.items()]
+            none.setdefault((x["tool"], x["crop"].rsplit("_k", 1)[0]), []).append(x)
     return trim(out + [""] + para("Runs without a transform, so without a check: "
-                                  + (", ".join(none) if none else "none") + "."))
+                                  + (", ".join(f"{t} on {c} k = {ks(r)}" for (t, c), r in none.items()) or "none") + "."))
 
 
 def ablation_section(abl, rows):
     main = {x["name"]: x for x in rows if not x["oct_mask"]}
     out = ["## Ablation", ""] + para(
-        "bench/ablate.py: the method with one change, on the C3 crops of the 10° FLASH, on the released OCT with octreg's own "
-        "masks as in the main runs (analyses.py). The difference is the variant's distance from R minus the method's on the "
-        "same crop. The variants of the outline are shown on I58 (bench/README.md).")
+        "bench/ablate.py: the method with one change (two for signed_neg), on the C3 crops of the 10° FLASH, on the "
+        "released OCT with octreg's own masks as in the main runs (analyses.py). The difference is the variant's distance "
+        "from R minus the method's on the same crop. The variants of the outline are shown on I58 (bench/README.md).")
     out += ["| variant | change | distance from R, median (range) (mm) | difference, median (range) (mm) |",
             "|---|---|---|---|"]
     crops = sorted({x["crop"] for x in abl})
@@ -439,14 +352,15 @@ def main():
     ctl["near_zeroed"] = [{**x, "tool": x["tool"] + "_zeroed"} for x in ctl["near_zeroed"] or []]   # set apart from --near
     groups = [g for g in (bl, bls, blm, bln, *ctl.values()) if g]
     out = ["# I46: results", ""] + para(
-        "Generated by bench/i46/summarise.py from the JSON files next to this one, and for the start rows, the precision "
-        "paragraph, the scales of R and the residual of L from the inputs of prepare.py. bench/i46/README.md describes the "
-        "test. Distances are the mean displacement over the test's specimen mask from the authors' registration R, or from "
-        "the label-only fit L where named. Medians are over all runs of a row, the ten crops of a condition being shifted boxes around the same block. A run that ended "
+        "Generated by bench/i46/summarise.py from the JSON files next to this one and, for the start row of the Standard "
+        "tools table and its rotation from R, from the inputs of prepare.py. bench/i46/README.md describes the test, and "
+        "docs/METHOD.md the method whose § numbers and terms the tables use. Distances are the mean displacement over the "
+        "test's specimen mask from the authors' registration R, or from the label-only fit L where named. Medians are over "
+        "all runs of a row, the ten crops of a condition being shifted boxes around the same block. A run that ended "
         "without a readable transform (a tool error) counts as beyond every other.")
     out += reference_section(load("reference_check.json"), load("context.json"))
     if rows:
-        out += octreg_section(rows, st) + [""]
+        out += octreg_section(rows) + [""]
     if st:
         out += starts_section(st) + [""]
     if bl and bls:
