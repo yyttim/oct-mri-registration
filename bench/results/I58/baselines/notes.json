@@ -67,7 +67,7 @@
   },
   "flirt_search_native": {
    "tool": "FSL FLIRT 6.0.7.23",
-   "setting": "normmi, -dof 6 then -dof 12, as documented, on the unscaled 0.08 mm headers",
+   "setting": "normmi, -dof 6 then -dof 12, on the unscaled 0.08 mm headers",
    "start": "FLIRT default rotation search"
   },
   "greedy_centers": {

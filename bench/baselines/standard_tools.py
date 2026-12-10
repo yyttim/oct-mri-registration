@@ -1,7 +1,8 @@
 """Standard registration tools of the I46 test: settings, scripts, conversion and check for bench/i46/baselines.py.
 
 Each tool runs at one setting from its documentation. The variants change one thing (SEARCH, MASK, NEAR) or two
-(NEAR_MASK), and AT_R and AT_R_MASK are NEAR and NEAR_MASK with the start at R.
+(NEAR_MASK), and AT_R and AT_R_MASK are NEAR and NEAR_MASK with the start at R, the registration of Costantini et al.
+(bench/i46/README.md).
 """
 from __future__ import annotations
 

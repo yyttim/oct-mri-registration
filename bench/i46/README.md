@@ -25,9 +25,9 @@ the DANDI files, about 11 GB, into `DEST/sub-I46/{oct,mri,labels,costantini_repo
 `$OCTREG_DANDI000026_DIR` ([bench/README.md](../README.md#data-layout)). The test uses the DANDI:000026 draft as downloaded
 on 2026-10-15, and `fetch.sh` checks the files against `checksums.txt`.
 
-The test's OCT world is the TIFF array frame (x, y, plane) with spacing 0.012, 0.012 and 0.01515 mm. The last is the 500 µm
-slab divided by its 33 planes. The MRI arrays are voxel aligned but carry two headers that differ by a 120° rotation of the
-voxel axes. All are read with the flip-1 header, whose world is the test's MRI world.
+The test's OCT world is the TIFF array frame (x, y, plane) with spacing 0.012, 0.012 and 0.01515 mm. The last is the paper's
+500 µm slab thickness divided by the 33 planes of a slab. The MRI arrays are voxel aligned but carry two headers that differ
+by a 120° rotation of the voxel axes. All are read with the flip-1 header, whose world is the test's MRI world.
 
 ## Reference
 
@@ -41,14 +41,15 @@ chosen axis orientation correlates the OCT best with each FLASH image. With the 
 orientation gives 0.19. The chosen placement, svf.08 on OCT planes 0 to 32, puts 15.8 % of the OCT vessels within 0.15 mm of
 an MRI vessel label. No other placement puts more than 5.9 % there.
 
-R is the authors' registration, not ground truth. L, an affine fitted to the vessel labels alone (`labelfit.py`), lies
-0.155 mm from R on average.
+R is the authors' registration, not ground truth. L, an affine that `labelfit.py` fits from the OCT vessel segmentation to
+the MRI vessel labels alone, lies 0.155 mm from R on average.
 
 ## Inputs
 
-Every run gets the OCT as released, in which most of the agarose is zero. The exceptions are the `--near-zeroed` control and
-the ablation variants that change the OCT. Through R one OCT voxel spans 12.46, 11.82 and 14.48 µm of the MRI along x, y and
-depth, where the dataset gives 12 µm on every axis ([reference_check.json](../results/I46/reference_check.json)).
+Every run gets the OCT as released, in which most of the agarose is zero (`oct_noise` in
+[context.json](../results/I46/context.json)). The exceptions are the `--near-zeroed` control and the ablation variants that
+change the OCT. Through R one OCT voxel spans 12.46, 11.82 and 14.48 µm of the MRI along x, y and depth, where the OCT's JSON
+sidecar gives 12 µm on every axis ([reference_check.json](../results/I46/reference_check.json)).
 
 `python bench/i46/prepare.py --mask` makes the test's specimen mask [`octmask_24um.nii.gz`](octmask_24um.nii.gz) from the OCT
 alone. It is the largest component of the smoothed OCT above 40, after morphology and hole filling. It leaves out the first
@@ -68,10 +69,11 @@ octreg 3.2.0 runs on all 50 crops at its default parameters with its own masks
 `--oct-mask`.
 
 Eight standard tools ([standard_tools.py](../baselines/standard_tools.py)) register the OCT, box-averaged to 0.15 mm, at
-their documented setting and without a mask. They run on the flip1_C3 crops, flip2_C3_k0 and flip3_C3_k0, 96 runs. FLIRT gets
-both headers scaled x10, because its schedule resamples to fixed voxel sizes in mm. antsRegistrationSyN.sh runs without a
-fixed seed, while antsAI and greedy use one. Each converted transform is checked against the tool's own resampling
-([convention check](../results/I46/tables.md#convention-check)). A run without a readable transform is a tool error.
+their documented setting and without a mask. They run on the flip1_C3 crops, flip2_C3_k0 and flip3_C3_k0, 96 runs. FLIRT runs
+with normmi rather than its default corratio, and gets both headers scaled x10 because its schedule resamples to fixed voxel
+sizes in mm. antsRegistrationSyN.sh runs without a fixed seed, while antsAI and greedy use one. Each converted transform is
+checked against the tool's own resampling ([convention check](../results/I46/tables.md#convention-check)). A run without a
+readable transform is a tool error.
 
 | tool | setting (start) | own search | moving mask | header alignment (near R, at R) |
 |---|---|---|---|---|
@@ -109,9 +111,9 @@ variants run on I58 only ([bench/README.md](../README.md)).
 
 ## Metrics
 
-The distance from R of a result T is the mean |Tx − Rx| over the tissue points x. The median, p95 and maximum of |Tx − Rx|
-are also stored. Medians are taken over the ten crops of a condition. A run with no transform counts as worse than every
-other run.
+The distance from R of a result T is the mean |Tx − Rx| over the tissue points x. The rotation from R is the angle of the
+rotation in the polar decomposition of T R⁻¹. The median, p95 and maximum of |Tx − Rx| are also stored. Medians are taken
+over the ten crops of a condition. A run with no transform counts as worse than every other run.
 
 Each result also stores a vessel distance. T⁻¹ places the MRI vessel labels in the OCT, and the vessel distance is the median
 distance from them to the nearest OCT vessel. Only labels more than 0.15 mm inside the test's specimen mask and within OCT
@@ -186,5 +188,5 @@ to `<project root>/bench_runs/I46`, which is not part of the repository ([bench/
 | `starts.json`, `ablation.json` | the start test, with the start and search pose of each run scored against R, and the ablation |
 | `reference_check.json` | the stages of `reference_check.py`, with the 96 rebuilt OCT headers (`frame`) and the label-only fits (`labels`, L is `A12`) |
 | `crops.json` | the box, shift and centre offset of every crop |
-| `context.json` | tissue point count, grey/white contrast of each image, the 4×4 of R and of L, and R's vessel distance |
+| `context.json` | tissue point count, grey/white contrast of each image, the 4×4 of R and of L, R's vessel distance, and the number of 2×2×2-voxel OCT blocks more than 0.3 mm outside the specimen mask with the share of them that holds a non-zero voxel (`oct_noise`) |
 | `tables.md` | the tables of `summarise.py` |

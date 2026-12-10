@@ -13,10 +13,10 @@
 
 The boundary is the MRI foreground of docs/METHOD.md §1 on octreg's 0.15 mm base grid, resampled onto the MRI grid.
 mri_mc and mris_smooth -n 3 -nw make it a surface, drawn as a 2-pixel red line. Every panel shows the whole plane at one
-screen pixel per MRI voxel, in freeview's default orientation: anterior on the right in sagittal planes, the subject's
-right on the left in coronal and axial planes. The MRI takes freeview's default grey window, and every OCT panel that of
---window-from. figures.json records the grey windows, the point the planes pass through, and the threshold and volume of
-the MRI foreground.
+screen pixel per MRI voxel, in freeview's default orientation of the MRI file's world frame: anterior on the right in
+sagittal planes, right on the left in coronal and axial planes. The MRI takes freeview's default grey window, and every
+OCT panel that of --window-from. figures.json records the grey windows, the point the planes pass through, and the
+threshold and volume of the MRI foreground.
 
 --baselines holds the bench/baselines runs (default <project root>/baselines). FreeSurfer 8.2 (freeview, mri_mc,
 mris_smooth) is set up from FREESURFER_HOME or /usr/local/freesurfer/8.2.0, else taken from the PATH, with the licence
