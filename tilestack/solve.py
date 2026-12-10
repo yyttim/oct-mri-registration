@@ -41,14 +41,14 @@ class Spline:
         return idx, (by[:, :, None] * bx[:, None, :]).reshape(-1, 16)
 
 
-def _design(m, lay, slabs, spl, na):
+def _design(m, lay, slabs, spl):
     """Design matrix shared by the three axes, and the right-hand sides.
 
-    Columns per slab: the translation, the two linear terms when there is no field (na = 3), the tiles, the field.
+    Columns per slab: the translation, the tiles, the field.
     """
     kof = {s: i for i, s in enumerate(slabs)}
     K, n = len(slabs), lay.n
-    per = na + n + (spl.n if spl else 0)
+    per = 1 + n + spl.n
     R, C, V = [], [], []
     off = 0
     for c in m:
@@ -57,24 +57,19 @@ def _design(m, lay, slabs, spl, na):
         for k, x, y, sg in ((kof[int(c["t"])], c["xB"], c["yB"], 1.0), (kof[int(c["s"])], c["xA"], c["yA"], -1.0)):
             cell = lay.cell(x, y, slabs[k])
             base = k * per
-            R += [r, r]; C += [np.full(N, base), base + na + cell]; V += [np.full(N, sg), np.full(N, sg)]
-            if na == 3:
-                R += [r, r]; C += [np.full(N, base + 1), np.full(N, base + 2)]
-                V += [sg * (x - data.XC) / 1000, sg * (y - data.YC) / 1000]
-            if spl:
-                idx, w = spl.weights(y, x)
-                R.append(np.repeat(r, 16)); C.append((base + na + n + idx).ravel()); V.append(sg * w.ravel())
+            R += [r, r]; C += [np.full(N, base), base + 1 + cell]; V += [np.full(N, sg), np.full(N, sg)]
+            idx, w = spl.weights(y, x)
+            R.append(np.repeat(r, 16)); C.append((base + 1 + n + idx).ravel()); V.append(sg * w.ravel())
         off += N
     cat = np.concatenate
     A = sp.csr_matrix((cat(V), (cat(R), cat(C))), shape=(off, K * per))
     b = [cat([c[f"{a}A"] - c[f"{a}B"] for c in m]) for a in "xyz"]
-    return A, b, per, na
+    return A, b, per
 
 
-def _mean_zero(groups, size, w=1e6):
-    """Quadratic penalty w (sum over a group)^2 per group of columns, which holds the mean of each group at zero."""
-    g = [np.asarray(c) for c in groups]
-    r = np.concatenate([np.repeat(c, len(c)) for c in g]); c = np.concatenate([np.tile(c, len(c)) for c in g])
+def _mean_zero(cols, size, w=1e6):
+    """Quadratic penalty w (sum over the columns cols)^2, which holds their mean at zero."""
+    r, c = np.repeat(cols, len(cols)), np.tile(cols, len(cols))
     return sp.csr_matrix((np.full(len(r), w), (r, c)), shape=(size, size))
 
 
@@ -83,19 +78,19 @@ def solve(m, lay, slabs, huber=HUBER, lam_tile=LAM_TILE, lam_fuse=LAM_FUSE, eps=
     """Placement of the slabs and their tiles that fits the matches m.
 
     m: correspondence sets, dicts with zA, yA, xA, zB, yB, xB, s, t in pixels and planes. G: control spacing of the
-    field in pixels, None for two linear terms instead. huber, eps and tol in pixels and planes.
+    field in pixels. huber, eps and tol in pixels and planes.
     """
     slabs = list(slabs)
     K, n = len(slabs), lay.n
-    if G and lam_field <= 0:
+    if lam_field <= 0:
         raise ValueError("the field needs its ridge, lam_field > 0")
-    spl = Spline(G) if G else None
-    A, (bx, by, bz), per, na = _design(m, lay, slabs, spl, 1 if spl else 3)
-    tcol = np.concatenate([k * per + na + np.arange(n) for k in range(K)])
+    spl = Spline(G)
+    A, (bx, by, bz), per = _design(m, lay, slabs, spl)
+    tcol = np.concatenate([k * per + 1 + np.arange(n) for k in range(K)])
     reg = np.full(K * per, 1e-6)
     for k in range(K):
-        reg[k * per + na + n: (k + 1) * per] = lam_field
-    RG = _mean_zero([[k * per + j for k in range(K)] for j in range(na)], K * per)
+        reg[k * per + 1 + n: (k + 1) * per] = lam_field
+    RG = _mean_zero(np.arange(K) * per, K * per)
     fr, fc, fv = [], [], []                             # neighbour differences of tile translations
     for k, s in enumerate(slabs):
         present = set(lay.exists[s])
@@ -138,22 +133,16 @@ def solve(m, lay, slabs, huber=HUBER, lam_tile=LAM_TILE, lam_fuse=LAM_FUSE, eps=
             break
         prev = cur
     P = np.stack([px.reshape(K, per), py.reshape(K, per), pz.reshape(K, per)], 1)  # (K, 3, per)
-    aff = np.zeros((K, 3, 3))                                                      # [a, b_x, b_y] per axis
-    aff[:, :, :na] = P[:, :, :na]
-    return dict(slabs=slabs, aff=aff, field=P[:, :, na + n:] if spl else None, G=G, tiles=np.transpose(P[:, :, na:na + n], (0, 2, 1)))
+    return dict(slabs=slabs, shift=P[:, :, 0], field=P[:, :, 1 + n:], G=G, tiles=np.transpose(P[:, :, 1:1 + n], (0, 2, 1)))
 
 
 def displacement(sol, lay, s, x, y):
     """Displacement (u, v, w) of unplaced points (x, y) of slab s: u, v in pixels and the depth offset w in planes."""
     k = sol["slabs"].index(s)
     x, y = np.asarray(x, float), np.asarray(y, float)
-    a = sol["aff"][k]; e = sol["tiles"][k][lay.cell(x, y, s)]
-    dx, dy = (x - data.XC) / 1000, (y - data.YC) / 1000
-    d = [a[i, 0] + a[i, 1] * dx + a[i, 2] * dy + e[..., i] for i in range(3)]
-    if sol["field"] is not None:
-        idx, w = Spline(sol["G"]).weights(y.ravel(), x.ravel())
-        d = [d[i] + (sol["field"][k, i][idx] * w).sum(1).reshape(x.shape) for i in range(3)]
-    return d
+    e = sol["tiles"][k][lay.cell(x, y, s)]
+    idx, w = Spline(sol["G"]).weights(y.ravel(), x.ravel())
+    return [sol["shift"][k, i] + e[..., i] + (sol["field"][k, i][idx] * w).sum(1).reshape(x.shape) for i in range(3)]
 
 
 def residuals(sol, lay, c):
