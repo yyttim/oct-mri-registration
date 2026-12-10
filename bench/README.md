@@ -43,9 +43,9 @@ of the octreg run above.
 
 The [baseline comparison](baselines/README.md) runs next. Its last command, `summarise.py`, also reads the octreg and
 ablation runs and writes `result.json`, `ablation.json`, `ablation/no_outline.json` and `search.md` in `results/I58`.
-`figures.py` then makes the I58 panels in `docs/figures` with FreeSurfer 8.2 and its licence
-([baselines/INSTALL.md](baselines/INSTALL.md)), in WSL on Windows. Every OCT panel takes freeview's default grey window of
-`oct_0.08mm.nii.gz`, the moving image of the baseline comparison.
+`figures.py` then draws the I58 panels in `docs/figures`. It needs FreeSurfer 8.2 and its licence
+([baselines/INSTALL.md](baselines/INSTALL.md)), and on Windows it runs FreeSurfer in WSL. Every OCT panel takes freeview's
+default grey window of `oct_0.08mm.nii.gz`, the moving image of the baseline comparison.
 
 ```bash
 python bench/figures.py --octreg-run $RUNS/octreg --ablation $RUNS/ablation
@@ -61,15 +61,16 @@ python bench/figures.py --octreg-run $RUNS/octreg --ablation $RUNS/ablation
 | <img src="../docs/figures/ablation/first_choice.png" width="175" alt="only the first search pose refined"> | <img src="../docs/figures/ablation/no_prior.png" width="175" alt="no scale and shear prior"> | <img src="../docs/figures/ablation/signed.png" width="175" alt="signed gradients"> | <img src="../docs/figures/ablation/signed_neg.png" width="175" alt="signed gradients, OCT negated"> |
 | **the trace-free tensor** | **search gradients over the whole specimen mask** | **turned 90°, the start** | **turned 90°, no orientation search** |
 | <img src="../docs/figures/ablation/tracefree.png" width="175" alt="the trace-free tensor"> | <img src="../docs/figures/ablation/search_whole_mask.png" width="175" alt="search gradients over the whole specimen mask"> | <img src="../docs/figures/ablation/turned_start.png" width="175" alt="turned 90°, the start"> | <img src="../docs/figures/ablation/turned_no_search.png" width="175" alt="turned 90°, no orientation search"> |
-| **turned 90°, octreg** | **scale and shear prior at a quarter of its weight** | **scale and shear prior at four times its weight** | **rigid refinement** |
-| <img src="../docs/figures/ablation/turned_octreg.png" width="175" alt="turned 90°, octreg"> | <img src="../docs/figures/ablation/prior_0.5.png" width="175" alt="scale and shear prior at a quarter of its weight"> | <img src="../docs/figures/ablation/prior_8.png" width="175" alt="scale and shear prior at four times its weight"> | <img src="../docs/figures/ablation/rigid.png" width="175" alt="rigid refinement"> |
-| **F without the subtraction of the means** | **MRI divided by its Gaussian blur, σ 5 mm** | **OCT specimen mask from the signal threshold alone** | **OCT voxel size 5 % too large** |
-| <img src="../docs/figures/ablation/uncentred.png" width="175" alt="F without the subtraction of the means"> | <img src="../docs/figures/ablation/flatfield.png" width="175" alt="MRI divided by its Gaussian blur, σ 5 mm"> | <img src="../docs/figures/ablation/signal_only.png" width="175" alt="OCT specimen mask from the signal threshold alone"> | <img src="../docs/figures/ablation/spacing_p5.png" width="175" alt="OCT voxel size 5 % too large"> |
+| **turned 90°, octreg** | **scale and shear prior, λ = 0.5** | **scale and shear prior, λ = 8** | **rigid refinement** |
+| <img src="../docs/figures/ablation/turned_octreg.png" width="175" alt="turned 90°, octreg"> | <img src="../docs/figures/ablation/prior_0.5.png" width="175" alt="scale and shear prior, λ = 0.5"> | <img src="../docs/figures/ablation/prior_8.png" width="175" alt="scale and shear prior, λ = 8"> | <img src="../docs/figures/ablation/rigid.png" width="175" alt="rigid refinement"> |
+| **F without mean subtraction** | **MRI divided by its Gaussian blur, σ 5 mm** | **OCT specimen mask from the signal threshold alone** | **OCT voxel size 5 % too large** |
+| <img src="../docs/figures/ablation/uncentred.png" width="175" alt="F without mean subtraction"> | <img src="../docs/figures/ablation/flatfield.png" width="175" alt="MRI divided by its Gaussian blur, σ 5 mm"> | <img src="../docs/figures/ablation/signal_only.png" width="175" alt="OCT specimen mask from the signal threshold alone"> | <img src="../docs/figures/ablation/spacing_p5.png" width="175" alt="OCT voxel size 5 % too large"> |
 | **OCT voxel size 5 % too small** | **OCT array mirrored** | **search on a 0.4 mm grid with σ 0.8 mm, no outline term** | |
 | <img src="../docs/figures/ablation/spacing_m5.png" width="175" alt="OCT voxel size 5 % too small"> | <img src="../docs/figures/ablation/mirrored.png" width="175" alt="OCT array mirrored"> | <img src="../docs/figures/ablation/fine_no_outline.png" width="175" alt="search on a 0.4 mm grid with σ 0.8 mm, no outline term"> | |
 
-The OCT through each variant's affine, and through the turned start, on the sagittal plane of the top [README](../README.md)
-figure, with the MRI foreground boundary in red. [docs/METHOD.md](../docs/METHOD.md) defines the terms of the labels.
+Each panel shows the OCT through one variant's affine, or at the turned start, on the sagittal plane of the top figure in
+the [README](../README.md). The MRI foreground boundary is in red. [docs/METHOD.md](../docs/METHOD.md) defines the terms in
+the labels.
 
 ## Files
 

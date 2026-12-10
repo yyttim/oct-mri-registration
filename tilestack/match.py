@@ -1,6 +1,7 @@
-"""Matches between neighbouring slabs inside their depth overlap, by batched phase correlation on the GPU
-(docs/TILESTACK.md, Matches). A match says that the centre (zB, yB, xB) of a patch of slab t (B, newer) and the
-point (zA, yA, xA) of slab s (A, older) show the same tissue.
+"""Matches between neighbouring slabs in their depth overlap, by phase correlation (docs/TILESTACK.md, Matches).
+
+A match says that the centre (zB, yB, xB) of a patch of slab t (B, newer) and the point (zA, yA, xA) of slab s
+(A, older) show the same tissue.
 """
 import os
 
@@ -12,7 +13,7 @@ from . import data
 dev = "cuda"
 BLOCK = int(round(1.28 / data.VOX))                   # dense pass: patch side, on a lattice of half the patch
 COARSE = int(round(2.56 / data.VOX))                  # coarse pass: patch side, on a lattice of three quarters of it
-DEPTHS = tuple(int(round(d / data.VOX)) for d in data.MATCH_MM)     # B's depths under its cut surface
+DEPTHS = tuple(int(round(d / data.VOX)) for d in data.MATCH_MM)     # B's depths under its cut surface, planes
 SEARCH = int(round(0.10 / data.VOX))                  # planes either side of the predicted plane
 PEAK = 0.12                                           # smallest correlation peak kept
 MIN_BLOCKS = 8                                        # kept coarse matches that must agree on the pair's plane offset
@@ -35,7 +36,7 @@ def _gauss(a, c0, c):
 
 
 def _stacks(L, z0, y0, x0, b):
-    """L[z0:z0+3, y0:y0+b, x0:x0+b] for every item (z0 may have a trailing candidate axis)."""
+    """L[z0:z0+3, y0:y0+b, x0:x0+b] for every item: (N, 3, b, b), or (N, P, 3, b, b) when z0 is (N, P)."""
     k3 = torch.arange(3, device=dev); kb = torch.arange(b, device=dev)
     zi = z0[..., None] + k3                                   # (..., 3)
     yi = y0[:, None] + kb; xi = x0[:, None] + kb              # (N, b)
@@ -45,8 +46,10 @@ def _stacks(L, z0, y0, x0, b):
 
 
 def _upsampled(Rs, iy, ix, b, up, half):
-    """Correlation on a fine grid (step 1/up, +-half pixels) around integer peaks (iy, ix), computed directly from the
-    half spectra Rs (n, b, b // 2 + 1) by matrix-multiply DFT (Guizar-Sicairos et al. 2008): (n, m, m) and the offsets t."""
+    """Correlation (n, m, m) and offsets t around the integer peaks (iy, ix), in steps of 1/up within +-half pixels.
+
+    Computed from the half spectra Rs (n, b, b // 2 + 1) by a matrix-multiply DFT (Guizar-Sicairos et al., 2008).
+    """
     t = torch.arange(-half, half + 1e-6, 1.0 / up, device=dev)
     ky = torch.fft.fftfreq(b, device=dev) * b
     kx = torch.arange(b // 2 + 1, device=dev).float()
@@ -57,9 +60,12 @@ def _upsampled(Rs, iy, ix, b, up, half):
 
 
 def correlate(LA, LB, zB, yB, xB, cand, yA, xA, b, chunk=512):
-    """Phase correlation of B stacks (first planes zB, corners yB, xB) with A stacks (first planes cand (N, P), -1 =
-    invalid, corners yA, xA). Returns, per item, the fractional best candidate index, the in-plane peak (dy, dx)
-    relative to the A corner offset, the peak height and whether the best candidate is interior."""
+    """Phase correlation of B stacks with first planes zB and corners yB, xB against A stacks with corners yA, xA.
+
+    cand (N, P) holds the first planes of the candidate A stacks, -1 where invalid. Returns (N, 5): the fractional index
+    of the best candidate, the in-plane peak (dy, dx) relative to the A corner offset, the peak height and whether the
+    best candidate is interior.
+    """
     win = torch.hann_window(b, device=dev)
     win = win[:, None] * win[None, :]
     out = []
@@ -91,8 +97,8 @@ def correlate(LA, LB, zB, yB, xB, cand, yA, xA, b, chunk=512):
         fy = torch.where(fy > b / 2, fy - b, fy); fx = torch.where(fx > b / 2, fx - b, fx)
         lo = torch.clamp(best - 1, min=0); hi = torch.clamp(best + 1, max=P - 1)
         inner = (best > 0) & (best < P - 1) & ok[ar, lo] & ok[ar, hi]
-        # sub-plane: neighbouring planes are nearly uncorrelated, so over whole planes the correlation is a narrow triangle
-        # that no three-point fit follows. Over A stacks interpolated linearly it peaks at the true fraction
+        # sub-plane depth: adjacent planes are nearly uncorrelated, so over whole planes the correlation is a narrow
+        # triangle no three-point fit follows. Over linearly interpolated A stacks it peaks at the true fraction
         offs = torch.arange(-3, 4, device=dev).float() / 4
         z0f = c[ar, best].float()[:, None] + offs[None]
         zf = torch.clamp(z0f.floor().long(), 0, LA.shape[0] - 4)
@@ -127,13 +133,13 @@ def _block_grid(vA, vB, b, step, pre=(0, 0)):
 
 
 def _robust_plane(x, y, v):
-    """Plane v = c0 + c1 (x - xc)/1000 + c2 (y - yc)/1000, refitted three times without outliers."""
+    """Plane v = c0 + c1 (x - XC) / 1000 + c2 (y - YC) / 1000, refitted three times without outliers."""
     A = np.c_[np.ones_like(x), (x - data.XC) / 1000, (y - data.YC) / 1000]
     k = np.ones(len(v), bool)
     for _ in range(4):
         c = np.linalg.lstsq(A[k], v[k], rcond=None)[0]
         r = np.abs(v - A @ c)
-        k = r < 3 * np.median(r[k]) + 0.006 / data.VOX           # 6 um
+        k = r < 3 * np.median(r[k]) + 0.006 / data.VOX
     return c
 
 
@@ -143,21 +149,22 @@ def good(m, peak=PEAK):
 
 
 def keep(c, g):
-    """A correspondence set reduced to the matches g (its scalar entries kept)."""
+    """The correspondence set c reduced to the matches g, its other entries kept."""
     return {q: (v[g] if np.ndim(v) and len(v) == len(g) else v) for q, v in c.items()}
 
 
 def match_pair(s, t, LA=None, LB=None, out=None):
-    """Dense matches between slab s (A) and slab t > s (B). LA, LB: log mu_s on the GPU (loaded if None).
-    Raises NoOverlap when the two slabs share no tissue."""
+    """Dense matches between slab s (A) and a newer slab t (B), cached in the .npz file out.
+
+    LA, LB: log10 mu_s on the GPU, loaded where None. Raises NoOverlap when the two slabs share no tissue.
+    """
     if out and os.path.exists(out):
         return dict(np.load(out))
     LA = torch.from_numpy(data.load_log(s)).to(dev) if LA is None else LA
     LB = torch.from_numpy(data.load_log(t)).to(dev) if LB is None else LB
     nz = LA.shape[0]
     sA, vA = data.geometry(s); sB, vB = data.geometry(t)
-    # coarse pass: B at its first two match depths (shallow, so that the deep overlap after an over-cut is still
-    # reached), every deeper plane of A
+    # coarse pass: B's two shallowest depths, still in the overlap after an over-cut, against every deeper plane of A
     bc = COARSE
     y1, x1 = _block_grid(vA, vB, bc, bc * 3 // 4)
     ys, xs = np.r_[y1, y1], np.r_[x1, x1]

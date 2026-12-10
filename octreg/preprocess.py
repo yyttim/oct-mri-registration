@@ -1,5 +1,4 @@
-"""The MRI foreground and the OCT specimen mask (docs/METHOD.md §1), on the CPU.
-Arrays are [D, H, W] on isotropic grids of voxel_mm. OCT voxels <= 0 are missing data and never specimen."""
+"""The MRI foreground and the OCT specimen mask on the CPU (docs/METHOD.md §1)."""
 from __future__ import annotations
 
 import numpy as np
@@ -13,7 +12,7 @@ _CHUNK = 64          # planes per chunk along axis 0, memory only
 
 
 def _fill_planes(m):
-    """Fill holes in every array plane along each axis, so a hole open at a cut face of the block is filled too."""
+    """Hole filling in every array plane along each axis, so a hole open at a cut face of the block is filled too."""
     out = m.copy()
     for ax in range(3):
         s = np.zeros((3, 3, 3), bool)
@@ -23,7 +22,7 @@ def _fill_planes(m):
 
 
 def _components(m, min_fraction):
-    """The 6-connected components of m holding >= min_fraction of its voxels."""
+    """The 6-connected components of m holding at least min_fraction of its voxels."""
     lab, _ = ndimage.label(m)
     size = np.bincount(lab.ravel())
     keep = size >= min_fraction * size[1:].sum()
@@ -39,8 +38,7 @@ def _pool(a, k):
 
 
 def _upsample(a, k, shape, lo, hi):
-    """Linear interpolation of the cell grid a onto rows lo:hi along axis 0 of a voxel grid of `shape`, clamped beyond the
-    outer cell centres. -> float32"""
+    """Linear interpolation of the cells a, k voxels wide, onto rows lo:hi along axis 0 of a voxel grid of `shape`."""
     x = np.asarray(a, np.float32)
     for ax, n in enumerate(shape):
         c = np.clip((np.arange(n) - (k - 1) / 2) / k, 0, a.shape[ax] - 1)[slice(lo, hi) if ax == 0 else slice(None)]
@@ -51,8 +49,11 @@ def _upsample(a, k, shape, lo, hi):
 
 
 def foreground(arr, voxel_mm, params: Params = Params()):
-    """MRI foreground: the voxels above the brightest deep histogram valley whose darker class lies mostly outside the convex
-    hull of the voxels above it, else every positive voxel. -> (bool [D, H, W], {threshold, volume_cm3})"""
+    """MRI foreground of arr [D, H, W] on an isotropic grid of voxel_mm, as (bool [D, H, W], {threshold, volume_cm3}).
+
+    The foreground holds the voxels above the brightest deep histogram valley whose darker class lies mostly outside
+    the convex hull of the voxels above it, else every positive voxel.
+    """
     v = np.asarray(arr, np.float32)
     s = v[np.isfinite(v) & (v > 0)]
     if s.size == 0:
@@ -75,7 +76,7 @@ def foreground(arr, voxel_mm, params: Params = Params()):
 
 
 def _enclosed(m, sel):
-    """Share of the voxels of sel, sampled every second voxel, that lie inside the convex hull of the mask m."""
+    """Share of the voxels of sel, every second along each axis, that lie inside the convex hull of the mask m."""
     from scipy.spatial import ConvexHull, Delaunay
     pts = np.argwhere(m & ~ndimage.binary_erosion(m))
     q = np.argwhere(sel[::2, ::2, ::2]) * 2
@@ -100,7 +101,7 @@ def threshold(counts, centres):
 
 
 def _hist(chunks, nbins=256):
-    """Histogram over the common range of the arrays from chunks(), which is called twice. -> (counts, bin centres)"""
+    """Histogram (counts, bin centres) over the common range of the arrays from chunks(), which is called twice."""
     r = [(float(x.min()), float(x.max())) for x in chunks() if x.size]
     if not r:
         raise ValueError("specimen mask: the OCT has no positive voxels, octreg needs positive OCT intensities on a linear "
@@ -112,8 +113,11 @@ def _hist(chunks, nbins=256):
 
 
 def specimen_mask(fine, voxel_mm, params: Params = Params()):
-    """OCT specimen mask: the voxels with signal and isotropic texture, each above its `threshold`, holes filled.
-    fine: [D, H, W] OCT intensities. -> (bool [D, H, W], {signal_threshold, texture_threshold, volume_cm3})"""
+    """OCT specimen mask of fine, as (bool [D, H, W], {signal_threshold, texture_threshold, volume_cm3}).
+
+    The mask holds the voxels with signal and with texture along every array axis, each above its `threshold`, with holes
+    filled. fine is the OCT on an isotropic grid of voxel_mm, and its voxels <= 0 are missing data.
+    """
     P, D = params, fine.shape[0]
     logs = lambda: (np.log(x[x > 0]) for x in (np.asarray(fine[z:z + _CHUNK], np.float32) for z in range(0, D, _CHUNK)))
     ts = float(np.exp(threshold(*_hist(logs))))

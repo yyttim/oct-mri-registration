@@ -1,27 +1,19 @@
 #!/usr/bin/env python3
 """Standard registration tools on the I46 crops (bench/i46/README.md), one documented setting each and no mask.
 
-The settings and commands are in bench/baselines/standard_tools.py. The moving image is the OCT box-averaged to 0.15 mm, the
-fixed image the C3 crops k = 0..9 of the 10 deg FLASH and k = 0 of the 20 and 30 deg FLASH. Each option changes the runs on
-the 10 deg C3 crops, into <project root>/bench_runs/I46/baselines_<kind>:
-
---search       the tools' own global searches
---mask         the test's specimen mask as the moving mask of the tools that take one
---near         a start near R as the header of the moving image, each tool started from the header
---near-mask    --near and --mask together, for the tools that take a mask
---near-zeroed  --near on the moving OCT zeroed outside the specimen mask, every tool
---atR          the start at R, its closest shear-free pose, as the header, each tool started from the header
---atR-mask     --atR and --mask together
-
     python bench/i46/baselines.py prepare [--search | --mask | --near | ...]   the inputs, the run.sh of every run and queue.sh
     bash <project root>/bench_runs/I46/baselines/queue.sh                     one run at a time (baselines_<kind>/queue.sh)
     python bench/i46/baselines.py octreg --near | --atR                       octreg's refinement from the start of every crop
     python bench/i46/baselines.py collect [--search | --mask | --near | ...] [--runs DIR] [-o FILE]
 
-collect writes <run>/T_oct2mri.txt, scores it against R and checks the conversion of every run that has the tool's own
-resampling. The scores go to bench/results/I46/baselines[_<kind>].json. A run without a readable transform is a tool error.
-octreg --near and --atR run bench/ablate.py no_search from the start H_k of each crop (--start) into
-baselines_<kind>/<crop>/octreg_<kind>, which collect --near and --atR score as the rows octreg_near and octreg_atR.
+The settings and commands are in bench/baselines/standard_tools.py. Without an option the tools run on the flip1_C3
+crops, flip2_C3_k0 and flip3_C3_k0 into <project root>/bench_runs/I46/baselines, with an option the tools that take it
+run on the flip1_C3 crops into baselines_<kind>.
+
+collect writes <run>/T_oct2mri.txt, scores it against R, checks the conversion against the tool's own resampling where
+there is one and writes bench/results/I46/baselines[_<kind>].json. A run without a readable transform is a tool error.
+The octreg step runs bench/ablate.py no_search from the start of each crop into baselines_<kind>/<crop>/octreg_<kind>,
+which collect --near and --atR score as the rows octreg_near and octreg_atR.
 """
 from __future__ import annotations
 
@@ -49,7 +41,7 @@ HEADER = {"near": "near", "near_mask": "near", "near_zeroed": "near", "atR": "at
 SHARED = {"search": BL, "mask": BL, "near_mask": BASE["near"], "atR_mask": BASE["atR"]}                  # whose inputs
 NEAR_SEED, NEAR_DEG, NEAR_MM = 4700, 10.0, 1.0
 TURN = {"near": (NEAR_DEG, NEAR_MM), "atR": (0.0, 0.0)}                                                 # degrees, mm
-OCTREG = {"near": "octreg_near", "atR": "octreg_atR"}                  # the kinds octreg runs from, its row
+OCTREG = {"near": "octreg_near", "atR": "octreg_atR"}                  # kind octreg runs from -> its row
 OCTREG_SETTING = "§4 from the start, no search"
 ZEROED = "the OCT zeroed outside the specimen mask"
 
@@ -72,8 +64,10 @@ def inputs(crop):
 
 def near_start(k, A, degrees=NEAR_DEG, mm=NEAR_MM):
     """Start S_k of crop k, R turned by `degrees` about the tissue centre and shifted by `mm`, and its header pose H_k.
-    A: the moving header. H_k is the rotation with a scale per axis closest to S_k, as the qform that ANTs, elastix and
-    greedy read cannot hold a shear. S and H map OCT world -> MRI world. At 0 degrees and 0 mm, S is R itself."""
+
+    A is the moving header. H_k is the rotation with a scale per axis closest to S_k, as the qform that ANTs, elastix
+    and greedy read cannot hold a shear. S and H map the OCT world to the MRI world.
+    """
     from scipy.optimize import least_squares
     from scipy.spatial.transform import Rotation
     g = np.random.default_rng(NEAR_SEED + k)
@@ -109,7 +103,7 @@ def start_from_S(st):
 
 
 def with_header(arr, hdr, path):
-    """Save arr as path with the qform and sform hdr, and check the saved header holds hdr. -> max |sform - qform|"""
+    """Save arr as path with hdr as qform and sform, check the saved header holds it, and return max |sform - qform|."""
     img = nib.Nifti1Image(arr, hdr)
     img.header.set_xyzt_units("mm")
     img.header.set_qform(hdr, code=1)
@@ -124,8 +118,10 @@ def with_header(arr, hdr, path):
 
 
 def near_inputs(crop, kind="near"):
-    """Inputs of the header-start runs (kind near or atR) of a crop: the main inputs with the OCT header H_k A, their x10
-    copies and start.json."""
+    """Inputs of the header-start runs (kind near or atR) of a crop.
+
+    The main inputs with the OCT header H_k A, their x10 copies and start.json.
+    """
     d, src = BASE[kind] / crop / "inputs", inputs(crop)
     record = json.loads((src / "inputs.json").read_text(encoding="utf-8"))
     if H.made_from(d / "inputs.json", record):
@@ -146,8 +142,10 @@ def near_inputs(crop, kind="near"):
 
 
 def header_mask(crop, kind):
-    """Write the specimen mask of the main inputs into the header-start inputs of a crop with their OCT header H_k A (the
-    mask resampled through the pose would be misplaced), and its x10 copy."""
+    """Write the specimen mask of the main inputs, and its x10 copy, into the header-start inputs of a crop.
+
+    The mask takes their OCT header H_k A, since resampled through the pose it would be misplaced.
+    """
     from convert_affines import scale_header
     d, m = near_inputs(crop, kind), H.prepare_mask(inputs(crop), MASK) / "oct_mask.nii.gz"
     src = {"mask": str(m.resolve())}
@@ -161,7 +159,7 @@ def header_mask(crop, kind):
 
 
 def zeroed_inputs(crop):
-    """Inputs of the near runs of a crop on the OCT zeroed outside the specimen mask: the near inputs with that OCT."""
+    """The near inputs of a crop with the OCT zeroed outside the specimen mask."""
     from convert_affines import scale_header
     d, src = BASE["near_zeroed"] / crop / "inputs", near_inputs(crop)
     m = H.prepare_mask(inputs(crop), MASK) / "oct_mask.nii.gz"
@@ -182,7 +180,6 @@ def zeroed_inputs(crop):
 
 
 def kind_inputs(crop, kind):
-    """The input directory of a crop for the runs of a kind."""
     if kind == "near_zeroed":
         return zeroed_inputs(crop)
     return near_inputs(crop, HEADER[kind]) if kind in HEADER else inputs(crop)
@@ -207,8 +204,10 @@ def octreg_run(crop, kind):
 
 
 def octreg(kind):
-    """octreg's refinement alone (bench/ablate.py no_search) from the start H_k of every crop of the near or atR kind, with
-    octreg's own masks, one at a time. A run already made by the checkout's octreg code is skipped."""
+    """Run octreg's refinement alone (bench/ablate.py no_search) from the start H_k of every crop of kind near or atR.
+
+    octreg uses its own masks. A run already made by the checkout's octreg code is skipped.
+    """
     from analyses import ablate_one
     if kind not in OCTREG:
         sys.exit("octreg runs from the --near or --atR starts")
@@ -235,12 +234,15 @@ def octreg_row(crop, score, kind):
 
 
 def collect(base=BL, out=RESULTS / "baselines.json", kind=None):
-    """Score every finished run under base and write the rows to out. A run from a header start also scores its start H_k,
-    and the near and atR kinds add octreg's refinement from that start (octreg_near, octreg_atR)."""
+    """Score every finished run under base and write the rows to out.
+
+    A run from a header start also scores its start H_k, and the near and atR kinds add the rows of octreg's refinement
+    from that start (octreg_near, octreg_atR).
+    """
     hk = HEADER.get(kind)
 
     def extra(crop):
-        """The start H_k of the crop, scored, and the input where it is not the main one: in every row, tool errors too."""
+        """Scored start H_k of the crop and the input where it is not the main one."""
         out = {}
         if hk:
             st = start_of(crop, hk)

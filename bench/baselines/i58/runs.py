@@ -1,22 +1,21 @@
 #!/usr/bin/env python3
-"""The affine baseline runs on the I58 pair: the tool script of every run, the queue that runs them, and the conversion of
-each tool's transform into a run directory of octreg with its check.
+"""Affine baseline runs on the I58 pair: the run scripts, their queue and the conversion of each transform.
 
     python bench/baselines/i58/runs.py prepare [RUN ...]
     bash <project root>/baselines/affine/queue.sh
     python bench/baselines/i58/runs.py convert [RUN ...] [--template RESULT.json] [--force]
 
-RUN is a run directory under <project root>/baselines/affine, for example ants/com (default every run of the table). The
-project root is that of bench/paths.py, and the shared inputs are those of prepare_inputs.py in <project root>/baselines/inputs.
-prepare  writes RUN/run.sh, the files the runs read besides the shared inputs (the elastix parameter files from
-         elastix_defaults, the fixed mask of ones of ants/com_fov, the x10 copies of FLIRT in flirt/inputs_x10 and
-         elastix/resample_linear.sh, each kept when it exists) and queue.sh, which runs every run without a time.txt.
-         The scripts source the tool environment of INSTALL.md. On Windows the Linux tools run in WSL, and greedy runs with
-         this Python.
-convert  converts the tool's transform file with convert_affines.py to OCT world -> MRI world (NIfTI RAS mm), writes
-         RUN/T_oct2mri.txt and RUN/result.json (rundir.py init) and RUN/check.json, the check of rundir.py against the tool's
-         own resampling of the OCT (warped_tool_linear.nii.gz for elastix and NiftyReg, warped_tool.nii.gz otherwise). A
-         run with a check.json is kept unless --force is given.
+RUN is <tool>/<variant>, for example ants/com. <project root> is that of bench/paths.py, and the runs read the inputs of
+prepare_inputs.py in <project root>/baselines/inputs.
+
+prepare writes RUN/run.sh and queue.sh, and the other files the runs read unless they exist: the elastix parameter
+files, the fixed mask of ones of ants/com_fov, the x10 FLIRT inputs in flirt/inputs_x10 and elastix/resample_linear.sh.
+queue.sh starts every run without a time.txt. On Windows the Linux tools run in WSL, and greedy runs with this Python.
+
+convert reads the tool's transform with convert_affines.py as OCT world -> MRI world in NIfTI RAS mm, writes
+RUN/T_oct2mri.txt and RUN/result.json with rundir.py init, and writes RUN/check.json with rundir.py check. The check
+compares octreg's resampling of the OCT through RUN/T_oct2mri.txt with the tool's own, warped_tool_linear.nii.gz for
+elastix and NiftyReg, warped_tool.nii.gz otherwise.
 """
 from __future__ import annotations
 
@@ -77,7 +76,7 @@ def ants_registration(init, redirect):
 
 
 def ants_syn(run, mask=False):
-    """antsRegistrationSyN.sh -t a, with mask the fixed mask of ones and the moving FOV mask (-x)."""
+    """antsRegistrationSyN.sh -t a."""
     x = ["    -x $DIR/mri_ones_0.08mm.nii.gz,$IN/oct_fov_0.08mm.nii.gz \\"] if mask else []
     return ["set -euo pipefail", *ANTS_HEAD, *in_dir(run, 12), "/usr/bin/time -f %e -o time.txt \\",
             "  antsRegistrationSyN.sh -d 3 -f $IN/mri_0.08mm.nii.gz -m $IN/oct_0.08mm.nii.gz -o $DIR/ants_ -t a -n 12 \\",
@@ -90,7 +89,7 @@ def ants_identity(run):
 
 
 def ants_antsai(run):
-    """The antsAI rotation search on 0.15 mm copies, then the antsRegistration command of ants_identity from its result."""
+    """The antsAI rotation search on 0.15 mm copies, then the antsRegistration of ants_identity from its result."""
     return ["set -euo pipefail", *ANTS_HEAD, *in_dir(run, 12),
             "[ -f $DIR/mri_0.15mm.nii.gz ] || ResampleImageBySpacing 3 $IN/mri_0.08mm.nii.gz $DIR/mri_0.15mm.nii.gz "
             "0.15 0.15 0.15 1 0 0",
@@ -249,12 +248,12 @@ TRANSFORM = {"ants": "ants_0GenericAffine.mat", "elastix": "TransformParameters.
 
 
 def native(run):
-    """greedy runs in this shell with this Python, the other tools in WSL on Windows."""
+    """True for greedy, which runs in this shell with this Python and not in WSL."""
     return run.startswith("greedy/")
 
 
 def script(run, lines, header):
-    """The set line of the body, the baselines directory in the form of the shell that runs it, then the rest of the body."""
+    """The script text of a run, with BASELINES defined after the set line as a path of the shell that runs it."""
     b = Path(BASELINES).resolve().as_posix() if native(run) else host_path(BASELINES)
     return "\n".join(["#!/bin/bash", header, lines[0], f'BASELINES="{b}"', *lines[1:]]) + "\n"
 
@@ -266,7 +265,7 @@ def launch(path, run):
 
 
 def elastix_params(d, start):
-    """rigid.txt and affine.txt of the model zoo with the start of the run: GeometricalCenter, CenterOfGravity or the header."""
+    """Model-zoo rigid.txt and affine.txt in d, started at GeometricalCenter, CenterOfGravity or the header (None)."""
     on = '(AutomaticTransformInitialization "true")\n(AutomaticTransformInitializationMethod "GeometricalCenter")\n'
     new = on.replace("GeometricalCenter", start) if start else '(AutomaticTransformInitialization "false")\n'
     for f in ("rigid.txt", "affine.txt"):
@@ -314,7 +313,7 @@ def prepare(runs):
 
 
 def elastix_transform(d):
-    """The affine stage composed with the rigid stage it starts from (its InitialTransformParameterFileName)."""
+    """The elastix affine stage composed with its rigid stage, both read from d, as OCT world -> MRI world."""
     tp1 = (d / "TransformParameters.1.txt").read_text(encoding="utf-8")
     init = re.compile(r'\(InitialTransformParameterFileName "([^"]*)"\)')
     m = init.search(tp1)

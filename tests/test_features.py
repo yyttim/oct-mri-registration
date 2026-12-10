@@ -15,7 +15,6 @@ H = 0.15
 
 
 def refine_one(T0, mri, oct_, params, device):
-    """Refine from one start. -> (T, its record)."""
     r = refine([T0], mri, oct_, params, device)[0]
     return r["T"], r
 
@@ -60,8 +59,10 @@ def test_orientation_tensor_ignores_the_sign():
 
 
 def pair(seed=0):
-    """A synthetic MRI and an OCT showing it at T x with inverted non-linear contrast on a differently flipped grid.
-    -> ((mri, mask, A_M), (oct, mask, A_O), T)."""
+    """A synthetic MRI and an OCT showing it at T x, with inverted non-linear contrast on a differently flipped grid.
+
+    Returns ((mri, mask, A_M), (oct, mask, A_O), T).
+    """
     rng = np.random.default_rng(seed)
     shape_m = (64, 64, 64)
     A_M = grid(shape_m)
@@ -103,8 +104,7 @@ def test_score_of_the_pair():
 
 
 def test_background_lowers_the_score():
-    """With the MRI foreground cut in half, the OCT points over MRI background (tensors 0) stay in the sum and lower F, while
-    F over the points still on tissue stays high."""
+    """OCT points over MRI background, where the MRI tensors are 0, stay in the sum and lower F."""
     (mri, mask, A), _, _ = pair()
     tpl = OCTTemplate(mri, mask, A, 0.3, eroded(mask, 0.8, H), device="cpu")
     half = mask & (world(mask.shape, A)[..., 0] < 0.5)
@@ -117,8 +117,10 @@ def test_background_lowers_the_score():
 
 
 def test_no_overlap_gives_a_finite_gradient():
-    """A pose with every OCT point beyond the MRI grid scores 0 with a zero, finite gradient, so its candidate stays at L = 1
-    and loses the selection instead of breaking it."""
+    """A pose with every OCT point beyond the MRI grid scores 0 with a zero, finite gradient.
+
+    Its candidate stays at L = 1 and loses the selection instead of breaking it.
+    """
     mri, (o, mo, A_O), T = pair(seed=3)
     far = np.eye(4)
     far[:3, 3] = [200.0, 0.0, 0.0]
@@ -143,8 +145,7 @@ def test_refine_recovers_offset_pose():
 
 
 def test_refine_selects_the_lowest_final_L():
-    """refine sorts the poses by final L, and the start near the truth wins even when it is not first. The search rank of a
-    start is its index in the list."""
+    """The start near the truth wins even when it is not first, and a start's search rank is its index in the list."""
     mri, oct_, T = pair()
     wrong = np.eye(4)
     wrong[:3, :3] = Rotation.from_rotvec(np.radians(60.0) * np.array([0.0, 0.0, 1.0])).as_matrix()
@@ -202,8 +203,10 @@ def test_prior_holds_the_scale_the_data_do_not_decide():
 
 
 def test_score_turns_the_gradients_like_the_image(monkeypatch):
-    """At a pose with scale and shear the OCT ramp a . x shows the MRI ramp a . T^-1 y, and score compares the gradient of
-    that MRI, A^-T a."""
+    """At a pose with scale and shear, score turns the OCT gradients into those of the MRI that the OCT shows.
+
+    The OCT ramp a . x shows the MRI ramp a . T^-1 y, whose gradient is A^-T a for the linear part A of T.
+    """
     from octreg import features
     shape = (40, 36, 32)
     A = grid(shape)

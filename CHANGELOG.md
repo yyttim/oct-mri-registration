@@ -13,8 +13,7 @@
 
 - octreg returns the affine of §1 to §4 ([docs/METHOD.md](docs/METHOD.md)). The smooth deformation of §5 is gone, with its
   options, outputs and parameters.
-- `oct_in_mri.nii.gz`, the OCT through the affine, replaces `oct_in_mri_affine.nii.gz`. `oct2mri_itk.txt` of a TIFF or NPY
-  OCT refers to the world octreg read, as `oct2mri.lta` does.
+- `oct_in_mri.nii.gz`, the OCT through the affine, replaces `oct_in_mri_affine.nii.gz`. For a TIFF or NPY OCT, `oct2mri_itk.txt` is in the world frame octreg used, as `oct2mri.lta` is.
 
 ## 3.1.0
 

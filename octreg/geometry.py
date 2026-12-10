@@ -1,5 +1,4 @@
-"""Grids, rotations, world-space sampling and separable Gaussian filtering.
-An affine maps voxel index (i, j, k) -> world mm, and a transform T is a 4x4 world -> world matrix (mm)."""
+"""Grids, rotations, world-space sampling and separable Gaussian filtering."""
 from __future__ import annotations
 
 import math
@@ -21,7 +20,7 @@ def mm6(x) -> float:
 
 
 def rotations(n) -> np.ndarray:
-    """n Super-Fibonacci rotations (Alexa, CVPR 2022), a deterministic near-uniform set on SO(3). -> [n, 3, 3]"""
+    """n Super-Fibonacci rotation matrices [n, 3, 3], a deterministic near-uniform set on SO(3) (Alexa, CVPR 2022)."""
     s = np.arange(n) + 0.5
     phi, psi = np.sqrt(2.0), 1.533751168755204288118041
     r, R_ = np.sqrt(s / n), np.sqrt(1.0 - s / n)
@@ -47,14 +46,17 @@ def apply_affine(T, pts):
 
 
 def resample_iso(vol: io.Volume, level_mm, binary=False):
-    """Isotropic grid of spacing level_mm aligned with the volume axes, streamed plane by plane: box average, then trilinear.
-    binary: average the indicator voxel > 0 of a mask file. -> (float32 [d, h, w], affine)"""
+    """vol on an isotropic grid of spacing level_mm along its axes, as (float32 [d, h, w], affine).
+
+    The volume is read one plane at a time, averaged over blocks of whole voxels and interpolated linearly. With binary,
+    the indicator voxel > 0 is averaged instead of the values.
+    """
     planes = ((k, p > 0) for k, p in io.iter_planes(vol)) if binary else io.iter_planes(vol)
     return _iso(planes, vol.shape, vol.affine, level_mm)
 
 
 def pool_iso(arr, affine, level_mm):
-    """resample_iso for an in-memory array [D, H, W] on the grid `affine`. -> (float32 array, affine)"""
+    """As resample_iso, for an in-memory array [D, H, W] on the grid `affine`."""
     arr = np.asarray(arr)
     return _iso(((k, arr[:, :, k]) for k in range(arr.shape[2])), arr.shape, affine, level_mm)
 
@@ -74,12 +76,12 @@ def _iso(planes, shape, affine, level_mm):
     A_out[:3, :3] = A[:3, :3] / sp * level_mm
     taps = []
     for a in range(3):
-        u = np.round(np.arange(N[a]) * step[a], 9)                             # no float residue weights off a centre
+        u = np.round(np.arange(N[a]) * step[a], 9)                             # exact weights for samples on a centre
         i0 = np.minimum(np.floor(u).astype(int), n[a] - 1)
         taps.append((i0, u - i0))
     out, stream = np.empty(N, np.float32), _pooled(planes, k, n)
     lo = hi = None
-    have = -1                                                                  # pooled planes have - 1 (lo) and have (hi) held
+    have = -1                                                                  # hi holds pooled plane have, lo have - 1
     for m, (q, f) in enumerate(zip(*taps[2])):
         while have < min(q + 1, n[2] - 1):
             lo, hi, have = hi, next(stream), have + 1
@@ -89,7 +91,7 @@ def _iso(planes, shape, affine, level_mm):
 
 
 def _pooled(planes, k, n):
-    """float64 [n0, n1] box means of consecutive k[2] planes of the (index, plane [D, H]) stream."""
+    """Box means, float64 [n0, n1], of each run of k[2] planes of the (index, plane [D, H]) stream."""
     acc = 0.0
     for q, plane in planes:
         acc = acc + np.asarray(plane[:n[0] * k[0], :n[1] * k[1]], np.float64).reshape(n[0], k[0], n[1], k[1]).sum((1, 3))
@@ -108,7 +110,7 @@ def _lin(x, axis, i0, f):
 
 
 def sample_world(field, affine, pts):
-    """Trilinear sample of field [C, D, H, W] (voxel -> world affine) at world points pts [..., 3], 0 outside. -> [C, ...]"""
+    """Trilinear samples [C, ...] of field [C, D, H, W] (voxel -> world affine) at world points [..., 3], 0 outside."""
     C, D, H, W = field.shape
     Ainv = torch.as_tensor(np.linalg.inv(np.asarray(affine, float)), dtype=pts.dtype, device=pts.device)
     ijk = pts @ Ainv[:3, :3].T + Ainv[:3, 3]
@@ -119,7 +121,7 @@ def sample_world(field, affine, pts):
 
 
 def resample_to(arr, affine_src, shape_dst, affine_dst, T_dst_world_to_src_world):
-    """Resample arr (affine_src) trilinearly onto the grid (shape_dst, affine_dst) through T, float32, 0 outside."""
+    """Trilinear resampling of arr (affine_src) onto the grid (shape_dst, affine_dst) through T, float32, 0 outside."""
     src = np.asarray(arr)
     A_d = np.asarray(affine_dst, float)
     B = np.linalg.inv(np.asarray(affine_src, float)) @ np.asarray(T_dst_world_to_src_world, float)   # dst world -> src voxel
@@ -149,7 +151,7 @@ def gauss_1d(sigma_vox, order, device):
 
 
 def filter_sep(vol, sigma_vox, orders):
-    """Separable Gaussian (derivative orders per axis, 0 or 1) of vol [D, H, W] (torch), zero padding."""
+    """Separable Gaussian filter of vol [D, H, W] (torch) with derivative order 0 or 1 per axis, zero padded."""
     out = vol[None, None]
     for ax in range(3):
         k = gauss_1d(sigma_vox, orders[ax], vol.device)
@@ -162,8 +164,10 @@ def filter_sep(vol, sigma_vox, orders):
 
 
 def nc_gradient(xm, m, sigma_vox):
-    """Gradient in array axes of the normalised convolution G(x m) / G(m) at sigma_vox voxels, zero outside the mask.
-    xm is x already multiplied by m."""
+    """Gradient [3, D, H, W] in array axes of the normalised convolution G(x m) / G(m), zero outside the mask m.
+
+    xm is x already multiplied by m, and G is a Gaussian of sigma_vox voxels.
+    """
     num, den = filter_sep(xm, sigma_vox, (0, 0, 0)), filter_sep(m, sigma_vox, (0, 0, 0)).clamp(min=1e-3)
     return torch.stack([(filter_sep(xm, sigma_vox, o) * den - num * filter_sep(m, sigma_vox, o)) / (den * den)
                         for o in ((1, 0, 0), (0, 1, 0), (0, 0, 1))]) * m

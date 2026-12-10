@@ -1,4 +1,4 @@
-"""The parameters of octreg in one frozen dataclass. Lengths in mm."""
+"""The parameters of octreg, lengths in mm (docs/METHOD.md, Parameters)."""
 from __future__ import annotations
 
 import dataclasses
@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Params:
-    """The method parameters. Variants via dataclasses.replace or from_dict."""
+    """Method parameters, varied with dataclasses.replace or from_dict."""
     # grids
     search_mm: float = 0.6                    # orientation search
     base_mm: float = 0.15                     # MRI foreground and refinement

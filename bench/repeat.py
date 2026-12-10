@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Run octreg once more on a pair and compare its affine with a stored run of the same octreg version.
+"""Run octreg again on a pair and compare its affine with that of a stored run.
 
     python bench/repeat.py OCT MRI --run STORED -o OUT [--device cuda]
 
-OUT gets the outputs of octreg register at its defaults. bench/results/repeat.json keeps an entry for STORED under its path
-inside <project root>/bench_runs, else under its name. The entry holds the largest absolute difference between the two
-T_oct2mri.txt, whether the two files are identical, the octreg version and code_id, and the Python, PyTorch, CUDA, GPU and
-OS of the run. STORED must come from this octreg version, and from this code where its code.txt names one, made at the
-defaults on files of the same names, without masks or a voxel size.
+STORED must be a run of this octreg version, and of this code where its code.txt names one, made at the defaults on
+files of the same names without masks or a voxel size. OUT gets the outputs of octreg register at its defaults.
+bench/results/repeat.json keeps an entry for STORED with the largest absolute difference between the two T_oct2mri.txt,
+whether the files are identical, the octreg version and code_id, and the Python, PyTorch, CUDA, GPU and OS of the run.
 """
 from __future__ import annotations
 
@@ -31,7 +30,7 @@ RESULTS = Path(__file__).resolve().parent / "results" / "repeat.json"
 
 
 def key(run):
-    """The path of run inside BENCH_RUNS with forward slashes, else its name."""
+    """Key of run in repeat.json: its path inside BENCH_RUNS with forward slashes, else its name."""
     try:
         return run.resolve().relative_to(BENCH_RUNS.resolve()).as_posix()
     except ValueError:

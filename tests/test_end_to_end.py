@@ -33,9 +33,11 @@ def sample(world, grid):
 
 
 def pair(tmp, seed=0):
-    """Write a synthetic OCT block and MRI crop related by a known affine. The OCT has agarose at the mean tissue intensity,
-    section offsets, tile seams, a black tile and inverted contrast.
-    -> (OCT path, MRI path, T_true from OCT to MRI world, OCT specimen points in OCT world mm)."""
+    """A synthetic OCT block and MRI crop related by a known affine, saved in tmp.
+
+    The OCT has agarose at the mean tissue intensity, section offsets, tile seams, a black tile and inverted contrast.
+    Returns the OCT and MRI paths, T_true from the OCT to the MRI world and the specimen points [N, 3] in OCT world mm.
+    """
     rng = np.random.default_rng(seed)
     g = ndimage.gaussian_filter(rng.standard_normal((96,) * 3), 5.0)
     A_g = np.diag([0.15, 0.15, 0.15, 1.0])
@@ -122,7 +124,7 @@ def test_register_and_apply(data, tmp_path):
 
     assert saved["inputs"]["oct_mask"] is None and saved["inputs"]["mri_mask"] is None
     assert saved["foreground"]["mri"]["threshold"] > 0
-    # the OCT histogram has no valley, so the threshold is 0 and the texture finds the specimen
+    # the OCT histogram has no valley, so the texture finds the specimen
     oct_img = nib.load(str(oct_path))
     raw_h = G.pool_iso(np.asarray(oct_img.dataobj, np.float32), oct_img.affine, 0.15)[0]
     assert pp.foreground(raw_h, 0.15, Params())[1]["threshold"] == 0
@@ -155,8 +157,10 @@ def test_register_and_apply(data, tmp_path):
 
 
 def test_user_masks(tmp_path, monkeypatch):
-    """--oct-mask and --mri-mask replace the §1 masks. The OCT mask, on a 0.16 mm grid of another shape than the OCT, keeps
-    its own spacing under --oct-spacing-um."""
+    """--oct-mask and --mri-mask replace the §1 masks.
+
+    An OCT mask of another shape than the OCT keeps its own 0.16 mm spacing under --oct-spacing-um.
+    """
     import octreg.register as reg
     oct_path, mri_path, T_true, pts = pair(tmp_path, seed=1)
     A = io.load_volume(oct_path).affine.copy()
@@ -172,14 +176,17 @@ def test_user_masks(tmp_path, monkeypatch):
                    mri_mask=tmp_path / "mri_mask.nii.gz", params=FAST, device="cpu")
     assert np.allclose(given[0].spacing_mm, 0.16)
     assert res["inputs"]["oct_mask"].endswith("oct_mask.nii.gz") and res["inputs"]["mri_mask"].endswith("mri_mask.nii.gz")
-    assert set(res["foreground"]["oct"]) == set(res["foreground"]["mri"]) == {"outside_fraction"}    # neither mask of §1 made
+    assert set(res["foreground"]["oct"]) == set(res["foreground"]["mri"]) == {"outside_fraction"}    # no §1 mask computed
     assert res["pose"]["outline_used"]
     assert distance(np.loadtxt(out / "T_oct2mri.txt"), T_true, pts) < 0.4
 
 
 def test_oct_spacing_applies_to_a_mask_of_the_oct_shape(data, tmp_path, monkeypatch):
-    """--oct-spacing-um applies to a mask of the OCT's shape, and masks with no spacing or no measured voxel are refused. A run
-    that stops early leaves no result.json of an earlier run in its directory."""
+    """--oct-spacing-um applies to a mask of the OCT's shape.
+
+    A mask of another shape with no spacing of its own is refused, as is a mask with no measured voxel. A run that stops
+    early leaves no result.json of an earlier run in its directory.
+    """
     import octreg.register as reg
     oct_path, mri_path, _, _ = data
     img = nib.load(str(oct_path))
@@ -233,8 +240,10 @@ def test_mask_in_another_frame_is_refused(data, tmp_path):
 
 
 def test_array_frame(data, tmp_path):
-    """An NPY stack in its array frame gives the same pose as the NIfTI it came from, and apply reproduces the overlay. The
-    stack is flipped on the three axes the header negates, so its array frame is the header frame up to a translation."""
+    """An NPY stack in its array frame gives the pose of the NIfTI it came from, and apply reproduces the overlay.
+
+    The stack is flipped on the axes the header negates, so its array frame is the header frame up to a translation.
+    """
     oct_path, mri_path, T_true, pts = data
     img = nib.load(str(oct_path))
     np.save(tmp_path / "oct.npy", np.asarray(img.dataobj, np.float32).transpose(2, 1, 0)[::-1, ::-1, ::-1])   # numpy (z, y, x)
@@ -253,7 +262,7 @@ def test_array_frame(data, tmp_path):
 
 
 def test_apply_moved_npy_with_spacing(data, tmp_path):
-    """octreg apply refuses an NPY run from another path until --oct-spacing-um is given, then gives the same result."""
+    """octreg apply needs --oct-spacing-um for a copy of the run's NPY elsewhere, and then gives the same result."""
     stack = np.asarray(nib.load(str(data[0])).dataobj, np.float32).transpose(2, 1, 0)       # numpy (z, y, x)
     np.save(tmp_path / "oct.npy", stack)
     (tmp_path / "moved").mkdir()

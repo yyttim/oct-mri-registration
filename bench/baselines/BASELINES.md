@@ -1,8 +1,8 @@
 # Baselines on the I58 brainstem pair
 
-Eight standard registration tools run on the I58 pair ([README](../../README.md#i58-brainstem-block)). Seven run from each
-of their standard starts and once more with a field-of-view (FOV) mask of the OCT, and SynthMorph runs once. The fixed image
-is the MRI crop, the moving image the 20 µm OCT box-averaged to 0.08 mm. The table and figures show each tool at its
+Eight standard registration tools run on the I58 pair ([README](../../README.md#i58-brainstem-block)). Seven run from each of
+their standard starts and once more with a field-of-view (FOV) mask of the OCT, and SynthMorph runs once. The fixed image is
+the MRI crop. The moving image is the 20 µm OCT box-averaged to 0.08 mm. The table and figures show each tool at its
 documented setting, and [affine.md](../results/I58/baselines/affine.md) lists every stored run. The pair has no reference
 registration, so the runs are shown and not scored.
 
@@ -38,23 +38,23 @@ orientation.
 | **SynthMorph** | <img src="../../docs/figures/affine/synthmorph_sagittal.png" width="240" alt="SynthMorph, sagittal"> | <img src="../../docs/figures/affine/synthmorph_coronal.png" width="166" alt="SynthMorph, coronal"> | <img src="../../docs/figures/affine/synthmorph_axial.png" width="166" alt="SynthMorph, axial"> |
 
 The 20 µm OCT resampled by octreg through each affine, with the MRI foreground boundary ([§1](../../docs/METHOD.md#1-masks))
-as a red line. Panels show the whole crop at one pixel per 0.08 mm voxel, in freeview's default grey windows of the MRI
-(0.212 to 1.662) and the moving image (0.00122 to 0.00553).
+as a red line. Panels show the whole crop at one pixel per 0.08 mm voxel, in freeview's default grey windows of the MRI and
+of the moving image.
 
-The planes pass through the voxel centre nearest the MRI foreground centroid, (1.75, 0.38, 22.26) mm RAS
-([figures.json](../../docs/figures/figures.json)). Anterior is on the right of the sagittal plane, and the subject's right on
-the left of the coronal and axial planes. On the sagittal and coronal planes the line also encloses MRI tissue above and
-below the block.
+The planes pass through the voxel centre nearest the centroid of the MRI foreground.
+[figures.json](../../docs/figures/figures.json) gives its coordinates and the window limits. Anterior is on the right of the
+sagittal plane. On the coronal and axial planes the subject's right is on the left. On the sagittal and coronal planes the
+line also encloses MRI tissue above and below the block.
 
 | method | what the panels show |
 |---|---|
 | image box centres aligned (the start) | Axis-parallel edges, part of the specimen outside the line on every plane. |
-| octreg | Turned. Where the OCT reaches the line, the specimen edge follows it, with few exceptions. |
+| octreg | Turned from the start. Where the OCT reaches the line, the specimen edge follows it, with few exceptions. |
 | NiftyReg reg_aladin | Like octreg. |
 | greedy | Sheared, sections oblique on the coronal plane, nearly vertical on the axial. |
 | elastix | Nearly axis-parallel, with gaps inside the line and pieces crossing it. |
 | mri_robust_register | Close to the start, part of the specimen outside the line. |
 | ANTs | Shrunk, nearly axis-parallel, filling only part of the area inside the line. |
-| mri_coreg | Slightly tilted, missing the line at the sagittal upper left and axial lower end. |
-| FLIRT | Shrunk and turned, short of the line below (sagittal, coronal), narrower but past it (axial). |
+| mri_coreg | Slightly tilted. It misses the line at the upper left of the sagittal plane and the lower end of the axial plane. |
+| FLIRT | Shrunk and turned. It stops short of the line below on the sagittal and coronal planes, and on the axial plane it is narrower but reaches past the line. |
 | SynthMorph | No OCT on the sagittal and coronal planes, an OCT corner outside the line at the axial image's lower right. |

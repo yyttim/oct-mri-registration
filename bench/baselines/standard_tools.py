@@ -1,6 +1,8 @@
-"""The standard registration tools of the I46 test, each at one setting from its own documentation, and variants with one
-change (SEARCH, MASK, NEAR, AT_R: NEAR from the pose at R) or two (NEAR_MASK, AT_R_MASK). For each run: the inputs, the
-script, the conversion of its transform to OCT world -> MRI world and its check against the tool's own resampling."""
+"""Standard registration tools of the I46 test: settings, scripts, conversion and check for bench/i46/baselines.py.
+
+Each tool runs at one setting from its documentation. The variants change one thing (SEARCH, MASK, NEAR) or two
+(NEAR_MASK), and AT_R and AT_R_MASK are NEAR and NEAR_MASK with the start at R.
+"""
 from __future__ import annotations
 
 import json
@@ -40,7 +42,7 @@ NEAR_MASK = {"reg_aladin_near_mask": "defaults, -nac, -fmask", "greedy_near_mask
              "flirt_near_mask": "normmi, default search, -usesqform, x10 headers, -inweight"}
 AT_R = {t.replace("_near", "_atR"): s for t, s in NEAR.items()}
 AT_R_MASK = {t.replace("_near", "_atR"): s for t, s in NEAR_MASK.items()}
-MASKED = set(MASK) | set(NEAR_MASK) | set(AT_R_MASK)                          # the moving mask given
+MASKED = set(MASK) | set(NEAR_MASK) | set(AT_R_MASK)                          # given the moving mask
 FROM_HEADER = set(NEAR) | set(NEAR_MASK) | set(AT_R) | set(AT_R_MASK)         # started from the moving header
 EXTENDS = {"flirt_search": "flirt", "ants_antsai": "ants", "greedy_search": "greedy",
            **{t: t.removesuffix("_mask").removesuffix("_near").removesuffix("_atR") for t in MASKED | FROM_HEADER}}
@@ -49,7 +51,7 @@ PY = sys.executable
 
 
 def made_from(record, sources):
-    """Whether the record file exists with these sources. ValueError if it holds other sources."""
+    """Return whether the record file exists, raising ValueError if it holds other sources."""
     if not record.is_file():
         return False
     if json.loads(record.read_text(encoding="utf-8")) != sources:
@@ -58,7 +60,7 @@ def made_from(record, sources):
 
 
 def prepare_inputs(d, oct_path, mri_path):
-    """Write d/oct.nii.gz, the OCT box-averaged to the MRI voxel size, d/mri.nii.gz and their x10 copies. Returns d."""
+    """Write d/oct.nii.gz, the OCT box-averaged to the MRI spacing, d/mri.nii.gz and their x10 copies, and return d."""
     from octreg import geometry as G, io
     from convert_affines import scale_header
     d, src = Path(d), {"oct": str(Path(oct_path).resolve()), "mri": str(Path(mri_path).resolve())}
@@ -76,7 +78,7 @@ def prepare_inputs(d, oct_path, mri_path):
 
 
 def prepare_mask(d, mask):
-    """Write d/oct_mask.nii.gz, the mask file on the grid of d/oct.nii.gz, and its x10 copy. Returns d."""
+    """Write d/oct_mask.nii.gz, the mask file on the grid of d/oct.nii.gz, with its x10 copy, and return d."""
     from octreg import geometry as G, io
     from convert_affines import scale_header
     d, src = Path(d), {"mask": str(Path(mask).resolve())}
@@ -93,7 +95,7 @@ def prepare_mask(d, mask):
 
 
 def script(tool, run, inp):
-    """The lines of run.sh for one tool or variant."""
+    """Return the lines of run.sh for one tool or variant."""
     R, I = host_path(run), host_path(inp)
     fs, tl = "source ~/baselines/fs_env.sh", "source ~/baselines/tools/env.sh"
     t = "/usr/bin/time -f %e -o time.txt"
@@ -168,7 +170,10 @@ def script(tool, run, inp):
 
 
 def prepare(base, runs, inputs):
-    """Write base/<crop>/<tool>/run.sh for every (crop, tool) in runs, and base/queue.sh that runs them."""
+    """Write base/<crop>/<tool>/run.sh for each (crop, tool) in runs, and base/queue.sh.
+
+    inputs(crop) gives the input directory of a crop.
+    """
     lines = ["#!/bin/bash", "# every prepared baseline run without time.txt, one at a time"]
     order = TOOLS + list(SEARCH) + list(MASK) + list(NEAR) + list(NEAR_MASK) + list(AT_R) + list(AT_R_MASK)
     for crop, tool in sorted(runs, key=lambda r: (order.index(r[1]), r[0])):
@@ -192,7 +197,7 @@ def prepare(base, runs, inputs):
 
 
 def convert(tool, run, inp):
-    """The tool's transform as a 4x4 OCT world -> MRI world (NIfTI RAS mm)."""
+    """Return the tool's transform as a 4x4 OCT world -> MRI world in NIfTI RAS mm."""
     import convert_affines as C
     tool = EXTENDS.get(tool, tool)
     if tool == "elastix":                 # on Windows the files name each other by WSL paths
@@ -214,8 +219,7 @@ def convert(tool, run, inp):
 
 
 def check(tool, run, inp, T):
-    """The convention check of a converted transform T: check_r, check_dice and the non-zero voxel counts check_voxels.
-    check_r and check_dice are None where neither image holds OCT inside the crop."""
+    """Check a converted transform T against the tool's own resampling of the OCT, returning {} without that image."""
     from octreg import geometry as G
     tool = EXTENDS.get(tool, tool)
     f = run / ("warped_check_x10.nii.gz" if tool == "flirt" else "warped_check.nii.gz")
@@ -235,7 +239,7 @@ def check(tool, run, inp, T):
 
 
 def tool_error(e, run):
-    """The exception and the last 4 log lines of a run without a readable transform."""
+    """Return the exception and the last 4 log lines of a run without a readable transform."""
     msg = f"{type(e).__name__}: {e.strerror}: {Path(e.filename).name}" if isinstance(e, OSError) and e.filename else \
         f"{type(e).__name__}: {e}"
     log = run / "log.txt"
@@ -246,20 +250,23 @@ LOG_ERROR = re.compile(r"ITK ERROR|Internal Error|ERROR:")
 
 
 def log_error(run):
-    """The first line of the run's log that names an error, memory addresses removed, or None."""
+    """Return the first line of the run's log that names an error, without memory addresses, or None."""
     log = run / "log.txt"
     lines = log.read_text(errors="replace").splitlines() if log.is_file() else []
     return next((re.sub(r"\(0x[0-9a-f]+\)", "", s).strip() for s in lines if LOG_ERROR.search(s)), None)
 
 
 def as_list(T):
-    """T as nested floats of 10 decimals, the values T_oct2mri.txt holds."""
+    """Return T as nested lists of floats with 10 decimals, the values T_oct2mri.txt holds."""
     return [[float(f"{v:.10f}") for v in row] for row in np.asarray(T, float)]
 
 
 def collect(base, score, tools=TOOLS, inputs=None, start=None):
-    """Convert, write and score every finished run base/<crop>/<tool>, with its check. -> list of rows.
-    start(crop) is the start S that the moving header carries: the check runs on T, and T S is written and scored."""
+    """Convert, check, write and score every run base/<crop>/<tool> with a time.txt, and return the rows.
+
+    score(crop, T) gives the score columns, and inputs(crop) the input directory.
+    start(crop) is the start S that the moving header carries: the check runs on T, and T S is written and scored.
+    """
     rows, setting = [], {**SETTING, **SEARCH, **MASK, **NEAR, **NEAR_MASK, **AT_R, **AT_R_MASK}
     for crop in sorted(p for p in Path(base).iterdir() if p.is_dir()):
         inp = Path(inputs(crop.name)) if inputs else crop / "inputs"

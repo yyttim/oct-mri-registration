@@ -1,7 +1,4 @@
-"""Files, reference R and scores of the I46 test (bench/i46/README.md).
-
-R is the authors' OCT -> MRI affine, from the test's OCT world to the world of the flip-1 MRI header.
-"""
+"""Files, reference R and scores of the I46 test (bench/i46/README.md)."""
 from __future__ import annotations
 
 import sys
@@ -70,8 +67,7 @@ def lta_matrix(path):
 
 @lru_cache(None)
 def slab_lattices():
-    """The 16 lattice centres [16, 3] of the authors' OCT -> LSFM fields svf.08 to svf.23 and the unit axes of the lattice
-    of svf.08."""
+    """Lattice centres (16 x 3) of the authors' OCT -> LSFM fields svf.08 to svf.23 and the unit axes (columns) of svf.08."""
     centres, ax = [], None
     for i in range(8, 24):
         img = nib.load(str(AUTHORS / f"oct2lsfm/svf.{i:02d}.nii.gz"))
@@ -82,12 +78,14 @@ def slab_lattices():
 
 
 def oct_header(depth_sign, slab08, swap, sign_y, sign_x):
-    """An OCT header M, TIFF index (plane, y, x) -> the authors' OCT world (mm), rebuilt from the svf lattices.
-    LSFM slab i lies at OCT slab slab08 + depth_sign (i - 8). swap puts lattice axis 1 along TIFF y and axis 0 along TIFF x."""
+    """OCT header M, TIFF index (plane, y, x) -> the authors' OCT world (mm), rebuilt from the svf lattices.
+
+    LSFM slab i lies at OCT slab slab08 + depth_sign (i - 8). swap puts lattice axes 1 and 0 along TIFF y and x.
+    """
     centres, ax = slab_lattices()
     ey, ex = (ax[:, 1], ax[:, 0]) if swap else (ax[:, 0], ax[:, 1])
     M = np.eye(4)
-    # the planes 12 um apart as in the authors' frame, their affine A sets the depth scale
+    # planes 12 um apart as in the authors' frame: their affine A sets the depth scale
     M[:3, 0], M[:3, 1], M[:3, 2] = -depth_sign * ax[:, 2] * 0.012, sign_y * ey * 0.012, sign_x * ex * 0.012
     plane = np.mean([SLAB * (slab08 + depth_sign * (i - 8)) + (SLAB - 1) / 2 for i in range(8, 24)])
     M[:3, 3] = centres.mean(0) - M[:3, :3] @ np.array([plane, (TIFF_SHAPE[1] - 1) / 2, (TIFF_SHAPE[2] - 1) / 2])
@@ -95,15 +93,19 @@ def oct_header(depth_sign, slab08, swap, sign_y, sign_x):
 
 
 def authors_oct_header():
-    """The authors' OCT header: oct_header at CHOSEN, the axis order, signs and slab placement that reference_check.py frame
-    finds best. Slab i holds OCT planes 33 (i - 8) to 33 (i - 8) + 32."""
+    """oct_header at CHOSEN, which the frame stage of reference_check.py finds best.
+
+    Slab i holds OCT planes 33 (i - 8) to 33 (i - 8) + 32.
+    """
     return oct_header(**CHOSEN)
 
 
 def reference_matrix():
     """The reference R = recon2raw A M Pz OCT_AFFINE^-1, the test's OCT world -> MRI world of the flip-1 header.
+
     A (mri2oct/affine.lta) maps the authors' OCT world to the MRI recon world, the convention of their nitorch code.
-    Pz: the test's index (x, y, plane) -> TIFF index (plane, y, x)."""
+    M is the authors' OCT header and Pz maps the test's index (x, y, plane) to the TIFF index (plane, y, x).
+    """
     Pz = np.zeros((4, 4))
     Pz[0, 2] = Pz[1, 1] = Pz[2, 0] = Pz[3, 3] = 1
     return (lta_matrix(AUTHORS / "mri/recon2raw.lta") @ lta_matrix(AUTHORS / "mri2oct/affine.lta") @ authors_oct_header()
@@ -111,10 +113,9 @@ def reference_matrix():
 
 
 def tissue_points():
-    """The OCT tissue points (OCT world, mm): the specimen mask on a grid of every eighth OCT voxel.
-    Mask voxel i covers OCT voxels 2i and 2i + 1, so mask voxel 4i sits at OCT voxel 8i + 0.5."""
+    """OCT tissue points (n x 3, OCT world, mm): the specimen mask on a grid of every eighth OCT voxel."""
     m = np.asarray(nib.load(str(MASK)).dataobj) > 0
-    idx = np.argwhere(m[::4, ::4, ::4]) * 8 + 0.5
+    idx = np.argwhere(m[::4, ::4, ::4]) * 8 + 0.5          # mask voxel i covers OCT voxels 2i, 2i + 1
     return (OCT_AFFINE @ np.c_[idx, np.ones(len(idx))].T).T[:, :3]
 
 
@@ -192,9 +193,11 @@ def tier(mean):
 
 
 def error(T, R=None):
-    """Distances (mm) and rotation (deg) of T from R over the tissue points, and from L once it exists. T R^-1 about the
-    tissue centroid is split into its polar rotation, its stretch and the shift of the centroid, and the displacement into
-    its parts along the OCT depth axis placed by R and in the plane."""
+    """Distances (mm) and rotation (deg) of T from R over the tissue points, and from L once it exists.
+
+    T R^-1 about the tissue centroid is split into its polar rotation, its stretch and the centroid shift, and the
+    displacement into its parts along the OCT depth axis placed by R and in the plane.
+    """
     R = reference() if R is None else R
     T = np.asarray(T, float)
     X = homogeneous()
@@ -228,8 +231,10 @@ def error(T, R=None):
 
 @lru_cache(None)
 def _vessels():
-    """The MRI vessel label points (flip-1 world) and, on the mask grid, the distance to the OCT vessels and the inner tissue.
-    The inner tissue lies at least 0.15 mm inside the specimen mask."""
+    """MRI vessel label points (flip-1 world) and, on the mask grid, the distance to the OCT vessels and the inner tissue.
+
+    The inner tissue lies more than 0.15 mm inside the specimen mask.
+    """
     import tifffile
     from scipy import ndimage
     f1 = nib.load(str(mri_file("flip1")))
@@ -254,8 +259,10 @@ def _vessels():
 
 
 def vessel_score(T):
-    """Mean and median distance (mm) of the MRI vessel labels that T^-1 places inside the tissue to the nearest OCT vessel,
-    None below 50 labels."""
+    """Mean and median distance (mm) from the MRI vessel labels T^-1 places in the tissue to the nearest OCT vessel.
+
+    Both are None below 50 labels.
+    """
     from scipy import ndimage
     x, dist, sp, shp, inner = _vessels()
     q = (np.linalg.inv(T) @ np.c_[x, np.ones(len(x))].T).T[:, :3] / sp - 0.25    # mask voxel b covers OCT voxels 2b, 2b + 1
