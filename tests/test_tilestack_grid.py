@@ -1,4 +1,4 @@
-"""tilestack: the working grid, the tile lattice, the volume at the voxel of the slab files, its world and the warps."""
+"""tilestack: the working grid, the tile lattice, the pairs, the placement, the volume, its world and the warps."""
 import json
 import os
 import subprocess
@@ -48,10 +48,10 @@ if tiles2:                                               # 2 x 2 tiles in workin
 else:
     lay = tiles.Layout(0.0, 0.0, float(data.NX), float(data.NY), 0.0, 0.0, float(data.NX), float(data.NY), 1, 1, exists={{1: [0], 2: [0]}})
     e = np.zeros((1, 3))
-aff = np.zeros((2, 3, 3)); aff[:, :, 0] = [[0.3, -0.6, 0.25], [-0.3, 0.6, -0.25]]      # working pixels and planes
-sol = dict(slabs=[1, 2], aff=aff, tiles=np.stack([e, e]), field=None, G=None)
+shift = np.array([[0.3, -0.6, 0.25], [-0.3, 0.6, -0.25]])                              # working pixels and planes
+sol = dict(slabs=[1, 2], shift=shift, tiles=np.stack([e, e]), G=4, field=np.zeros((2, 3, solve.Spline(4).n)))
 if field:                                                # a smooth field of up to 1 working pixel or plane, 4 px spacing
-    sol.update(G=4, field=np.random.default_rng(0).uniform(-1, 1, (2, 3, solve.Spline(4).n)))
+    sol.update(field=np.random.default_rng(0).uniform(-1, 1, (2, 3, solve.Spline(4).n)))
 vol, z0, src = compose.compose(sol, lay, W + "/v.npy")
 vol = np.asarray(vol)
 """
@@ -140,6 +140,98 @@ else:
         assert out is None
 
 
+PLANES = """
+import json, numpy as np
+from tilestack import data, match
+at = lambda c, x, y: c[0] + c[1] * (x - data.XC) / 1000 + c[2] * (y - data.YC) / 1000
+out = {}
+x = np.array([160, 256, 352, 160, 256, 352, 160, 256, 640.0])                  # a false match beside eight others
+y = np.array([256, 256, 256, 352, 352, 352, 448, 448, 448.0])
+v = np.array([20, 20.1, 19.9, 20.05, 20, 19.95, 20.1, 20, 45.0])
+c, n = match._plane(x, y, v)
+out["beside"] = [n, float(np.abs(at(c, x[:8], y[:8]) - v[:8]).max())]
+x = np.array([256, 352, 256, 352, 256, 352, 256, 352, 304.0])                  # a false match far from a small group
+y = np.array([352, 352, 448, 448, 352, 352, 448, 448, 1408.0])
+v = np.r_[np.full(8, 14.0), 4]
+c, n = match._plane(x, y, v)
+out["far"] = [n, float(np.abs(at(c, x[:8], y[:8]) - 14).max()), float(np.abs(v - (14 - 10 * (y - 400) / 1000)).max())]
+rng = np.random.default_rng(1)                                                 # two ends of a tilted plane
+x = np.r_[rng.uniform(64, 256, 8), rng.uniform(1024, 1216, 8)]
+y = np.r_[rng.uniform(160, 256, 8), rng.uniform(1792, 1888, 8)]
+true = (12.0, -2.0, -2.0)
+v = at(true, x, y) + rng.normal(0, 0.1, 16)
+c, n = match._plane(x, y, v)
+out["ends"] = [n, float(np.abs(at(c, x, y) - at(true, x, y)).max()), float(np.abs(v[:8, None] - v[None, 8:]).min())]
+x, y, v = 200 + 96.0 * np.arange(8), np.full(8, 160.0), np.full(8, 33.0)       # matches on one line
+out["line"] = []
+for xf, yf, vf in ((x, y, v), (np.r_[x, 584], np.r_[y, 1408], np.r_[v, 12.6])):
+    c, n = match._plane(xf, yf, vf)
+    out["line"].append([n, float(abs(at(c, 600, 660) - 33))])
+print(json.dumps(dict(out, agree=match.AGREE)))
+"""
+
+
+@pytest.fixture(scope="module")
+def planes(tmp_path_factory):
+    return _python(_block(tmp_path_factory.mktemp("planes"), [20, 20, 20]), PLANES)
+
+
+def test_plane_ignores_a_false_match_beside_the_others(planes):
+    n, err = planes["beside"]
+    assert n == 8 and err < 0.5
+
+
+def test_plane_of_a_small_group_ignores_a_false_match_far_away(planes):
+    n, err, tilted = planes["far"]
+    assert tilted < planes["agree"] / 2                  # a tilted plane lies within the tolerance of all nine
+    assert n == 8 and err < 0.5
+
+
+def test_plane_keeps_matches_at_the_two_ends_of_a_tilted_plane(planes):
+    n, err, gap = planes["ends"]
+    assert gap > 2 * planes["agree"]                     # no untilted plane lies within the tolerance of both ends
+    assert n == 16 and err < 0.5
+
+
+def test_plane_has_no_tilt_across_matches_on_one_line(planes):
+    assert all(n == 8 and err < 1e-4 for n, err in planes["line"])
+
+
+def test_pair_without_a_kept_dense_match_joins_no_slabs(tmp_path):
+    block = _block(tmp_path, [20, 20, 20])
+    os.makedirs(tmp_path / "work" / "corr")
+    z = np.zeros(4)                                      # cached dense matches of pair 1-2, none with a clear peak
+    np.savez(tmp_path / "work" / "corr" / "m64_001_002.npz", zB=z, yB=z, xB=z, zA=z, yA=z, xA=z, peak=z, interior=z + 1, s=1, t=2)
+    r = _python(block, "from tilestack import run; run.correspondences()", check=False)
+    assert r.returncode != 0 and "pair 1-2: no dense match kept" in r.stderr
+
+
+def test_placement_from_matches_of_a_known_placement(tmp_path):
+    """Matches made by slab translations alone give those translations, up to their mean, which solve holds at zero.
+
+    With its penalties near zero, solve also fits exactly the matches made by a moved tile and a field.
+    """
+    out = _python(_block(tmp_path, [20, 20, 20]), """
+import json, numpy as np
+from tilestack import data, solve, tiles
+lay = tiles.Layout(0.0, 0.0, data.NX / 2, data.NY / 2, 0.0, 0.0, data.NX / 2, data.NY / 2, 2, 2, exists={1: [0, 1, 2, 3], 2: [0, 1, 3]})
+rng = np.random.default_rng(0)
+xB, yB, zB = rng.uniform(0, data.NX, 300), rng.uniform(0, data.NY, 300), rng.uniform(4, 20, 300)
+a = np.array([[0.4, -0.3, 0.2], [-0.6, 0.5, 1.1]])                              # working pixels and planes
+e, f, out = np.zeros((2, 4, 3)), np.zeros((2, 3, solve.Spline(solve.FIELD).n)), []
+for penalties in ({}, dict(lam_tile=0, lam_fuse=0, lam_field=1e-6)):
+    if penalties:                                        # tile 1 of slab 2 moved, and a field in slab 2
+        e[1, 1], f[1] = [0.8, -0.5, 0.3], rng.uniform(-0.5, 0.5, f[1].shape)
+    u, v, w = solve.displacement(dict(slabs=[1, 2], shift=a, tiles=e, G=solve.FIELD, field=f), lay, 2, xB, yB)
+    c = dict(xB=xB, yB=yB, zB=zB, xA=xB + u - a[0, 0], yA=yB + v - a[0, 1], zA=zB + w - a[0, 2], s=1, t=2)
+    sol = solve.solve([c], lay, [1, 2], **penalties)
+    out.append([float(np.abs(sol["shift"] - (a - a.mean(0))).max()), float(np.abs(np.stack(solve.residuals(sol, lay, c))).max())])
+print(json.dumps(out))
+""")
+    (shift, res), (_, exact) = out
+    assert shift < 0.01 and res < 0.01 and exact < 0.01
+
+
 def test_volume_takes_the_slab_point_the_placement_puts_there(tmp_path):
     """compose takes for every output pixel the slab point and tile that the solve's forward map puts there.
 
@@ -151,8 +243,8 @@ from tilestack import compose, data, solve, tiles
 compose.dev = "cpu"
 lay = tiles.Layout(0.0, 0.0, data.NX / 2, data.NY / 2, 0.0, 0.0, data.NX / 2, data.NY / 2, 2, 2, exists={1: [0, 1, 2, 3]})
 e = np.array([[-0.7, -0.6, 0.0], [0.8, -0.5, 0.1], [-0.6, 0.7, -0.1], [0.7, 0.9, 0.0]])
-aff = np.zeros((1, 3, 3)); aff[0, :, 0] = [0.3, -0.6, 0.25]
-sol = dict(slabs=[1], aff=aff, tiles=e[None], G=64, field=np.random.default_rng(0).uniform(-1, 1, (1, 3, solve.Spline(64).n)))
+sol = dict(slabs=[1], shift=np.array([[0.3, -0.6, 0.25]]), tiles=e[None], G=64,
+           field=np.random.default_rng(0).uniform(-1, 1, (1, 3, solve.Spline(64).n)))
 ny, nx = data.NY + 2 * data.PAD, data.NX + 2 * data.PAD
 y, x, cell, zo = (v.numpy() for v in compose.inverse_map(sol, lay, 1, ny, nx, 1.0))
 Y, X = np.mgrid[0:ny, 0:nx] - data.PAD
@@ -175,12 +267,12 @@ from scipy.ndimage import map_coordinates
 (fz, fy, fx), err, n, under = data.FACTOR, 0.0, 0, 1e9
 for k, s in enumerate((1, 2)):
     jz, jy, jx = np.nonzero((src == s) | (src == s + 1000))
-    rz = z0 + (jz + 0.5) / fz - 0.5 - aff[k, 2, 0]
-    cut = map_coordinates(data.geometry(s)[0].astype(float), [(jy + 0.5) / fy - 0.5 - data.PAD - aff[k, 1, 0],
-                          (jx + 0.5) / fx - 0.5 - data.PAD - aff[k, 0, 0]], order=1, mode="nearest")
+    rz = z0 + (jz + 0.5) / fz - 0.5 - shift[k, 2]
+    cut = map_coordinates(data.geometry(s)[0].astype(float), [(jy + 0.5) / fy - 0.5 - data.PAD - shift[k, 1],
+                          (jx + 0.5) / fx - 0.5 - data.PAD - shift[k, 0]], order=1, mode="nearest")
     under = min(under, float((rz - cut).min()))
     iz, iy, ix = np.nonzero(src == s)
-    w = [z0 + (iz + 0.5) / fz - 0.5 - aff[k, 2, 0], (iy + 0.5) / fy - 0.5 - data.PAD - aff[k, 1, 0], (ix + 0.5) / fx - 0.5 - data.PAD - aff[k, 0, 0]]
+    w = [z0 + (iz + 0.5) / fz - 0.5 - shift[k, 2], (iy + 0.5) / fy - 0.5 - data.PAD - shift[k, 1], (ix + 0.5) / fx - 0.5 - data.PAD - shift[k, 0]]
     c = np.array([(v + 0.5) * f - 0.5 for v, f in zip(w, data.FACTOR)])        # the points in the file's voxels
     inside = np.all((c >= 0) & (c <= np.array(data.SHAPE)[:, None] - 1), 0)
     err = max(err, float(np.abs(vol[iz[inside], iy[inside], ix[inside]] - map_coordinates(data.load(s), c[:, inside], order=1)).max()))

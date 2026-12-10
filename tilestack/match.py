@@ -18,6 +18,8 @@ SEARCH = int(round(0.10 / data.VOX))                  # planes either side of th
 PEAK = 0.12                                           # smallest correlation peak kept
 MIN_BLOCKS = 8                                        # kept coarse matches that must agree on the pair's plane offset
 AGREE = 0.04 / data.VOX                               # planes within which they agree
+TRIPLES = 500                                         # samples of three coarse matches tried for the pair's plane
+TILT = 0.005                                          # tilt of that plane that weighs as much as one match at AGREE
 
 
 class NoOverlap(Exception):
@@ -132,15 +134,24 @@ def _block_grid(vA, vB, b, step, pre=(0, 0)):
     return np.array(ys, int), np.array(xs, int)
 
 
-def _robust_plane(x, y, v):
-    """Plane v = c0 + c1 (x - XC) / 1000 + c2 (y - YC) / 1000, refitted three times without outliers."""
+def _plane(x, y, v):
+    """Plane v = c0 + c1 (x - XC) / 1000 + c2 (y - YC) / 1000 of coarse matches, and how many lie within AGREE of it.
+
+    RANSAC with a capped cost (Torr and Zisserman, 2000) and a ridge on the tilt. For each of TRIPLES samples of three
+    matches, the matches within AGREE of the least tilted plane through them are fitted by least squares with the ridge.
+    The fit with the smallest sum of squared distances capped at AGREE, ridge included, is the plane.
+    """
     A = np.c_[np.ones_like(x), (x - data.XC) / 1000, (y - data.YC) / 1000]
-    k = np.ones(len(v), bool)
-    for _ in range(4):
-        c = np.linalg.lstsq(A[k], v[k], rcond=None)[0]
-        r = np.abs(v - A @ c)
-        k = r < 3 * np.median(r[k]) + 0.006 / data.VOX
-    return c
+    R = AGREE / (1000 * TILT) * np.eye(3)[1:]
+    rng, best = np.random.default_rng(0), np.inf
+    for _ in range(TRIPLES):
+        i = rng.choice(len(v), 3, replace=False)
+        k = np.abs(v - A @ np.linalg.lstsq(np.r_[A[i], 1e-6 * R], np.r_[v[i], 0, 0], rcond=None)[0]) < AGREE
+        p = np.linalg.lstsq(np.r_[A[k], R], np.r_[v[k], 0, 0], rcond=None)[0]
+        cost = (np.minimum(np.abs(v - A @ p), AGREE) ** 2).sum() + ((R @ p) ** 2).sum()
+        if cost < best:
+            best, c = cost, p
+    return c, int((np.abs(v - A @ c) < AGREE).sum())
 
 
 def good(m, peak=PEAK):
@@ -182,8 +193,7 @@ def match_pair(s, t, LA=None, LB=None, out=None):
         raise NoOverlap(f"pair {s}-{t}: only {g.sum()} coarse matches")
     xc, yc = xs + bc / 2, ys + bc / 2
     zr = r[:, 0] - q                                                         # raw plane offset zA - zB
-    rplane = _robust_plane(xc[g], yc[g], zr[g])
-    agree = int((np.abs(zr[g] - rplane[0] - rplane[1] * (xc[g] - data.XC) / 1000 - rplane[2] * (yc[g] - data.YC) / 1000) < AGREE).sum())
+    rplane, agree = _plane(xc[g], yc[g], zr[g])
     if agree < MIN_BLOCKS or not 0 < rplane[0] < data.DEEP_A:
         raise NoOverlap(f"pair {s}-{t}: {agree} coarse matches agree on the plane offset {np.round(rplane, 2)}")
     pre = (int(round(np.median(r[g, 1]))), int(round(np.median(r[g, 2]))))
