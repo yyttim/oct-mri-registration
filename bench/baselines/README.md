@@ -2,8 +2,8 @@
 
 The scripts here run standard registration tools on the I58 brainstem pair ([README](../../README.md#i58-brainstem-block))
 from each of their standard starts. `standard_tools.py` holds the tools and settings of the I46 test
-([bench/i46](../i46/README.md)). [BASELINES.md](BASELINES.md) shows the results, and [INSTALL.md](INSTALL.md) gives the
-version and installation of each tool.
+([bench/i46](../i46/README.md)). [BASELINES.md](BASELINES.md) shows the results. [INSTALL.md](INSTALL.md) lists each tool's
+version and how it was installed.
 
 ## Inputs
 
@@ -49,8 +49,8 @@ BASELINES.md in `docs/figures/affine/`.
 
 ## Running
 
-With the tools and the two environment files of [INSTALL.md](INSTALL.md), the commands run from the repository root after
-the first command block of [bench/README.md](../README.md#i58), in the same shell.
+The commands need the tools and the two environment files of [INSTALL.md](INSTALL.md). They run from the repository
+root, after the first command block of [bench/README.md](../README.md#i58) and in the same shell.
 
 ```bash
 B=${OCTREG_PROJECT_ROOT:-.}/baselines
@@ -62,8 +62,8 @@ python bench/baselines/evaluate_runs.py $B/affine/*/* --octreg-run $RUNS/octreg 
 python bench/baselines/summarise.py
 ```
 
-Each run has the folder `$B/affine/<tool>/<variant>`, named `<tool>_<variant>` in the tables. `queue.sh` runs one run at a
-time, greedy with the Python that ran `runs.py prepare`, which needs `picsl_greedy`. `elastix/identity`, elastix from the
-header alignment, stops with an error and writes no transform. The affine step of `mri_robust_register/noinit` maps the OCT
-outside the MRI crop. Neither run has a passing `check.json`, so `evaluate_runs.py` skips both. The rigid step of
-`mri_robust_register/noinit` is the run `mri_robust_register/noinit_rigid_only`.
+Each run has the folder `$B/affine/<tool>/<variant>`, named `<tool>_<variant>` in the tables. `queue.sh` starts the runs one
+at a time. It runs greedy with the Python that ran `runs.py prepare`, so that Python needs `picsl_greedy`.
+`elastix/identity`, elastix from the header alignment, stops with an error and writes no transform. The affine step of
+`mri_robust_register/noinit` maps the OCT outside the MRI crop. Neither run has a passing `check.json`, so `evaluate_runs.py`
+skips both. The rigid step of `mri_robust_register/noinit` is the run `mri_robust_register/noinit_rigid_only`.

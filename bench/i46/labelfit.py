@@ -1,7 +1,7 @@
 """Label-only fit of the I46 reference check: an affine from the OCT vessel segmentation to the MRI vessel labels.
 
-Robust symmetric ICP with Geman-McClure weights for S9 (rotation, scale per OCT axis, shift) and A12 (full affine), and an
-FFT global search over the rotations of both handednesses.
+Symmetric ICP with Geman-McClure weights for S9 (rotation, scale per OCT axis, shift) and A12 (full affine), and an FFT
+global search over the rotations of both handednesses.
 """
 from __future__ import annotations
 
@@ -31,7 +31,9 @@ def apply(T, p):
 
 def oct_points(ves_tiff, spacing, chunk=48, overlap=8):
     """OCT vessel points (OCT world, mm) and the footprint on cells (x, y, plane) from the segmentation ves_tiff (plane, y, x).
-    A point is the centroid per cell of the voxels of local radius >= RADIUS."""
+
+    A point is the centroid per cell of the voxels of local radius >= RADIUS.
+    """
     import tifffile
     with tifffile.TiffFile(str(ves_tiff)) as tf:
         pages = tf.pages
@@ -89,8 +91,10 @@ def cell_affine(spacing, n=CELL):
 
 
 class Problem:
-    """E(T): mean Geman-McClure rho of the MRI labels to the T-mapped OCT points plus that of the OCT points to the labels.
-    O: OCT points (mm). foot, box: footprint and MRI label box (bool), with their index -> world affines. cell: mm."""
+    """E(T): mean Geman-McClure rho of the MRI labels to the T-mapped OCT points, plus the same in reverse.
+
+    O: OCT points (mm). foot, box: footprint and MRI label box (bool), with their index -> world affines. cell: mm.
+    """
 
     def __init__(self, O, foot, foot_aff, box, box_aff, cell):
         self.O = np.asarray(O, float)
@@ -180,7 +184,9 @@ def solve_s9(src, dst, w, x0, H):
 
 def fit(P, T0, model, cs=C_LOCAL, iters=25, tol=1e-4, idxM=None, idxO=None):
     """ICP fit of model "S9" (keeping the handedness of T0) or "A12" from T0 over the c stages cs.
-    -> T and its energy and residuals at the last c, "plausible" when all singular values of T lie between 0.7 and 1.5."""
+
+    Returns T and its energy and residuals at the last c, with "plausible" true if all singular values of T lie in [0.7, 1.5].
+    """
     T = T0.copy()
     if model == "S9":
         H = np.diag([1.0, 1.0, np.sign(np.linalg.det(T0[:3, :3]))])
@@ -223,8 +229,10 @@ def template_cells(foot, spacing, n=COARSE):
 
 
 class Search:
-    """FFT search over all shifts of the masked NCC of the OCT point density with the MRI label density, one rotation at a time.
-    box: MRI label box (bool) with voxel size vs. B: template size in grid cells. Poses are in W', the box index times vs."""
+    """FFT search over all shifts of the masked NCC of OCT point density and MRI label density, one rotation at a time.
+
+    box: MRI label box (bool), vs: voxel size (mm), B: template size in grid cells. Poses are in W', box index times vs.
+    """
 
     def __init__(self, box, vs, B, g=GRID, sigma=GRID):
         self.g, self.sigma, self.B, self.pad = g, sigma, B, B - 1
@@ -247,7 +255,9 @@ class Search:
 
     def run(self, O, F, L, cen, fcell, fthr=0.5):
         """NCC over all shifts for the linear map L about cen, and the template origin tlo.
-        Index s + pad puts template cell 0 at label cell s."""
+
+        Index s + pad puts template cell 0 at label cell s.
+        """
         g, B = self.g, self.B
         tlo = -g * (B - 1) / 2.0
         io = np.floor(((O - cen) @ L.T - tlo) / g + 0.5).astype(int)

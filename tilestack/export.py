@@ -1,6 +1,7 @@
-"""Write the registered volume and, for every slab, its placement as an ITK displacement field, both as NIfTI. Voxel
-(i, j, k) of a slab file, unplaced, lies at world (i vx, j vy, -k vz) mm, and the common frame (X, Y, Z), in working
-voxels w, at (X w + (w - vx) / 2, Y w + (w - vy) / 2, -Z w - (w - vz) / 2).
+"""The registered volume and, for every slab, its placement as an ITK displacement field, both as NIfTI.
+
+Voxel (i, j, k) of a slab file, unplaced, lies at world (i vx, j vy, -k vz) mm. The common-frame point (X, Y, Z), in
+working voxels of w mm, lies at (X w + (w - vx) / 2, Y w + (w - vy) / 2, -Z w - (w - vz) / 2).
 """
 import os
 
@@ -20,7 +21,7 @@ def _nifti(a, aff):
 
 
 def _affine(z0):
-    """Voxel to world of a volume at the voxel of the slab files whose plane 0 begins at common working plane z0."""
+    """Affine of a volume at the voxel of the slab files, with plane 0 beginning at common working plane z0."""
     vz, vy, vx = data.RES_MM
     aff = np.diag([vx, vy, -vz, 1.0])
     aff[:3, 3] = -data.PAD * data.VOX, -data.PAD * data.VOX, -z0 * data.VOX
@@ -28,7 +29,7 @@ def _affine(z0):
 
 
 def slab_affine():
-    """Voxel (x, y, depth) of a slab file to the world in which the warps place it."""
+    """Affine from voxel (x, y, depth) of a slab file to the world in which the warps place it."""
     vz, vy, vx = data.RES_MM
     return np.diag([vx, vy, -vz, 1.0])
 
@@ -40,7 +41,7 @@ def name():
 
 
 def save_volume(vol, z0, path, src=None):
-    """vol (Z, Y, X) at the voxel of the slab files -> NIfTI (X, Y, Z), and src, the source map, next to it."""
+    """Write vol (Z, Y, X) at the voxel of the slab files to path as NIfTI (X, Y, Z), and the source map next to it."""
     aff = _affine(z0)
     nib.save(_nifti(np.transpose(np.asarray(vol, np.float32), (2, 1, 0)), aff), path)
     if src is not None:
@@ -49,9 +50,11 @@ def save_volume(vol, z0, path, src=None):
 
 
 def save_warps(sol, lay, out, z0, nz):
-    """warps/slab_NNN.nii.gz: the placement of slab NNN as an ITK displacement field (LPS mm) on the in-plane
-    grid of the registered volume of nz planes, in two planes at its top and bottom, and between moved tiles
-    that of the nearest tile."""
+    """Write the placement of every slab NNN as an ITK displacement field (LPS mm) to out/warps/slab_NNN.nii.gz.
+
+    The field lies on the in-plane grid of the registered volume, in two planes at the top and bottom of its nz planes.
+    Pixels that no moved tile holds take the displacement of the nearest pixel a tile holds.
+    """
     os.makedirs(f"{out}/warps", exist_ok=True)
     f = data.FACTOR[1]
     ny, nx = (n + 2 * data.PAD * f for n in data.SHAPE[1:])

@@ -1,6 +1,6 @@
-"""The registered volume at the voxel of the slab files and its source map (docs/TILESTACK.md, Volume). The output grid
-is the in-plane grid of the slab files with data.PAD working pixels added on every side. The cut surface, the margin and the planes are
-taken on the working grid, where the placement is solved, and the coverage and the values are read from the slab files.
+"""The registered volume at the voxel of the slab files and its source map (docs/TILESTACK.md, Volume).
+
+Cut surfaces and depth limits are on the working grid, like the placement, and coverage and values on the slab files.
 """
 import numpy as np
 import torch
@@ -10,11 +10,11 @@ from . import data
 from .solve import Spline, displacement
 
 dev = "cuda"
-BELOW = 1000                                           # source-map offset of the planes below the reliable ones
+BELOW = 1000                                           # added to the slab number in the source map below deep_mm
 
 
 def _spline(c, y, x, G):
-    """A cubic B-spline with control values c (gy, gx) at unplaced points (torch tensors), as solve.Spline."""
+    """solve.Spline in torch: the B-spline with control values c (gy, gx) at unplaced points y, x in working pixels."""
     fy, fx = y.clamp(0, data.NY - 1e-3) / G, x.clamp(0, data.NX - 1e-3) / G
     jy, jx = fy.floor().long(), fx.floor().long()
     out = torch.zeros_like(y)
@@ -30,9 +30,11 @@ def _b3(u):
 
 
 def inverse_map(sol, lay, s, ny, nx, scale):
-    """Slab point (y, x) in working pixels, tile (the moved tile that holds it farthest from its seams, -1 where none
-    does) and depth offset in working planes of every output pixel of slab s, an output pixel being scale working
-    pixels."""
+    """The point of slab s placed at each output pixel, an output pixel being scale working pixels.
+
+    Returns torch (ny, nx) arrays: py, px in working pixels, the moved tile that holds the point farthest from its seams
+    (-1 where none does) and the depth offset zo in working planes.
+    """
     k = sol["slabs"].index(s)
     a = sol["aff"][k]
     M = np.eye(2) + np.array([[a[0, 1], a[0, 2]], [a[1, 1], a[1, 2]]]) / 1000
@@ -105,13 +107,16 @@ def inverse_map(sol, lay, s, ny, nx, scale):
 
 
 def compose(sol, lay, out_path):
-    """Returns (volume mu_s float32 (Z, Y, X) at the voxel of the slab files, written to the .npy out_path, 0 where no
-    data, z0 = the common working plane at which plane 0 begins, source map int16)."""
+    """The registered volume, written to the .npy file out_path, and its int16 source map.
+
+    Returns (vol, z0, src). vol is float32 mu_s (Z, Y, X) at the voxel of the slab files, 0 at voxels no slab covers,
+    and z0 the common working plane at which plane 0 begins.
+    """
     slabs = sol["slabs"]
     fz, fy, fx = data.FACTOR
     nz_r, ny_r, nx_r = data.SHAPE
     reach = 0.0
-    for s in slabs:                                  # how far the placement moves a slab in x or y: within PAD
+    for s in slabs:
         yy, xx = (v.ravel().astype(float) for v in np.mgrid[0:data.NY:16, 0:data.NX:16])
         u, v, _ = displacement(sol, lay, s, xx, yy)
         reach = max(reach, float(np.abs(u).max()), float(np.abs(v).max()))
@@ -120,7 +125,7 @@ def compose(sol, lay, out_path):
                            f"{data.PAD * data.VOX:g} mm")
     ny, nx = ny_r + 2 * data.PAD * fy, nx_r + 2 * data.PAD * fx
     lo, hi = np.inf, -np.inf
-    for s in slabs:                                  # the depth range of the volume, from the placement on a 16 px grid
+    for s in slabs:                                  # depth range of the volume, from the placement on a 16 px grid
         surf, valid = data.geometry(s)
         yy, xx = (v[valid[::16, ::16]].astype(float) for v in np.mgrid[0:data.NY:16, 0:data.NX:16])
         w = displacement(sol, lay, s, xx, yy)[2]
@@ -132,10 +137,10 @@ def compose(sol, lay, out_path):
     for s in slabs:                                                  # newer slabs overwrite older ones
         Mt = torch.from_numpy(data.load(s)).to(dev)
         St = torch.from_numpy(np.ascontiguousarray(data.geometry(s)[0])).float().to(dev)
-        Vt = (Mt[nz_r // 2] > 0).float()                                # coverage: the middle plane holds data
-        y, x, cell, zo = inverse_map(sol, lay, s, ny, nx, 1 / fy)      # working pixels of every output pixel
+        Vt = (Mt[nz_r // 2] > 0).float()                                # coverage mask
+        y, x, cell, zo = inverse_map(sol, lay, s, ny, nx, 1 / fy)      # unplaced points in working pixels
         g2 = torch.stack([x / (data.NX - 1) * 2 - 1, y / (data.NY - 1) * 2 - 1], -1)[None]
-        gy = ((y + 0.5) * fy - 0.5) / (ny_r - 1) * 2 - 1               # the same points on the files' grid
+        gy = ((y + 0.5) * fy - 0.5) / (ny_r - 1) * 2 - 1               # the same points on the file's grid
         gx = ((x + 0.5) * fx - 0.5) / (nx_r - 1) * 2 - 1
         surf_s = Fnn.grid_sample(St[None, None], g2, align_corners=True, padding_mode="border")[0, 0]
         val_s = (Fnn.grid_sample(Vt[None, None], torch.stack([gx, gy], -1)[None], align_corners=True,
@@ -144,7 +149,7 @@ def compose(sol, lay, out_path):
         Zhi = int(np.ceil(float(zo[val_s].max()))) + data.DEEP_A + 2 if val_s.any() else z0
         for i0 in range((max(Zlo, z0) - z0) * fz, (min(Zhi, z0 + NZ) - z0) * fz, 16):
             i = torch.arange(i0, min(i0 + 16, (min(Zhi, z0 + NZ) - z0) * fz), device=dev).float()
-            rz = (z0 + (i + 0.5) / fz - 0.5)[:, None, None] - zo[None]   # the unplaced working plane of every output plane
+            rz = (z0 + (i + 0.5) / fz - 0.5)[:, None, None] - zo[None]   # unplaced working plane of every output plane
             gz = (rz * fz + (fz - 1) / 2) / (nz_r - 1) * 2 - 1
             g3 = torch.stack([gx[None].expand_as(rz), gy[None].expand_as(rz), gz], -1)[None]
             val = Fnn.grid_sample(Mt[None, None], g3, align_corners=True, padding_mode="border")[0, 0]

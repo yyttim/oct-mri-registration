@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
 """freeview panels of the I46 test (bench/i46/README.md, Pictures), made like the I58 panels of bench/figures.py.
 
-The crop is the C3 crop of the 10 deg FLASH at the lower median distance from R under octreg (--scores, default
-bench/results/I46/octreg.json). On OCT planes 102, 300 and 498 the panels show the OCT, the OCT with the white-matter boundary
-placed through R and octreg in one panel (R red, octreg yellow), and the MRI crop placed through each. Plane 300 also has
-the boundary through R, through octreg and through each standard tool (--baselines, --search), one panel each. The panels
-go to -o/enface and figures.json to -o. Needs FreeSurfer 8.2 with its licence (in WSL on Windows).
-
     python bench/i46/figures.py [-o docs/figures/i46] [--octreg RUNS] [--baselines DIR] [--search DIR] [--scores FILE]
+
+The crop is the flip1_C3 crop at the lower median of octreg's distances from R in --scores (default
+bench/results/I46/octreg.json). The panels go to -o/enface and figures.json to -o. Needs FreeSurfer 8.2 with its licence
+(in WSL on Windows).
 """
 from __future__ import annotations
 
@@ -40,7 +38,7 @@ def tkr(img):
 
 
 def crosses(surf, m, T, o, plane):
-    """Whether the surface made on the crop grid m, placed by T, crosses OCT plane `plane` inside the OCT field of view."""
+    """Whether the surface made on the crop grid m, placed by T, crosses OCT plane `plane` inside the field of view."""
     v, f = nib.freesurfer.read_geometry(str(surf))
     v = (np.linalg.inv(o.affine) @ np.linalg.inv(T) @ m.affine @ np.linalg.inv(tkr(m)) @ np.c_[v, np.ones(len(v))].T)[:3].T
     z, xy = v[f, 2], v[f, :2].mean(1)
@@ -50,7 +48,9 @@ def crosses(surf, m, T, o, plane):
 
 def enface(crop, main, tools, wm, out_dir, prefix, work):
     """Draw the panels and return their files: main on every plane with MRI panels, tools as lines on TOOL_PLANE only.
-    main, tools: {tag: 4 x 4 OCT world -> MRI world}. wm: the white-matter label on the crop grid."""
+
+    main, tools: {tag: 4 x 4 OCT world -> MRI world}. wm: the white-matter label on the crop grid.
+    """
     out_dir.mkdir(parents=True, exist_ok=True)
     work.mkdir(parents=True, exist_ok=True)
     m, o = nib.load(str(crop)), nib.load(str(OCT))

@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Run directories of the baseline comparison.
+"""Run directories of the baseline comparison, in the form octreg apply reads.
 
     python bench/baselines/rundir.py init RUN --T T.txt [--template RESULT.json]
     python bench/baselines/rundir.py check RUN --warped WARPED.nii.gz [--oct OCT.nii.gz] [--mri MRI.nii.gz]
 
-init         writes T_oct2mri.txt (moving world -> fixed world, NIfTI RAS mm) and a result.json with the inputs block of a
-             template octreg run (default <project root>/bench_runs/I58/octreg/result.json), so that `octreg apply --run RUN`
-             works on RUN. A mirrored transform is refused.
-check        compares the OCT resampled by octreg through RUN/T_oct2mri.txt with the tool's own image WARPED on the MRI grid.
-             It passes when the Pearson correlation over the voxels where either is non-zero and the Dice of the two non-zero
-             supports both exceed 0.95. Writes RUN/check.json.
-Defaults: the inputs under <project root>/baselines/inputs, the project root of bench/paths.py.
+init writes RUN/T_oct2mri.txt, moving world -> fixed world in NIfTI RAS mm, and a result.json with the inputs block of
+the template octreg run (default <project root>/bench_runs/I58/octreg/result.json), so that octreg apply --run RUN
+works. It refuses a mirrored T.
+
+check resamples OCT through RUN/T_oct2mri.txt onto the grid of MRI with octreg, compares it with the tool's own image
+WARPED and writes RUN/check.json. It passes when the Pearson correlation over the voxels where either image is positive
+and the Dice of the two positive supports both exceed 0.95, and exits with 1 otherwise. OCT and MRI default to the
+0.08 mm inputs in <project root>/baselines/inputs, and <project root> is that of bench/paths.py.
 """
 from __future__ import annotations
 
@@ -48,7 +49,7 @@ def init(run: Path, T, template: Path | None = None):
 
 
 def check(run: Path, warped: Path, oct_path: Path, mri_path: Path):
-    """octreg's resampling through RUN/T_oct2mri.txt against the tool's image `warped`. True when both exceed 0.95."""
+    """Check RUN/T_oct2mri.txt against the tool's image warped, write RUN/check.json and return whether it passes."""
     T = np.loadtxt(Path(run) / "T_oct2mri.txt")
     o, m = nib.load(str(oct_path)), nib.load(str(mri_path))
     ours = G.resample_to(np.asarray(o.dataobj, np.float32), o.affine, m.shape, m.affine, np.linalg.inv(T))

@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
 """octreg on the I46 crops (bench/i46/README.md), and the scores of the runs.
 
-run      octreg register at the default parameters on the released OCT and the C3 crops of the 10, 20 and 30 deg FLASH,
-         the C6 and C12 crops of the 10 deg FLASH, and the C3 crops of the 10 deg FLASH with the test's specimen mask as
-         --oct-mask (<crop>_mask). A run already made by the checkout's octreg code is skipped. Then collect.
-collect  scores the final affine and the search pose of every run against the reference and with the vessel check, and
-         keeps the affine and the search candidates. It stops before writing if a run is missing, incomplete or made by
-         other code.
--> <project root>/bench_runs/I46/runs/<name>/ and bench/results/I46/octreg.json (one entry per run)
-
     python bench/i46/run.py [run] [--only NAME ...]
     python bench/i46/run.py collect [--runs DIR] [-o FILE]
+
+run      octreg register at its default parameters on the released OCT and every crop, and on the flip1_C3 crops also
+         with the test's specimen mask as --oct-mask (<crop>_mask), into <project root>/bench_runs/I46/runs/<name>/.
+         A run already made by the checkout's octreg code is skipped. Then collect.
+collect  scores the final affine and the search pose of every run against the reference and with the vessel check, and
+         keeps the affine and the search candidates -> bench/results/I46/octreg.json, one entry per run. It stops before
+         writing if a run is missing, incomplete or made by other code.
 """
 from __future__ import annotations
 

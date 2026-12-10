@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""The tables of the I58 results: the baseline comparison from the summary JSON file, and the ablation runs.
+"""Tables of the I58 results: the baseline comparison and the ablation.
 
     python bench/baselines/summarise.py [--affine SUMMARY.json] [--notes NOTES.json] [--out DIR] [--ablation DIR]
                                         [--octreg-run DIR]
 
-Writes DIR/affine.md (default bench/results/I58/baselines/) from SUMMARY.json, the summary JSON of
-bench/baselines/evaluate_runs.py, and copies SUMMARY.json next to it as summary_affine.json. NOTES.json (default
-bench/results/I58/baselines/notes.json) gives, under its key affine, the tool, version, setting and start of each run. The
-table has the main runs, one per tool at the setting its documentation gives (the panels of AFFINE in bench/figures.py),
-and, when there are more, a supplement with every stored run.
+DIR/affine.md tabulates SUMMARY.json, the output of evaluate_runs.py, with the tool, setting and start of each run from
+the key affine of NOTES.json. SUMMARY.json is copied to DIR/summary_affine.json.
 
-With --octreg-run (default <project root>/bench_runs/I58/octreg), bench/results/I58/result.json is the result.json of
-that run with the input paths cut to file names. When --ablation (default <project root>/bench_runs/I58/ablation) exists, its bench/ablate.py runs, subfolders included,
-give bench/results/I58/ablation.json with the pose and the search candidates of every run. They also give
-bench/results/I58/ablation/no_outline.json, the result.json of the no_outline run with the input paths cut to file names.
-search.md in bench/results/I58 comes from result.json and ablation.json there. It lists the candidates of the orientation
-search in the I58 run, in the no_outline and outline_decides variants and in the runs under fine/.
+When the runs exist, result.json and ablation/no_outline.json in bench/results/I58 are the result.json of the octreg run
+and of the no_outline run, with the input paths cut to file names. ablation.json there holds the pose and search
+candidates of every bench/ablate.py run under --ablation, subfolders included. Each run must be complete and made by
+the current octreg code (bench/ablate.py code_id), and each variant must have a run, or the script stops. search.md
+there lists search candidates from the stored result.json and ablation.json.
+
+Defaults: SUMMARY.json is <project root>/baselines/summary_affine.json, DIR is bench/results/I58/baselines, NOTES.json
+is notes.json in bench/results/I58/baselines, and --octreg-run and --ablation are octreg and ablation in
+<project root>/bench_runs/I58, with <project root> from bench/paths.py.
 """
 from __future__ import annotations
 
@@ -79,7 +79,7 @@ def table(rows, notes):
 
 
 def ablation_rows(abl):
-    """One row per bench/ablate.py run under abl, subfolders included: the pose and the search candidates."""
+    """One row per bench/ablate.py run under abl, subfolders included, with its pose and search candidates."""
     code, rows = code_id(), []
     for run in sorted(p.parent for p in abl.glob("**/variant.json")):
         if made_by(run) != code:
@@ -99,7 +99,7 @@ def ablation_rows(abl):
 
 
 def cut_paths(res):
-    """A result.json with the input paths cut to file names, as the stored copy of the I58 run."""
+    """The result.json res with its input paths cut to file names, as stored in bench/results/I58."""
     for v in res["inputs"].values():
         if isinstance(v, dict):
             v["path"] = Path(v["path"]).name
@@ -111,12 +111,12 @@ def num(x, nd):
 
 
 def proposed_by_s(variant, topk, outline_used):
-    """The number of first ranks proposed by S: none without the outline, all in outline_decides, else half."""
+    """The number of first ranks proposed by S."""
     return 0 if not outline_used else topk if variant == "outline_decides" else topk // 2
 
 
 def search_table(cands, winner, by_s):
-    """The candidates of one run in the order of result.json. The first by_s ranks were proposed by S, the rest by F."""
+    """Table lines of one run's candidates in result.json order, ranks below by_s proposed by S and the rest by F."""
     out = ["| rank | proposed by | search F | search O | final L | winner |", "|---|---|---|---|---|---|"]
     for c in cands:
         out.append(f"| {c['search_rank']} | {'S' if c['search_rank'] < by_s else 'F'} | {num(c['search_F'], 4)} | "

@@ -76,8 +76,11 @@ def test_foreground_fills_holes_and_drops_specks():
 
 
 def test_foreground_passes_a_shallow_tissue_valley():
-    """A shallow valley between two tissue classes is passed over. With valley_ratio 1 the shell, which lies outside the
-    core's hull as a medium would, is cut off, so the depth of the valley is what keeps it."""
+    """A shallow valley between two tissue classes is passed over.
+
+    The shell lies outside the core's hull as a medium would, so the depth of the valley is what keeps it. With
+    valley_ratio 1 it is cut off.
+    """
     rng = np.random.default_rng(0)
     ball, core = _ball(64, (32, 32, 32), 26), _ball(64, (32, 32, 32), 20)
     img = np.where(core, rng.normal(500, 35, ball.shape), np.where(ball, rng.normal(387, 35, ball.shape),
@@ -115,9 +118,11 @@ def test_foreground_keeps_a_dark_tissue_class_in_medium():
 
 
 def _embedded_block(seed, medium=1.0, n=96):
-    """A tissue slab with isotropic texture in a medium of mean `medium` x tissue, and a black tile column. Bright medium has
-    only anisotropic structure (section offsets along axis 2, tile seams along axis 0), dark medium is speckle.
-    -> (volume, specimen mask)."""
+    """A tissue slab with isotropic texture in a medium of mean `medium` x tissue, and a black tile column.
+
+    Apart from noise, bright medium has only the anisotropic section offsets along axis 2 and tile seams along axis 0,
+    and dark medium is speckle. Returns the volume and the specimen mask.
+    """
     rng = np.random.default_rng(seed)
     z, y = np.mgrid[:n, :n]
     slab = np.broadcast_to((((z - 48) / 36) ** 4 + ((y - 46) / 38) ** 4 <= 1)[:, :, None], (n,) * 3)
@@ -134,8 +139,10 @@ def _embedded_block(seed, medium=1.0, n=96):
 @pytest.mark.parametrize("seed", [0, 1, 2])
 @pytest.mark.parametrize("medium, voxel_mm", [(1.0, 0.08), (1.0, P.fine_mm), (0.05, 0.08)])
 def test_specimen_mask_signal_and_texture(monkeypatch, seed, medium, voxel_mm):
-    """The specimen mask finds the block by texture in bright medium and by signal in dark medium, chunked or not. Dark
-    medium is tested at 0.08 mm only, as at 0.04 mm the block is too small for the texture statistics."""
+    """The specimen mask finds the block by texture in bright medium and by signal in dark medium, chunked or not.
+
+    Dark medium is tested at 0.08 mm only, as at 0.04 mm the block is too small for the texture statistics.
+    """
     vol, truth = _embedded_block(seed, medium)
     Q = dataclasses.replace(P, texture_smooth_mm=0.32)  # a block of a few mm, the default suits real blocks
     m, info = pp.specimen_mask(vol, voxel_mm, Q)

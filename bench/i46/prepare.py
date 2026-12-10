@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Inputs of the I46 test (bench/i46/README.md) from the download of fetch.sh, into <project root>/bench_runs/I46/inputs.
+"""Inputs of the I46 test (bench/i46/README.md) from the download of fetch.sh.
 
-Writes oct.nii.gz, ref_T_oct2mri.txt, tissue_oct.npy, the crops (crops/<name>.nii.gz and crops.json, also in
-bench/results/I46) and bench/results/I46/context.json: the reference R (its 4x4 and that of the label-only fit L once
-reference_check.py has run), the grey/white contrast of each image and the OCT noise.
+    python bench/i46/prepare.py [--context]
+    python bench/i46/prepare.py --mask [OUT]
 
-    python bench/i46/prepare.py [--context]      (--context: only the context, from the inputs already made)
-    python bench/i46/prepare.py --mask [OUT]     (only the specimen mask from the OCT, octmask_24um.nii.gz or OUT)
+Writes oct.nii.gz, ref_T_oct2mri.txt, tissue_oct.npy and the crops (crops/<name>.nii.gz, crops.json) into
+<project root>/bench_runs/I46/inputs, and crops.json and context.json into bench/results/I46. context.json holds R, the
+grey/white contrast of each image, the OCT noise and, once reference_check.py has run, the 4x4 of the label-only fit L.
 """
 from __future__ import annotations
 
@@ -43,9 +43,7 @@ def read_mask(shape):
 
 
 def specimen_mask():
-    """The specimen mask from the OCT alone, on the grid of MASK_AFFINE: the mean over 2 x 2 x 2 OCT voxels, a 3 x 3 x 3 box
-    filter, a threshold at 40, a closing across 15 planes, an opening, a closing, the holes filled slice by slice and in the
-    volume, and the largest component."""
+    """Specimen mask from the OCT alone, on the grid of MASK_AFFINE."""
     from scipy import ndimage
     p, y, x = (s // 2 for s in TIFF_SHAPE)
     o = read_oct().transpose(2, 1, 0)[:2 * p, :2 * y, :2 * x].astype(np.float32)      # (plane, y, x)
@@ -137,7 +135,7 @@ def main():
         if arr.shape[:3] != tuple(shape):
             sys.exit(f"{fname}: {arr.shape}, the flip-1 image {tuple(shape)}")
         contrast[im] = cnr(arr[box], white, grey)
-        img = nib.Nifti1Image(arr, A, f1.header)    # flip-1 header: the arrays are voxel aligned, flip-2's own is rotated
+        img = nib.Nifti1Image(arr, A, f1.header)    # flip-1 header: the arrays are voxel aligned, flip-2's is rotated
         for cond, k, c_lo, c_hi, images in boxes:
             if im in images and not crop_file(crop_name(im, cond, k)).is_file():
                 nib.save(img.slicer[c_lo[0]:c_hi[0], c_lo[1]:c_hi[1], c_lo[2]:c_hi[2]], str(crop_file(crop_name(im, cond, k))))

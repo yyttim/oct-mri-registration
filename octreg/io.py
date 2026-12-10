@@ -1,6 +1,4 @@
-"""Volumes in their file frames, read plane by plane, and the output writers.
-Axes follow the storage order with the plane axis last: NIfTI (i, j, k), TIFF and NPY (x, y, z), their numpy axes reversed.
-World: NIfTI sform, else qform, else diag(pixdim), and TIFF and NPY diag(spacing)."""
+"""Volumes in their file frames, read plane by plane, and the output writers."""
 from __future__ import annotations
 
 import dataclasses
@@ -18,7 +16,10 @@ UNIT_MM = {"nm": 1e-6, "um": 1e-3, "µm": 1e-3, "μm": 1e-3, "micron": 1e-3, "mm
 @dataclasses.dataclass(eq=False)
 class Volume:
     """A 3-D image on disk, header only, its voxels read with iter_planes.
-    shape and spacing_mm along (i, j, k), affine 4x4 voxel -> world mm, frame 'header' (NIfTI sform or qform) or 'array'."""
+
+    shape and spacing_mm follow the storage axes (i, j, k) with the plane axis last, (x, y, z) for TIFF and NPY, their
+    numpy axes reversed. affine is the 4x4 voxel -> world mm, and frame is 'header' (NIfTI sform or qform) or 'array'.
+    """
     path: str
     shape: tuple
     affine: np.ndarray
@@ -35,7 +36,7 @@ def _kind(path) -> str:
 
 
 def _shape3(path, shape, trailing_ok) -> tuple:
-    """The 3-D shape. Trailing singleton dimensions are accepted only when trailing_ok (NIfTI)."""
+    """Return the 3-D shape, accepting trailing singleton dimensions only when trailing_ok (NIfTI)."""
     shape = tuple(int(s) for s in shape)
     if not (len(shape) >= 3 and min(shape[:3]) >= 2 and (all(s == 1 for s in shape[3:]) if trailing_ok else len(shape) == 3)):
         raise ValueError(f"{path}: image of shape {shape}, but octreg needs one 3-D volume with >= 2 voxels per axis")
@@ -43,9 +44,12 @@ def _shape3(path, shape, trailing_ok) -> tuple:
 
 
 def load_volume(path, spacing_um=None) -> Volume:
-    """Open a 3-D image without reading voxels. Raises ValueError for a file octreg cannot use.
-    spacing_um: (z, y, x) um along (k, j, i), as the CLI's Z,Y,X. It replaces the file's spacing, a NIfTI keeping its
-    directions and origin, and is needed for NPY and for a TIFF without OME spacing."""
+    """Open a 3-D image without reading its voxels, or raise ValueError for a file octreg cannot use.
+
+    The world is the NIfTI sform, else the qform, else diag(pixdim), and diag(spacing) for TIFF and NPY. spacing_um,
+    (z, y, x) in um along (k, j, i), replaces the file's spacing, keeping the directions and origin of a NIfTI, and
+    NPY or TIFF without OME spacing needs it.
+    """
     p = Path(path)
     if not p.is_file():
         raise ValueError(f"{p}: no such file")
@@ -90,8 +94,7 @@ def load_volume(path, spacing_um=None) -> Volume:
 
 
 def _ome_spacing(xml):
-    """{'x', 'y', 'z': mm} from the first OME Pixels element, or None unless PhysicalSize X, Y and Z are all positive in a
-    known length unit (µm where none is given)."""
+    """Return the spacing {'x', 'y', 'z': mm} of the first OME Pixels element, or None unless all three are valid."""
     px = next((e for e in ET.fromstring(xml).iter() if e.tag.split("}")[-1] == "Pixels"), None)
     out = {}
     for a in "xyz":
@@ -104,7 +107,9 @@ def _ome_spacing(xml):
 
 def iter_planes(vol: Volume):
     """Yield (k, float32 plane [shape_i, shape_j]) along the last axis, one plane in memory at a time.
-    NIfTI scl_slope and scl_inter are applied, and non-finite voxels become 0."""
+
+    NIfTI scl_slope and scl_inter are applied, and non-finite voxels become 0.
+    """
     kind, (ni, nj, nk) = _kind(vol.path), vol.shape
     if kind == "nii":
         import nibabel as nib
@@ -143,7 +148,7 @@ def _finish(plane, slope, inter):
 
 
 def save_nifti(arr, affine, path) -> None:
-    """NIfTI-1 with sform = qform = affine (code 1, unit mm), arr in (i, j, k) order."""
+    """Write arr, in (i, j, k) order, as NIfTI-1 with sform = qform = affine (code 1, unit mm)."""
     import nibabel as nib
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     A = np.asarray(affine, float)
@@ -155,19 +160,19 @@ def save_nifti(arr, affine, path) -> None:
 
 
 def _write_text(text, path) -> None:
-    """UTF-8 text with LF line ends on every OS."""
+    """Write UTF-8 text with LF line ends on every OS."""
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
 
 
 def write_transform_txt(T, path) -> None:
-    """4x4 matrix as plain text, one row per line, with 17 significant digits for an exact float64 round trip."""
+    """Write T as plain text, one row per line, with 17 significant digits for an exact float64 round trip."""
     _write_text("".join(" ".join(f"{v:.17g}" for v in r) + "\n" for r in np.asarray(T, float)), path)
 
 
 def _vol_info(vol: Volume) -> str:
-    """FreeSurfer volume geometry: direction cosines, voxel size, c_ras = affine (shape / 2)."""
+    """Return the FreeSurfer volume geometry of vol, with c_ras = affine (shape / 2)."""
     A = np.asarray(vol.affine, float)
     vs = np.linalg.norm(A[:3, :3], axis=0)
     D, c = A[:3, :3] / vs, A[:3, :3] @ (np.array(vol.shape, float) / 2.0) + A[:3, 3]
@@ -177,7 +182,7 @@ def _vol_info(vol: Volume) -> str:
 
 
 def write_lta(T, src: Volume, dst: Volume, path) -> None:
-    """FreeSurfer LTA, LINEAR_RAS_TO_RAS, x_dst = T x_src (world mm), with source and destination volume geometry."""
+    """Write T, x_dst = T x_src in world mm, as a FreeSurfer LINEAR_RAS_TO_RAS LTA with the src and dst geometry."""
     rows = "\n".join(" ".join(f"{v:.15e}" for v in r) for r in np.asarray(T, float))
     _write_text(f"# transform file {path}\n# created by octreg\ntype      = 1 # LINEAR_RAS_TO_RAS\nnxforms   = 1\n"
                 f"mean      = 0.0000 0.0000 0.0000\nsigma     = 1.0000\n1 4 4\n{rows}\nsrc volume info\n{_vol_info(src)}"
@@ -185,8 +190,10 @@ def write_lta(T, src: Volume, dst: Volume, path) -> None:
 
 
 def write_itk(T, path) -> None:
-    """ITK AffineTransform_double_3_3 text for antsApplyTransforms -i OCT -r MRI -t path, the point map MRI -> OCT.
-    It is F inv(T) F, F = diag(-1, -1, 1), as ITK reads the RAS world of a NIfTI header as LPS."""
+    """Write the ITK AffineTransform_double_3_3 for antsApplyTransforms -i OCT -r MRI -t path.
+
+    It maps MRI points to OCT points in LPS, since ITK reads the RAS world of a NIfTI header as LPS.
+    """
     F = np.diag([-1.0, -1.0, 1.0, 1.0])
     L = F @ np.linalg.inv(np.asarray(T, float)) @ F
     q = " ".join(f"{v:.17g}" for v in [*L[:3, :3].ravel(), *L[:3, 3]])
@@ -195,7 +202,7 @@ def write_itk(T, path) -> None:
 
 
 def write_json(obj, path) -> None:
-    """JSON (indent 1) of dicts, lists, numpy arrays and scalars. NaN and inf become null."""
+    """Write dicts, lists, numpy arrays and scalars as JSON with indent 1, NaN and inf as null."""
     _write_text(json.dumps(_plain(obj), indent=1, allow_nan=False), path)
 
 
