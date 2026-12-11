@@ -36,7 +36,8 @@ def corners(shape):
 def direct(data, A, k, shape_out, A_out):
     """Reference pooling: k^3 box means, then trilinear at the output voxel centres with 0 beyond the pooled centres."""
     n = np.array(data.shape) // k
-    pooled = data[:n[0] * k[0], :n[1] * k[1], :n[2] * k[2]].reshape(n[0], k[0], n[1], k[1], n[2], k[2]).mean((1, 3, 5), dtype=np.float64)
+    pooled = (data[:n[0] * k[0], :n[1] * k[1], :n[2] * k[2]].reshape(n[0], k[0], n[1], k[1], n[2], k[2])
+              .mean((1, 3, 5), dtype=np.float64))
     A_p = np.array(A, float)
     A_p[:3, 3] += A_p[:3, :3] @ ((k - 1) / 2.0)
     A_p[:3, :3] *= k
@@ -104,11 +105,12 @@ def test_streamed_planes_equal_nibabel(tmp_path, suffix):
     img.header.set_slope_inter(0.5, 3.0)
     nib.save(img, str(tmp_path / f"i{suffix}"))
     f = rng.random((9, 11, 13)).astype(np.float32)
-    f[1, 2, 3], f[4, 5, 6] = np.nan, np.inf
+    f[1, 2, 3], f[4, 5, 6], f[7, 8, 9] = np.nan, np.inf, -np.inf
     nib.save(nib.Nifti1Image(f, None), str(tmp_path / f"f{suffix}"))                     # no sform or qform: array frame
     for name in ("i", "f"):
         v = io.load_volume(tmp_path / f"{name}{suffix}")
-        ref = np.nan_to_num(np.asarray(nib.load(str(tmp_path / f"{name}{suffix}")).get_fdata(), np.float32), posinf=0.0)
+        ref = np.nan_to_num(np.asarray(nib.load(str(tmp_path / f"{name}{suffix}")).get_fdata(), np.float32), posinf=0.0,
+                            neginf=0.0)
         assert v.shape == (9, 11, 13) and np.array_equal(stack(v), ref.reshape(v.shape))
     assert io.load_volume(tmp_path / f"f{suffix}").frame == "array"
     with pytest.raises(ValueError, match="3-D"):
@@ -118,8 +120,9 @@ def test_streamed_planes_equal_nibabel(tmp_path, suffix):
 
 def test_tiff_npy_axes_spacing_and_refusals(tmp_path):
     a = (np.random.default_rng(2).random((6, 8, 10)) * 4000).astype(np.uint16)          # numpy (z, y, x)
-    tifffile.imwrite(tmp_path / "o.ome.tif", a, ome=True, metadata={"axes": "ZYX", "PhysicalSizeX": 0.012, "PhysicalSizeXUnit": "mm",
-                     "PhysicalSizeY": 13.0, "PhysicalSizeZ": 14.0})
+    tifffile.imwrite(tmp_path / "o.ome.tif", a, ome=True,
+                     metadata={"axes": "ZYX", "PhysicalSizeX": 0.012, "PhysicalSizeXUnit": "mm", "PhysicalSizeY": 13.0,
+                               "PhysicalSizeZ": 14.0})
     v = io.load_volume(tmp_path / "o.ome.tif")
     assert v.frame == "array" and v.shape == (10, 8, 6) and np.allclose(v.affine, np.diag([0.012, 0.013, 0.014, 1.0]))
     assert np.array_equal(stack(v), a.transpose(2, 1, 0))
@@ -201,7 +204,8 @@ def test_sampling_primitives(monkeypatch):
     T = np.eye(4)
     T[:3, :3], T[:3, 3] = rot(3) * 1.05, (0.3, -0.2, 0.1)
     A_dst = oblique((0.22, 0.22, 0.22), (0.0, 0.0, 0.0), seed=2, mirror=False)
-    A_dst[:3, 3] = g.apply_affine(np.linalg.inv(T), g.apply_affine(A, (np.array(shape) - 1) / 2)) - A_dst[:3, :3] @ [7.0, 6.0, 8.0]
+    A_dst[:3, 3] = (g.apply_affine(np.linalg.inv(T), g.apply_affine(A, (np.array(shape) - 1) / 2))
+                    - A_dst[:3, :3] @ [7.0, 6.0, 8.0])
     out = g.resample_to(x, A, (15, 13, 17), A_dst, T)                                 # scipy map_coordinates
     ijk = np.stack(np.meshgrid(*[np.arange(s) for s in (15, 13, 17)], indexing="ij"), -1).reshape(-1, 3).astype(float)
     pts = torch.as_tensor(g.apply_affine(T, g.apply_affine(A_dst, ijk)))
@@ -238,7 +242,8 @@ def test_rotation_set():
 
 def test_transform_txt_lta_itk_roundtrip(tmp_path):
     shape_o, shape_m = (40, 30, 20), (34, 48, 50)
-    A_o, A_m = oblique((0.02, 0.02, 0.02), (5.0, -3.0, 2.0)), oblique((0.08, 0.08, 0.08), (-10.0, 12.0, -7.0), seed=3, mirror=False)
+    A_o, A_m = (oblique((0.02, 0.02, 0.02), (5.0, -3.0, 2.0)),
+                oblique((0.08, 0.08, 0.08), (-10.0, 12.0, -7.0), seed=3, mirror=False))
     io.save_nifti(np.zeros(shape_o, np.float32), A_o, tmp_path / "oct.nii.gz")
     io.save_nifti(np.zeros(shape_m, np.float32), A_m, tmp_path / "mri.nii.gz")
     src, dst = io.load_volume(tmp_path / "oct.nii.gz"), io.load_volume(tmp_path / "mri.nii.gz")
@@ -251,11 +256,12 @@ def test_transform_txt_lta_itk_roundtrip(tmp_path):
     text = (tmp_path / "x.lta").read_text()
     rows = text.split("1 4 4\n")[1].splitlines()[:4]
     assert "LINEAR_RAS_TO_RAS" in text and np.allclose(np.array([r.split() for r in rows], float), T, rtol=1e-14, atol=1e-14)
-    for block, vol in ((text.split("src volume info")[1].split("dst volume info")[0], src), (text.split("dst volume info")[1], dst)):
-        info = {k.strip(): val.split("#")[0].split() for k, val in (ln.split("=", 1) for ln in block.splitlines() if "=" in ln)}
-        num = lambda key: np.array(info[key], float)
+    for block, vol in ((text.split("src volume info")[1].split("dst volume info")[0], src),
+                       (text.split("dst volume info")[1], dst)):
+        info = {k.strip(): val.strip() for k, val in (ln.split("=", 1) for ln in block.splitlines() if "=" in ln)}
+        num = lambda key: np.array(info[key].split(), float)
         hdr = nib.MGHImage(np.zeros(vol.shape, np.float32), vol.affine).header               # FreeSurfer's own geometry
-        assert [int(s) for s in info["volume"]] == list(vol.shape) and info["filename"] == [str(Path(vol.path).resolve())]
+        assert [int(s) for s in info["volume"].split()] == list(vol.shape) and info["filename"] == str(Path(vol.path).resolve())
         assert np.allclose(num("cras"), hdr["Pxyz_c"], atol=1e-5) and np.allclose(num("voxelsize"), hdr["delta"], atol=1e-6)
         assert np.allclose(np.stack([num("xras"), num("yras"), num("zras")]), hdr["Mdc"], atol=1e-6)
     io.write_json({"T": T, "p": Params().to_dict(), "nan": float("nan"), "f": np.float32(1.5)}, tmp_path / "r.json")

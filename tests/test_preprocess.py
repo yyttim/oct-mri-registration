@@ -147,6 +147,8 @@ def test_specimen_mask_signal_and_texture(monkeypatch, seed, medium, voxel_mm):
     Q = dataclasses.replace(P, texture_smooth_mm=0.32)  # a block of a few mm, the default suits real blocks
     m, info = pp.specimen_mask(vol, voxel_mm, Q)
     assert _dice(m, truth) > 0.95 and not m[vol == 0].any(), _dice(m, truth)
+    if medium == 1:                                    # the premise: in bright medium the signal alone keeps the medium
+        assert _dice(vol > info["signal_threshold"], truth) < 0.8
     assert info["volume_cm3"] == pytest.approx(m.sum() * voxel_mm ** 3 / 1e3)
     if seed == 0:
         monkeypatch.setattr(pp, "_CHUNK", 16)
@@ -165,7 +167,7 @@ def test_fill_planes_fills_holes_open_to_a_face():
     m = np.zeros((12, 12, 12), bool)
     m[2:10, 2:10, :] = True
     m[5:7, 5:7, :] = False                                   # a tunnel along axis 2, open at both faces
-    m[2:6, 2:6, 4:8] &= ~_ball(4, (1.5, 1.5, 1.5), 1.2)      # an enclosed cavity off the tunnel
+    m[3:5, 3:5, 5:7] = False                                 # an enclosed 2 x 2 x 2 cavity off the tunnel
     filled = ndimage.binary_fill_holes(m)
     assert not filled[5, 5, 0] and filled[3, 3, 5] and not m[3, 3, 5]
     f = pp._fill_planes(m)

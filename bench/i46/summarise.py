@@ -17,11 +17,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import CONDITIONS, FLIPS, OCT, PRIMARY, RESULTS, SEEDS, crop_file, crop_name, error  # noqa: E402
 from analyses import N_RANDOM, SEED  # noqa: E402
-from baselines import H, NEAR_DEG, NEAR_MM, NEAR_SEED  # noqa: E402
+from baselines import NEAR_DEG, NEAR_MM, NEAR_SEED, tools  # noqa: E402
 from bench.ablate import VARIANTS as CHANGES, header_start  # noqa: E402
 
 INF = float("inf")
-NBSP = " "
+NBSP = "\u00a0"
 CHECK_VOXELS = 10_000                       # non-zero voxels of each image for a run to count in the convention check
 
 
@@ -104,13 +104,16 @@ def reference_section(ref, ctx):
         f"L (reference_check.py, an affine fitted to the vessel labels alone) lies {a['mean_mm']:.3f} mm from R on average "
         f"(p95 {a['p95_mm']:.2f} mm, rotation {a['rotation_deg']:.2f}°), and {th} mm in the upper, middle and deepest "
         f"third of the OCT depth.")
-    return out + para("Grey/white contrast-to-noise ratio of the images in the box of the OCT as R places it, 8.1 mm wider "
-                      "on every side: " + ", ".join(
+    cnr = ctx["grey_white_cnr"]
+    return out + para("Grey/white contrast-to-noise ratio of the images in the box of the OCT as R places it, "
+                      f"{cnr['margin_mm']:g} mm wider on every side: " + ", ".join(
         f"{FLIPS[k][1]}° FLASH {v:.2f}" if k in FLIPS else f"T1 map {v:.2f}"
-        for k, v in ctx["grey_white_cnr"].items() if k != "box_voxels") + ".")
+        for k, v in cnr.items() if k not in ("box_voxels", "margin_mm")) + ".")
 
 
 def octreg_section(rows):
+    if any("mean_L_mm" not in x for x in rows):
+        sys.exit("octreg.json has no distances from L: run run.py collect again now that reference_check.json exists")
     out = ["## octreg", ""] + para(
         "octreg at its default parameters on the released OCT, with its own specimen mask and MRI foreground (§1). The last "
         "row repeats the first with the test's specimen mask as --oct-mask in place of octreg's own. p95 / max are medians "
@@ -122,7 +125,7 @@ def octreg_section(rows):
         r = [x for x in rows if x["image"] == im and x["cond"] == cond and x["oct_mask"] == masked]
         d = [x["mean_mm"] for x in r]
         out.append(f"| {label(im, cond, masked)} | {fmt(med(d))} ({rng(d)}) | {tails(r)} | "
-                   f"{fmt(med([x['mean_L_mm'] for x in r if 'mean_L_mm' in x]))} | {rng([x['rotation_deg'] for x in r], 1)} | "
+                   f"{fmt(med([x['mean_L_mm'] for x in r]))} | {rng([x['rotation_deg'] for x in r], 1)} | "
                    f"{ranks(r)} |")
     main = [x for x in rows if not x["oct_mask"]]
     thirds = lambda k: " / ".join(fmt(med([x[k][i] for x in main])) for i in range(3))
@@ -304,9 +307,9 @@ def check_section(*groups):
     for x in rows:
         v = x.get("check_voxels")
         if x.get("check_r") is not None and v and min(v["tool"], v["converted"]) >= CHECK_VOXELS:
-            tool = next(t for t in H.TOOLS if x["tool"] == t or x["tool"].startswith(t + "_"))
+            tool = next(t for t in tools.TOOLS if x["tool"] == t or x["tool"].startswith(t + "_"))
             by.setdefault((tool, x["tool"].endswith("_zeroed")), []).append(x)
-    for (tool, zeroed), r in sorted(by.items(), key=lambda kv: (H.TOOLS.index(kv[0][0]), kv[0][1])):
+    for (tool, zeroed), r in sorted(by.items(), key=lambda kv: (tools.TOOLS.index(kv[0][0]), kv[0][1])):
         out.append(f"| {tool} | {'zeroed outside the specimen mask' if zeroed else 'as released'} | {len(r)} | "
                    f"{fmt(min(x['check_r'] for x in r))} | {fmt(min(x['check_dice'] for x in r))} |")
     none = {}

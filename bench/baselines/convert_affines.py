@@ -56,8 +56,11 @@ def _elastix_param(txt, name):
     return m.group(1).replace('"', '').split() if m else None
 
 
-def elastix_tp_fixed2moving_lps(path):
-    """An affine or Euler elastix TransformParameters file with its initial transforms, fixed -> moving in LPS mm."""
+def elastix_tp_fixed2moving_lps(path, initial=True):
+    """An affine or Euler elastix TransformParameters file, fixed -> moving in LPS mm, after its initial transforms.
+
+    initial=False leaves them out.
+    """
     txt = open(path).read()
     kind = _elastix_param(txt, "Transform")[0]
     p = np.array(_elastix_param(txt, "TransformParameters"), float)
@@ -71,13 +74,19 @@ def elastix_tp_fixed2moving_lps(path):
     else:
         raise ValueError("not an affine or Euler elastix transform: " + kind)
     init = _elastix_param(txt, "InitialTransformParameterFileName")
-    if init and init[0] not in ("NoInitialTransform", ""):
+    if initial and init and init[0] not in ("NoInitialTransform", ""):
         A = A @ elastix_tp_fixed2moving_lps(init[0])  # elastix applies the initial transform first
     return A
 
 
-def elastix_tp_to_mov2fix_ras(path):
-    return np.linalg.inv(lps_to_ras_matrix(elastix_tp_fixed2moving_lps(path)))
+def elastix_run_to_mov2fix_ras(d):
+    """T of the elastix run in folder d, its affine stage after its rigid stage, both read from d.
+
+    The affine stage names the rigid one by the absolute path elastix saw, which is gone once the folder moves.
+    """
+    rigid = elastix_tp_fixed2moving_lps(d / "TransformParameters.0.txt")  # first, so a run stopped here fails on this file
+    affine = elastix_tp_fixed2moving_lps(d / "TransformParameters.1.txt", initial=False)
+    return np.linalg.inv(lps_to_ras_matrix(affine @ rigid))
 
 
 def niftyreg_txt_to_mov2fix_ras(path):

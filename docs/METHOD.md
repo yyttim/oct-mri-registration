@@ -28,14 +28,16 @@ into a single one, and the triangle threshold keeps it whole.
 Agarose can be as bright as tissue, so the mask also needs texture. Section stripes and tile seams vary along one array axis
 each, while tissue varies along every axis. The texture measure is therefore the lowest local coefficient of variation along
 any array axis, taken on the OCT smoothed against speckle. Its log is smoothed before the threshold, so in bright agarose the
-mask follows the tissue only coarsely. Small components are dropped and holes filled in every plane along each array axis, as
-a hole reaching a cut face is not enclosed in 3-D.
+mask follows the tissue only coarsely. Uniform tissue such as a white-matter bundle leaves holes. Small components are
+dropped and holes filled in every plane along each array axis, as a hole reaching a cut face, where the block was cut out of
+a larger specimen, is not enclosed in 3-D.
 
 A valley of the MRI histogram is deep when its count is below half the smaller of its two peaks. The darker class of a
 valley is the voxels between it and the next valley down, or zero. The MRI foreground is every voxel above the brightest
-deep valley whose darker class lies mostly outside the convex hull of the voxels above it. Medium lies outside the
-specimen, while a darker tissue class such as white matter under cortex lies inside the hull. Without such a valley the
-foreground is every positive voxel. Small components are dropped and holes filled in both cases.
+deep valley whose darker class lies mostly outside the convex hull of the voxels above it, once their small components are
+dropped. Medium lies outside the specimen, while a darker tissue class such as white matter under cortex lies inside the
+hull. Without such a valley the foreground is every positive voxel. Small components are dropped and holes filled in both
+cases.
 
 `--oct-mask` and `--mri-mask` replace these masks with the positive voxels of a file in the world of each image.
 
@@ -46,8 +48,8 @@ Gradients g are those of each image smoothed at scale σ by normalised convoluti
 as six channels with ⟨P(n), P(n′)⟩ = (n·n′)², the squared product of normalised gradient fields (Haber and Modersitzki,
 2007). Since n is normalised and P(n) = P(−n), F needs no intensity mapping and ignores contrast polarity.
 
-F runs over the OCT points, every second base voxel along each axis more than 0.8 mm inside the specimen mask. For a pose T
-with linear part A, the OCT tensors a_i are those of the gradients A⁻ᵀg. The MRI tensors b_i, sampled at T x_i, are zero
+F runs over the OCT points x_i, every second base voxel along each axis more than 0.8 mm inside the specimen mask. For a pose
+T with linear part A, the OCT tensors a_i are those of the gradients A⁻ᵀg. The MRI tensors b_i, sampled at T x_i, are zero
 outside the MRI foreground.
 
 $$F(T) = \frac{\sum_i \langle a_i - \bar a,\; b_i - \bar b\rangle}{\sqrt{\sum_i |a_i - \bar a|^2 \,\sum_i |b_i - \bar b|^2}} .$$
@@ -56,10 +58,13 @@ Subtracting the means ā and b̄ makes F zero for unrelated structure. OCT tissu
 MRI tissue outside the block does not enter it. Cross-Sim-NGF (Öfverstedt et al., 2022) sums the same products (n·n′)² and
 divides by the size of the mask overlap.
 
-The outline term O, the correlation of the specimen mask with the MRI foreground, places a block with weak internal structure
-by its shape. OCT tissue over MRI medium lowers O. OCT medium over MRI tissue is left out of O, since beyond a cut face the
-MRI still shows tissue. A block cut out of a larger specimen therefore scores about the same anywhere inside the MRI tissue,
-so O only proposes poses. O is computed only when medium makes up at least 1 % of the measured OCT and of the MRI crop.
+The outline term O places a block with weak internal structure by its shape. It is the correlation of the specimen mask w
+with the MRI foreground M over the OCT voxels, weighted by q (1 − (1 − w) E). Here q is the measured fraction of a voxel, and
+E is M inside the MRI crop and 1 outside. OCT tissue over MRI medium lowers O. OCT medium over MRI tissue is left out of O,
+since beyond a cut face the MRI still shows tissue. A block cut out of a larger specimen therefore scores about the same
+anywhere inside the MRI tissue, so O only proposes poses. The variance of M under the weights counts as at least 2 % of its
+variance over the crop, so O stays near 0 where M hardly varies under the block. O is computed only when medium makes up at
+least 1 % of the measured OCT and of the MRI crop.
 
 ## §3 Orientation search
 

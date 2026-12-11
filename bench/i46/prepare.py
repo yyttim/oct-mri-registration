@@ -11,6 +11,7 @@ grey/white contrast of each image, the OCT noise and, once reference_check.py ha
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -49,6 +50,7 @@ def specimen_mask():
     o = read_oct().transpose(2, 1, 0)[:2 * p, :2 * y, :2 * x].astype(np.float32)      # (plane, y, x)
     m = ndimage.uniform_filter(o.reshape(p, 2, y, 2, x, 2).mean((1, 3, 5)), 3) > 40
     del o
+    # padded by 8 planes, else the closing across 15 planes clears the first and last 7
     m = ndimage.binary_closing(np.pad(m, ((8, 8), (0, 0), (0, 0))), structure=np.ones((15, 1, 1), bool))[8:-8]
     m = ndimage.binary_closing(ndimage.binary_opening(m, iterations=2), iterations=3)
     for ax in (1, 2, 0):
@@ -57,12 +59,19 @@ def specimen_mask():
     return (lab == np.argmax(np.bincount(lab.ravel())[1:]) + 1).transpose(2, 1, 0).astype(np.uint8)
 
 
+def write(img, path):
+    """nib.save through a temporary name, so an interrupted run leaves no partial file to be kept."""
+    tmp = path.with_name("tmp_" + path.name)
+    nib.save(img, str(tmp))
+    os.replace(tmp, path)
+
+
 def save(arr, affine, path):
     img = nib.Nifti1Image(arr, affine)
     img.header.set_xyzt_units("mm")
     img.set_sform(affine, 1)
     img.set_qform(affine, 1)
-    nib.save(img, str(path))
+    write(img, path)
 
 
 def oct_input():
@@ -129,7 +138,8 @@ def main():
             boxes.append((cond, k, c_lo, c_hi, images))
     box = contrast_box(R, f1)
     white, grey = layer_masks(box)
-    contrast = {"box_voxels": [[int(b.start) for b in box], [int(b.stop) for b in box]]}
+    contrast = {"box_voxels": [[int(b.start) for b in box], [int(b.stop) for b in box]],
+                "margin_mm": round(MARGIN_BOX * float(h.min()), 2)}
     for im, (fname, _) in FLIPS.items():
         arr = np.asarray(nib.load(str(mri_file(im))).dataobj)
         if arr.shape[:3] != tuple(shape):
@@ -138,7 +148,7 @@ def main():
         img = nib.Nifti1Image(arr, A, f1.header)    # flip-1 header: the arrays are voxel aligned, flip-2's is rotated
         for cond, k, c_lo, c_hi, images in boxes:
             if im in images and not crop_file(crop_name(im, cond, k)).is_file():
-                nib.save(img.slicer[c_lo[0]:c_hi[0], c_lo[1]:c_hi[1], c_lo[2]:c_hi[2]], str(crop_file(crop_name(im, cond, k))))
+                write(img.slicer[c_lo[0]:c_hi[0], c_lo[1]:c_hi[1], c_lo[2]:c_hi[2]], crop_file(crop_name(im, cond, k)))
         print(f"{im}: crops written, grey/white contrast {contrast[im]}", flush=True)
         del arr, img
     contrast["T1map"] = cnr(np.asarray(nib.load(str(T1MAP)).dataobj[box]), white, grey)
@@ -157,6 +167,7 @@ def context(R=None, contrast=None):
         box = contrast_box(R, f1)
         white, grey = layer_masks(box)
         contrast = {"box_voxels": [[int(b.start) for b in box], [int(b.stop) for b in box]],
+                    "margin_mm": round(MARGIN_BOX * float(np.linalg.norm(f1.affine[:3, :3], axis=0).min()), 2),
                     **{im: cnr(np.asarray(nib.load(str(mri_file(im))).dataobj[box]), white, grey) for im in FLIPS},
                     "T1map": cnr(np.asarray(nib.load(str(T1MAP)).dataobj[box]), white, grey)}
     oa = read_oct()

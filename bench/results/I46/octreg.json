@@ -6,8 +6,8 @@
   "cond": "C3",
   "k": 0,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3510198891,
@@ -39,35 +39,13 @@
   "p95_mm": 0.6729,
   "max_mm": 1.0592,
   "rotation_deg": 3.932,
-  "rotation_axis": [
-   0.255,
-   0.94,
-   0.229
-  ],
-  "centroid_mm": 0.1373,
-  "scales": [
-   1.0077,
-   0.9828,
-   1.0115
-  ],
-  "singular_values": [
-   1.0672,
-   0.993,
-   0.9682
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2903,
-  "strain_only_mm": 0.1826,
-  "rotation_axis_cos_depth": 0.811,
-  "along_depth_mm": 0.1316,
-  "in_plane_mm": 0.3114,
   "by_depth_third_mm": [
    0.348,
    0.3049,
    0.4422
   ],
   "mean_L_mm": 0.3633,
-  "rotation_L_deg": 3.767,
   "by_depth_third_L_mm": [
    0.3774,
    0.3434,
@@ -238,7 +216,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 195.4
+  "seconds": 465.2
  },
  {
   "name": "flip1_C3_k1",
@@ -247,8 +225,8 @@
   "cond": "C3",
   "k": 1,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3499162495,
@@ -280,35 +258,13 @@
   "p95_mm": 0.7202,
   "max_mm": 1.1212,
   "rotation_deg": 3.921,
-  "rotation_axis": [
-   0.245,
-   0.955,
-   0.168
-  ],
-  "centroid_mm": 0.169,
-  "scales": [
-   1.0073,
-   0.9854,
-   1.01
-  ],
-  "singular_values": [
-   1.0665,
-   0.9948,
-   0.9677
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2916,
-  "strain_only_mm": 0.1823,
-  "rotation_axis_cos_depth": 0.839,
-  "along_depth_mm": 0.1225,
-  "in_plane_mm": 0.3273,
   "by_depth_third_mm": [
    0.334,
    0.322,
    0.484
   ],
   "mean_L_mm": 0.3569,
-  "rotation_L_deg": 3.789,
   "by_depth_third_L_mm": [
    0.3632,
    0.3383,
@@ -479,7 +435,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 194.9
+  "seconds": 464.3
  },
  {
   "name": "flip1_C3_k2",
@@ -488,8 +444,8 @@
   "cond": "C3",
   "k": 2,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3513669968,
@@ -521,35 +477,13 @@
   "p95_mm": 0.6892,
   "max_mm": 1.0833,
   "rotation_deg": 3.904,
-  "rotation_axis": [
-   0.248,
-   0.945,
-   0.212
-  ],
-  "centroid_mm": 0.1497,
-  "scales": [
-   1.0077,
-   0.9843,
-   1.0118
-  ],
-  "singular_values": [
-   1.0676,
-   0.9942,
-   0.9682
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2889,
-  "strain_only_mm": 0.1829,
-  "rotation_axis_cos_depth": 0.821,
-  "along_depth_mm": 0.1278,
-  "in_plane_mm": 0.3159,
   "by_depth_third_mm": [
    0.3402,
    0.3098,
    0.4596
   ],
   "mean_L_mm": 0.3589,
-  "rotation_L_deg": 3.748,
   "by_depth_third_L_mm": [
    0.3699,
    0.3393,
@@ -720,7 +654,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 334.7
+  "seconds": 466.3
  },
  {
   "name": "flip1_C3_k3",
@@ -729,8 +663,8 @@
   "cond": "C3",
   "k": 3,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3513593078,
@@ -762,35 +696,13 @@
   "p95_mm": 0.6885,
   "max_mm": 1.0825,
   "rotation_deg": 3.905,
-  "rotation_axis": [
-   0.254,
-   0.944,
-   0.212
-  ],
-  "centroid_mm": 0.1494,
-  "scales": [
-   1.0079,
-   0.9844,
-   1.0117
-  ],
-  "singular_values": [
-   1.0676,
-   0.9944,
-   0.9683
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2889,
-  "strain_only_mm": 0.1826,
-  "rotation_axis_cos_depth": 0.818,
-  "along_depth_mm": 0.128,
-  "in_plane_mm": 0.3157,
   "by_depth_third_mm": [
    0.3406,
    0.3091,
    0.4588
   ],
   "mean_L_mm": 0.359,
-  "rotation_L_deg": 3.75,
   "by_depth_third_L_mm": [
    0.3705,
    0.3391,
@@ -961,7 +873,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 335.8
+  "seconds": 465.8
  },
  {
   "name": "flip1_C3_k4",
@@ -970,8 +882,8 @@
   "cond": "C3",
   "k": 4,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3508329391,
@@ -1003,35 +915,13 @@
   "p95_mm": 0.6921,
   "max_mm": 1.0868,
   "rotation_deg": 3.919,
-  "rotation_axis": [
-   0.242,
-   0.949,
-   0.204
-  ],
-  "centroid_mm": 0.1514,
-  "scales": [
-   1.0078,
-   0.9842,
-   1.0115
-  ],
-  "singular_values": [
-   1.0675,
-   0.9941,
-   0.9684
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2904,
-  "strain_only_mm": 0.1826,
-  "rotation_axis_cos_depth": 0.826,
-  "along_depth_mm": 0.1271,
-  "in_plane_mm": 0.3184,
   "by_depth_third_mm": [
    0.3417,
    0.3119,
    0.4612
   ],
   "mean_L_mm": 0.3601,
-  "rotation_L_deg": 3.767,
   "by_depth_third_L_mm": [
    0.3712,
    0.3407,
@@ -1202,7 +1092,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 215.5
+  "seconds": 465.3
  },
  {
   "name": "flip1_C3_k5",
@@ -1211,8 +1101,8 @@
   "cond": "C3",
   "k": 5,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3492338061,
@@ -1244,35 +1134,13 @@
   "p95_mm": 0.7354,
   "max_mm": 1.1395,
   "rotation_deg": 3.946,
-  "rotation_axis": [
-   0.246,
-   0.956,
-   0.158
-  ],
-  "centroid_mm": 0.1778,
-  "scales": [
-   1.0072,
-   0.9858,
-   1.0096
-  ],
-  "singular_values": [
-   1.0664,
-   0.995,
-   0.9676
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2938,
-  "strain_only_mm": 0.1824,
-  "rotation_axis_cos_depth": 0.842,
-  "along_depth_mm": 0.1224,
-  "in_plane_mm": 0.3325,
   "by_depth_third_mm": [
    0.3335,
    0.3282,
    0.4952
   ],
   "mean_L_mm": 0.358,
-  "rotation_L_deg": 3.82,
   "by_depth_third_L_mm": [
    0.3625,
    0.3395,
@@ -1443,7 +1311,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 214.9
+  "seconds": 619.5
  },
  {
   "name": "flip1_C3_k6",
@@ -1452,8 +1320,8 @@
   "cond": "C3",
   "k": 6,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3500220478,
@@ -1485,35 +1353,13 @@
   "p95_mm": 0.7195,
   "max_mm": 1.1197,
   "rotation_deg": 3.915,
-  "rotation_axis": [
-   0.243,
-   0.955,
-   0.168
-  ],
-  "centroid_mm": 0.1695,
-  "scales": [
-   1.0074,
-   0.9853,
-   1.0099
-  ],
-  "singular_values": [
-   1.0664,
-   0.9948,
-   0.9678
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2913,
-  "strain_only_mm": 0.1819,
-  "rotation_axis_cos_depth": 0.839,
-  "along_depth_mm": 0.1222,
-  "in_plane_mm": 0.3273,
   "by_depth_third_mm": [
    0.3337,
    0.3219,
    0.4837
   ],
   "mean_L_mm": 0.3566,
-  "rotation_L_deg": 3.784,
   "by_depth_third_L_mm": [
    0.3629,
    0.3381,
@@ -1684,7 +1530,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 268.3
+  "seconds": 618.5
  },
  {
   "name": "flip1_C3_k7",
@@ -1693,8 +1539,8 @@
   "cond": "C3",
   "k": 7,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3499002457,
@@ -1726,35 +1572,13 @@
   "p95_mm": 0.7204,
   "max_mm": 1.1205,
   "rotation_deg": 3.918,
-  "rotation_axis": [
-   0.242,
-   0.956,
-   0.168
-  ],
-  "centroid_mm": 0.1701,
-  "scales": [
-   1.0074,
-   0.9852,
-   1.0098
-  ],
-  "singular_values": [
-   1.0663,
-   0.9947,
-   0.9677
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2915,
-  "strain_only_mm": 0.1819,
-  "rotation_axis_cos_depth": 0.84,
-  "along_depth_mm": 0.1219,
-  "in_plane_mm": 0.3278,
   "by_depth_third_mm": [
    0.3338,
    0.3223,
    0.4843
   ],
   "mean_L_mm": 0.3568,
-  "rotation_L_deg": 3.786,
   "by_depth_third_L_mm": [
    0.363,
    0.3384,
@@ -1925,7 +1749,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 270.4
+  "seconds": 618.2
  },
  {
   "name": "flip1_C3_k8",
@@ -1934,8 +1758,8 @@
   "cond": "C3",
   "k": 8,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3500734866,
@@ -1967,35 +1791,13 @@
   "p95_mm": 0.7198,
   "max_mm": 1.119,
   "rotation_deg": 3.904,
-  "rotation_axis": [
-   0.241,
-   0.957,
-   0.162
-  ],
-  "centroid_mm": 0.1703,
-  "scales": [
-   1.0074,
-   0.9853,
-   1.0095
-  ],
-  "singular_values": [
-   1.0661,
-   0.9947,
-   0.9677
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2907,
-  "strain_only_mm": 0.1816,
-  "rotation_axis_cos_depth": 0.843,
-  "along_depth_mm": 0.1212,
-  "in_plane_mm": 0.3274,
   "by_depth_third_mm": [
    0.3321,
    0.322,
    0.4844
   ],
   "mean_L_mm": 0.355,
-  "rotation_L_deg": 3.776,
   "by_depth_third_L_mm": [
    0.3611,
    0.3367,
@@ -2166,7 +1968,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 272.3
+  "seconds": 619.5
  },
  {
   "name": "flip1_C3_k9",
@@ -2175,8 +1977,8 @@
   "cond": "C3",
   "k": 9,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3492409885,
@@ -2208,35 +2010,13 @@
   "p95_mm": 0.7356,
   "max_mm": 1.1394,
   "rotation_deg": 3.944,
-  "rotation_axis": [
-   0.245,
-   0.956,
-   0.158
-  ],
-  "centroid_mm": 0.1783,
-  "scales": [
-   1.0072,
-   0.9857,
-   1.0096
-  ],
-  "singular_values": [
-   1.0663,
-   0.995,
-   0.9676
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2937,
-  "strain_only_mm": 0.1823,
-  "rotation_axis_cos_depth": 0.842,
-  "along_depth_mm": 0.1222,
-  "in_plane_mm": 0.3326,
   "by_depth_third_mm": [
    0.3334,
    0.3283,
    0.4953
   ],
   "mean_L_mm": 0.3579,
-  "rotation_L_deg": 3.819,
   "by_depth_third_L_mm": [
    0.3624,
    0.3395,
@@ -2407,7 +2187,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 271.0
+  "seconds": 619.2
  },
  {
   "name": "flip2_C3_k0",
@@ -2416,8 +2196,8 @@
   "cond": "C3",
   "k": 0,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3644449413,
@@ -2449,35 +2229,13 @@
   "p95_mm": 0.6777,
   "max_mm": 0.9856,
   "rotation_deg": 2.886,
-  "rotation_axis": [
-   0.509,
-   0.857,
-   0.083
-  ],
-  "centroid_mm": 0.2205,
-  "scales": [
-   1.0009,
-   1.0189,
-   1.0161
-  ],
-  "singular_values": [
-   1.074,
-   1.0292,
-   0.9602
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2117,
-  "strain_only_mm": 0.2307,
-  "rotation_axis_cos_depth": 0.707,
-  "along_depth_mm": 0.2264,
-  "in_plane_mm": 0.2591,
   "by_depth_third_mm": [
    0.4536,
    0.2941,
    0.2985
   ],
   "mean_L_mm": 0.4354,
-  "rotation_L_deg": 2.842,
   "by_depth_third_L_mm": [
    0.4896,
    0.4154,
@@ -2648,7 +2406,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 207.5
+  "seconds": 460.8
  },
  {
   "name": "flip2_C3_k1",
@@ -2657,8 +2415,8 @@
   "cond": "C3",
   "k": 1,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3630149364,
@@ -2690,35 +2448,13 @@
   "p95_mm": 0.6905,
   "max_mm": 1.0041,
   "rotation_deg": 2.929,
-  "rotation_axis": [
-   0.507,
-   0.862,
-   0.022
-  ],
-  "centroid_mm": 0.2267,
-  "scales": [
-   1.0001,
-   1.0184,
-   1.0145
-  ],
-  "singular_values": [
-   1.0731,
-   1.028,
-   0.9594
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2154,
-  "strain_only_mm": 0.23,
-  "rotation_axis_cos_depth": 0.723,
-  "along_depth_mm": 0.2303,
-  "in_plane_mm": 0.2634,
   "by_depth_third_mm": [
    0.4586,
    0.3026,
    0.3011
   ],
   "mean_L_mm": 0.4421,
-  "rotation_L_deg": 2.918,
   "by_depth_third_L_mm": [
    0.4944,
    0.424,
@@ -2889,7 +2625,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 210.2
+  "seconds": 462.7
  },
  {
   "name": "flip2_C3_k2",
@@ -2898,8 +2634,8 @@
   "cond": "C3",
   "k": 2,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3641027212,
@@ -2931,35 +2667,13 @@
   "p95_mm": 0.6798,
   "max_mm": 0.9893,
   "rotation_deg": 2.89,
-  "rotation_axis": [
-   0.51,
-   0.858,
-   0.06
-  ],
-  "centroid_mm": 0.2202,
-  "scales": [
-   1.0007,
-   1.0187,
-   1.0158
-  ],
-  "singular_values": [
-   1.0739,
-   1.0288,
-   0.9599
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2123,
-  "strain_only_mm": 0.2308,
-  "rotation_axis_cos_depth": 0.712,
-  "along_depth_mm": 0.2265,
-  "in_plane_mm": 0.2597,
   "by_depth_third_mm": [
    0.4533,
    0.2954,
    0.2997
   ],
   "mean_L_mm": 0.4357,
-  "rotation_L_deg": 2.86,
   "by_depth_third_L_mm": [
    0.4893,
    0.4162,
@@ -3130,7 +2844,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 344.2
+  "seconds": 461.0
  },
  {
   "name": "flip2_C3_k3",
@@ -3139,8 +2853,8 @@
   "cond": "C3",
   "k": 3,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3640867472,
@@ -3172,35 +2886,13 @@
   "p95_mm": 0.6798,
   "max_mm": 0.9894,
   "rotation_deg": 2.891,
-  "rotation_axis": [
-   0.51,
-   0.858,
-   0.06
-  ],
-  "centroid_mm": 0.2202,
-  "scales": [
-   1.0006,
-   1.0187,
-   1.0158
-  ],
-  "singular_values": [
-   1.0739,
-   1.0288,
-   0.9599
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2123,
-  "strain_only_mm": 0.2308,
-  "rotation_axis_cos_depth": 0.712,
-  "along_depth_mm": 0.2265,
-  "in_plane_mm": 0.2598,
   "by_depth_third_mm": [
    0.4533,
    0.2955,
    0.2998
   ],
   "mean_L_mm": 0.4357,
-  "rotation_L_deg": 2.86,
   "by_depth_third_L_mm": [
    0.4893,
    0.4163,
@@ -3371,7 +3063,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 341.6
+  "seconds": 461.9
  },
  {
   "name": "flip2_C3_k4",
@@ -3380,8 +3072,8 @@
   "cond": "C3",
   "k": 4,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3637166619,
@@ -3413,35 +3105,13 @@
   "p95_mm": 0.683,
   "max_mm": 0.9935,
   "rotation_deg": 2.9,
-  "rotation_axis": [
-   0.512,
-   0.858,
-   0.044
-  ],
-  "centroid_mm": 0.2229,
-  "scales": [
-   1.0004,
-   1.0183,
-   1.015
-  ],
-  "singular_values": [
-   1.0733,
-   1.0282,
-   0.9597
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.213,
-  "strain_only_mm": 0.2297,
-  "rotation_axis_cos_depth": 0.714,
-  "along_depth_mm": 0.228,
-  "in_plane_mm": 0.2605,
   "by_depth_third_mm": [
    0.4544,
    0.2981,
    0.2998
   ],
   "mean_L_mm": 0.4378,
-  "rotation_L_deg": 2.879,
   "by_depth_third_L_mm": [
    0.4904,
    0.4192,
@@ -3612,7 +3282,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 198.8
+  "seconds": 461.8
  },
  {
   "name": "flip2_C3_k5",
@@ -3621,8 +3291,8 @@
   "cond": "C3",
   "k": 5,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3628732562,
@@ -3654,35 +3324,13 @@
   "p95_mm": 0.6893,
   "max_mm": 1.0023,
   "rotation_deg": 2.92,
-  "rotation_axis": [
-   0.506,
-   0.863,
-   0.014
-  ],
-  "centroid_mm": 0.2261,
-  "scales": [
-   0.9999,
-   1.0181,
-   1.0142
-  ],
-  "singular_values": [
-   1.0728,
-   1.0277,
-   0.9591
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2148,
-  "strain_only_mm": 0.2298,
-  "rotation_axis_cos_depth": 0.725,
-  "along_depth_mm": 0.2294,
-  "in_plane_mm": 0.2634,
   "by_depth_third_mm": [
    0.4573,
    0.3026,
    0.301
   ],
   "mean_L_mm": 0.4414,
-  "rotation_L_deg": 2.915,
   "by_depth_third_L_mm": [
    0.4931,
    0.4238,
@@ -3853,7 +3501,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 199.2
+  "seconds": 605.5
  },
  {
   "name": "flip2_C3_k6",
@@ -3862,8 +3510,8 @@
   "cond": "C3",
   "k": 6,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3630262911,
@@ -3895,35 +3543,13 @@
   "p95_mm": 0.6891,
   "max_mm": 1.0021,
   "rotation_deg": 2.919,
-  "rotation_axis": [
-   0.506,
-   0.863,
-   0.017
-  ],
-  "centroid_mm": 0.2262,
-  "scales": [
-   1.0,
-   1.0183,
-   1.0143
-  ],
-  "singular_values": [
-   1.0729,
-   1.0279,
-   0.9593
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2147,
-  "strain_only_mm": 0.2299,
-  "rotation_axis_cos_depth": 0.725,
-  "along_depth_mm": 0.2296,
-  "in_plane_mm": 0.2632,
   "by_depth_third_mm": [
    0.4576,
    0.3024,
    0.3007
   ],
   "mean_L_mm": 0.4415,
-  "rotation_L_deg": 2.912,
   "by_depth_third_L_mm": [
    0.4934,
    0.4237,
@@ -4094,7 +3720,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 205.4
+  "seconds": 586.9
  },
  {
   "name": "flip2_C3_k7",
@@ -4103,8 +3729,8 @@
   "cond": "C3",
   "k": 7,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3629258573,
@@ -4136,35 +3762,13 @@
   "p95_mm": 0.689,
   "max_mm": 1.0019,
   "rotation_deg": 2.919,
-  "rotation_axis": [
-   0.506,
-   0.863,
-   0.015
-  ],
-  "centroid_mm": 0.226,
-  "scales": [
-   0.9999,
-   1.0182,
-   1.0142
-  ],
-  "singular_values": [
-   1.0728,
-   1.0278,
-   0.9592
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2147,
-  "strain_only_mm": 0.2298,
-  "rotation_axis_cos_depth": 0.725,
-  "along_depth_mm": 0.2294,
-  "in_plane_mm": 0.2632,
   "by_depth_third_mm": [
    0.4572,
    0.3024,
    0.3009
   ],
   "mean_L_mm": 0.4414,
-  "rotation_L_deg": 2.912,
   "by_depth_third_L_mm": [
    0.493,
    0.4237,
@@ -4335,7 +3939,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 206.0
+  "seconds": 607.6
  },
  {
   "name": "flip2_C3_k8",
@@ -4344,8 +3948,8 @@
   "cond": "C3",
   "k": 8,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3630259633,
@@ -4377,35 +3981,13 @@
   "p95_mm": 0.6905,
   "max_mm": 1.0038,
   "rotation_deg": 2.924,
-  "rotation_axis": [
-   0.507,
-   0.862,
-   0.022
-  ],
-  "centroid_mm": 0.2272,
-  "scales": [
-   1.0001,
-   1.0182,
-   1.0146
-  ],
-  "singular_values": [
-   1.0731,
-   1.0279,
-   0.9593
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.215,
-  "strain_only_mm": 0.23,
-  "rotation_axis_cos_depth": 0.723,
-  "along_depth_mm": 0.2305,
-  "in_plane_mm": 0.2633,
   "by_depth_third_mm": [
    0.4588,
    0.3027,
    0.3008
   ],
   "mean_L_mm": 0.4422,
-  "rotation_L_deg": 2.914,
   "by_depth_third_L_mm": [
    0.4946,
    0.4242,
@@ -4576,7 +4158,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 271.5
+  "seconds": 605.4
  },
  {
   "name": "flip2_C3_k9",
@@ -4585,8 +4167,8 @@
   "cond": "C3",
   "k": 9,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3627881706,
@@ -4618,35 +4200,13 @@
   "p95_mm": 0.6896,
   "max_mm": 1.0028,
   "rotation_deg": 2.922,
-  "rotation_axis": [
-   0.506,
-   0.863,
-   0.013
-  ],
-  "centroid_mm": 0.2261,
-  "scales": [
-   0.9999,
-   1.0181,
-   1.0142
-  ],
-  "singular_values": [
-   1.0728,
-   1.0277,
-   0.9591
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.215,
-  "strain_only_mm": 0.2298,
-  "rotation_axis_cos_depth": 0.725,
-  "along_depth_mm": 0.2295,
-  "in_plane_mm": 0.2635,
   "by_depth_third_mm": [
    0.4574,
    0.3028,
    0.3012
   ],
   "mean_L_mm": 0.4416,
-  "rotation_L_deg": 2.917,
   "by_depth_third_L_mm": [
    0.4931,
    0.4239,
@@ -4817,7 +4377,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 272.4
+  "seconds": 586.6
  },
  {
   "name": "flip3_C3_k0",
@@ -4826,8 +4386,8 @@
   "cond": "C3",
   "k": 0,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3631331921,
@@ -4859,35 +4419,13 @@
   "p95_mm": 0.6435,
   "max_mm": 0.9502,
   "rotation_deg": 3.768,
-  "rotation_axis": [
-   0.469,
-   0.716,
-   0.517
-  ],
-  "centroid_mm": 0.0745,
-  "scales": [
-   1.0056,
-   1.0148,
-   1.0229
-  ],
-  "singular_values": [
-   1.0744,
-   1.0298,
-   0.9659
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2596,
-  "strain_only_mm": 0.216,
-  "rotation_axis_cos_depth": 0.5,
-  "along_depth_mm": 0.1647,
-  "in_plane_mm": 0.2539,
   "by_depth_third_mm": [
    0.3492,
    0.2519,
    0.385
   ],
   "mean_L_mm": 0.3594,
-  "rotation_L_deg": 3.472,
   "by_depth_third_L_mm": [
    0.3914,
    0.3298,
@@ -5058,7 +4596,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 272.5
+  "seconds": 424.6
  },
  {
   "name": "flip3_C3_k1",
@@ -5067,8 +4605,8 @@
   "cond": "C3",
   "k": 1,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3631445765,
@@ -5100,35 +4638,13 @@
   "p95_mm": 0.6442,
   "max_mm": 0.9437,
   "rotation_deg": 3.793,
-  "rotation_axis": [
-   0.468,
-   0.711,
-   0.525
-  ],
-  "centroid_mm": 0.0735,
-  "scales": [
-   1.0054,
-   1.0142,
-   1.0219
-  ],
-  "singular_values": [
-   1.0735,
-   1.029,
-   0.9658
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2608,
-  "strain_only_mm": 0.2139,
-  "rotation_axis_cos_depth": 0.494,
-  "along_depth_mm": 0.1637,
-  "in_plane_mm": 0.2537,
   "by_depth_third_mm": [
    0.3489,
    0.2514,
    0.3817
   ],
   "mean_L_mm": 0.359,
-  "rotation_L_deg": 3.493,
   "by_depth_third_L_mm": [
    0.3907,
    0.3299,
@@ -5299,7 +4815,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 273.6
+  "seconds": 436.2
  },
  {
   "name": "flip3_C3_k2",
@@ -5308,8 +4824,8 @@
   "cond": "C3",
   "k": 2,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3631961644,
@@ -5341,35 +4857,13 @@
   "p95_mm": 0.6432,
   "max_mm": 0.9464,
   "rotation_deg": 3.785,
-  "rotation_axis": [
-   0.468,
-   0.712,
-   0.524
-  ],
-  "centroid_mm": 0.0727,
-  "scales": [
-   1.0055,
-   1.0144,
-   1.0222
-  ],
-  "singular_values": [
-   1.0738,
-   1.0292,
-   0.9659
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2603,
-  "strain_only_mm": 0.2145,
-  "rotation_axis_cos_depth": 0.495,
-  "along_depth_mm": 0.1638,
-  "in_plane_mm": 0.2534,
   "by_depth_third_mm": [
    0.3479,
    0.2515,
    0.3835
   ],
   "mean_L_mm": 0.3585,
-  "rotation_L_deg": 3.485,
   "by_depth_third_L_mm": [
    0.39,
    0.3293,
@@ -5540,7 +5034,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 266.5
+  "seconds": 435.3
  },
  {
   "name": "flip3_C3_k3",
@@ -5549,8 +5043,8 @@
   "cond": "C3",
   "k": 3,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3631799817,
@@ -5582,35 +5076,13 @@
   "p95_mm": 0.6432,
   "max_mm": 0.9463,
   "rotation_deg": 3.784,
-  "rotation_axis": [
-   0.467,
-   0.712,
-   0.524
-  ],
-  "centroid_mm": 0.073,
-  "scales": [
-   1.0055,
-   1.0144,
-   1.0223
-  ],
-  "singular_values": [
-   1.0738,
-   1.0293,
-   0.9659
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2603,
-  "strain_only_mm": 0.2145,
-  "rotation_axis_cos_depth": 0.495,
-  "along_depth_mm": 0.1639,
-  "in_plane_mm": 0.2534,
   "by_depth_third_mm": [
    0.3481,
    0.2515,
    0.3835
   ],
   "mean_L_mm": 0.3587,
-  "rotation_L_deg": 3.485,
   "by_depth_third_L_mm": [
    0.3902,
    0.3295,
@@ -5781,7 +5253,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 268.8
+  "seconds": 413.7
  },
  {
   "name": "flip3_C3_k4",
@@ -5790,8 +5262,8 @@
   "cond": "C3",
   "k": 4,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3631758392,
@@ -5823,35 +5295,13 @@
   "p95_mm": 0.6431,
   "max_mm": 0.9423,
   "rotation_deg": 3.789,
-  "rotation_axis": [
-   0.466,
-   0.711,
-   0.527
-  ],
-  "centroid_mm": 0.0741,
-  "scales": [
-   1.0055,
-   1.0141,
-   1.022
-  ],
-  "singular_values": [
-   1.0735,
-   1.029,
-   0.9659
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2605,
-  "strain_only_mm": 0.2138,
-  "rotation_axis_cos_depth": 0.493,
-  "along_depth_mm": 0.1639,
-  "in_plane_mm": 0.2532,
   "by_depth_third_mm": [
    0.3487,
    0.2512,
    0.3816
   ],
   "mean_L_mm": 0.3589,
-  "rotation_L_deg": 3.488,
   "by_depth_third_L_mm": [
    0.3906,
    0.3297,
@@ -6022,7 +5472,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 192.6
+  "seconds": 444.8
  },
  {
   "name": "flip3_C3_k5",
@@ -6031,8 +5481,8 @@
   "cond": "C3",
   "k": 5,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3632059097,
@@ -6064,35 +5514,13 @@
   "p95_mm": 0.6441,
   "max_mm": 0.9436,
   "rotation_deg": 3.805,
-  "rotation_axis": [
-   0.465,
-   0.707,
-   0.532
-  ],
-  "centroid_mm": 0.0705,
-  "scales": [
-   1.0054,
-   1.014,
-   1.0219
-  ],
-  "singular_values": [
-   1.0735,
-   1.0288,
-   0.9658
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2612,
-  "strain_only_mm": 0.2137,
-  "rotation_axis_cos_depth": 0.489,
-  "along_depth_mm": 0.163,
-  "in_plane_mm": 0.2535,
   "by_depth_third_mm": [
    0.3472,
    0.2511,
    0.3826
   ],
   "mean_L_mm": 0.3577,
-  "rotation_L_deg": 3.501,
   "by_depth_third_L_mm": [
    0.389,
    0.3285,
@@ -6263,7 +5691,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 192.5
+  "seconds": 654.2
  },
  {
   "name": "flip3_C3_k6",
@@ -6272,8 +5700,8 @@
   "cond": "C3",
   "k": 6,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3632636964,
@@ -6305,35 +5733,13 @@
   "p95_mm": 0.6434,
   "max_mm": 0.9416,
   "rotation_deg": 3.789,
-  "rotation_axis": [
-   0.467,
-   0.711,
-   0.525
-  ],
-  "centroid_mm": 0.0735,
-  "scales": [
-   1.0054,
-   1.0142,
-   1.0217
-  ],
-  "singular_values": [
-   1.0733,
-   1.0289,
-   0.9658
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2606,
-  "strain_only_mm": 0.2136,
-  "rotation_axis_cos_depth": 0.494,
-  "along_depth_mm": 0.1632,
-  "in_plane_mm": 0.2536,
   "by_depth_third_mm": [
    0.3487,
    0.251,
    0.3806
   ],
   "mean_L_mm": 0.3587,
-  "rotation_L_deg": 3.489,
   "by_depth_third_L_mm": [
    0.3904,
    0.3296,
@@ -6504,7 +5910,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 347.0
+  "seconds": 648.7
  },
  {
   "name": "flip3_C3_k7",
@@ -6513,8 +5919,8 @@
   "cond": "C3",
   "k": 7,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3632015586,
@@ -6546,35 +5952,13 @@
   "p95_mm": 0.6441,
   "max_mm": 0.9437,
   "rotation_deg": 3.805,
-  "rotation_axis": [
-   0.465,
-   0.708,
-   0.532
-  ],
-  "centroid_mm": 0.0704,
-  "scales": [
-   1.0054,
-   1.014,
-   1.0219
-  ],
-  "singular_values": [
-   1.0735,
-   1.0288,
-   0.9658
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2612,
-  "strain_only_mm": 0.2138,
-  "rotation_axis_cos_depth": 0.49,
-  "along_depth_mm": 0.163,
-  "in_plane_mm": 0.2535,
   "by_depth_third_mm": [
    0.3472,
    0.2511,
    0.3827
   ],
   "mean_L_mm": 0.3577,
-  "rotation_L_deg": 3.501,
   "by_depth_third_L_mm": [
    0.389,
    0.3285,
@@ -6745,7 +6129,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 360.8
+  "seconds": 643.8
  },
  {
   "name": "flip3_C3_k8",
@@ -6754,8 +6138,8 @@
   "cond": "C3",
   "k": 8,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3631668985,
@@ -6787,35 +6171,13 @@
   "p95_mm": 0.6436,
   "max_mm": 0.9432,
   "rotation_deg": 3.791,
-  "rotation_axis": [
-   0.467,
-   0.712,
-   0.525
-  ],
-  "centroid_mm": 0.073,
-  "scales": [
-   1.0054,
-   1.0142,
-   1.0218
-  ],
-  "singular_values": [
-   1.0734,
-   1.0289,
-   0.9658
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2607,
-  "strain_only_mm": 0.2137,
-  "rotation_axis_cos_depth": 0.494,
-  "along_depth_mm": 0.1633,
-  "in_plane_mm": 0.2537,
   "by_depth_third_mm": [
    0.3483,
    0.2512,
    0.3815
   ],
   "mean_L_mm": 0.3586,
-  "rotation_L_deg": 3.491,
   "by_depth_third_L_mm": [
    0.3901,
    0.3296,
@@ -6986,7 +6348,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 188.3
+  "seconds": 595.0
  },
  {
   "name": "flip3_C3_k9",
@@ -6995,8 +6357,8 @@
   "cond": "C3",
   "k": 9,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3633922935,
@@ -7028,35 +6390,13 @@
   "p95_mm": 0.6435,
   "max_mm": 0.9399,
   "rotation_deg": 3.801,
-  "rotation_axis": [
-   0.465,
-   0.707,
-   0.532
-  ],
-  "centroid_mm": 0.0717,
-  "scales": [
-   1.0055,
-   1.014,
-   1.0218
-  ],
-  "singular_values": [
-   1.0734,
-   1.0288,
-   0.9659
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2609,
-  "strain_only_mm": 0.2134,
-  "rotation_axis_cos_depth": 0.489,
-  "along_depth_mm": 0.163,
-  "in_plane_mm": 0.2533,
   "by_depth_third_mm": [
    0.3481,
    0.2506,
    0.3808
   ],
   "mean_L_mm": 0.3578,
-  "rotation_L_deg": 3.497,
   "by_depth_third_L_mm": [
    0.3897,
    0.3286,
@@ -7227,7 +6567,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 189.6
+  "seconds": 628.0
  },
  {
   "name": "flip1_C6_k0",
@@ -7236,8 +6576,8 @@
   "cond": "C6",
   "k": 0,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3505930305,
@@ -7269,35 +6609,13 @@
   "p95_mm": 0.707,
   "max_mm": 1.1075,
   "rotation_deg": 3.942,
-  "rotation_axis": [
-   0.248,
-   0.945,
-   0.214
-  ],
-  "centroid_mm": 0.1584,
-  "scales": [
-   1.0075,
-   0.9845,
-   1.0123
-  ],
-  "singular_values": [
-   1.0683,
-   0.9944,
-   0.968
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2917,
-  "strain_only_mm": 0.1845,
-  "rotation_axis_cos_depth": 0.82,
-  "along_depth_mm": 0.1273,
-  "in_plane_mm": 0.3217,
   "by_depth_third_mm": [
    0.3391,
    0.316,
    0.4746
   ],
   "mean_L_mm": 0.3599,
-  "rotation_L_deg": 3.786,
   "by_depth_third_L_mm": [
    0.3688,
    0.3401,
@@ -7468,7 +6786,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 271.9
+  "seconds": 442.2
  },
  {
   "name": "flip1_C6_k1",
@@ -7477,8 +6795,8 @@
   "cond": "C6",
   "k": 1,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3491870761,
@@ -7510,35 +6828,13 @@
   "p95_mm": 0.7351,
   "max_mm": 1.1375,
   "rotation_deg": 3.94,
-  "rotation_axis": [
-   0.241,
-   0.958,
-   0.154
-  ],
-  "centroid_mm": 0.1798,
-  "scales": [
-   1.0073,
-   0.9859,
-   1.009
-  ],
-  "singular_values": [
-   1.0659,
-   0.995,
-   0.9676
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2936,
-  "strain_only_mm": 0.1813,
-  "rotation_axis_cos_depth": 0.845,
-  "along_depth_mm": 0.121,
-  "in_plane_mm": 0.3334,
   "by_depth_third_mm": [
    0.3339,
    0.3288,
    0.4944
   ],
   "mean_L_mm": 0.3585,
-  "rotation_L_deg": 3.816,
   "by_depth_third_L_mm": [
    0.3629,
    0.3403,
@@ -7709,7 +7005,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 294.9
+  "seconds": 439.3
  },
  {
   "name": "flip1_C6_k2",
@@ -7718,8 +7014,8 @@
   "cond": "C6",
   "k": 2,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.35097754,
@@ -7751,35 +7047,13 @@
   "p95_mm": 0.6731,
   "max_mm": 1.0596,
   "rotation_deg": 3.934,
-  "rotation_axis": [
-   0.255,
-   0.94,
-   0.229
-  ],
-  "centroid_mm": 0.1374,
-  "scales": [
-   1.0076,
-   0.9828,
-   1.0115
-  ],
-  "singular_values": [
-   1.0672,
-   0.993,
-   0.9681
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2904,
-  "strain_only_mm": 0.1826,
-  "rotation_axis_cos_depth": 0.811,
-  "along_depth_mm": 0.1316,
-  "in_plane_mm": 0.3116,
   "by_depth_third_mm": [
    0.3482,
    0.3051,
    0.4423
   ],
   "mean_L_mm": 0.3634,
-  "rotation_L_deg": 3.769,
   "by_depth_third_L_mm": [
    0.3775,
    0.3436,
@@ -7950,7 +7224,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 256.0
+  "seconds": 439.9
  },
  {
   "name": "flip1_C6_k3",
@@ -7959,8 +7233,8 @@
   "cond": "C6",
   "k": 3,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3512484133,
@@ -7992,35 +7266,13 @@
   "p95_mm": 0.6882,
   "max_mm": 1.0814,
   "rotation_deg": 3.907,
-  "rotation_axis": [
-   0.251,
-   0.945,
-   0.208
-  ],
-  "centroid_mm": 0.1502,
-  "scales": [
-   1.0082,
-   0.9844,
-   1.0114
-  ],
-  "singular_values": [
-   1.0674,
-   0.9943,
-   0.9686
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2892,
-  "strain_only_mm": 0.1818,
-  "rotation_axis_cos_depth": 0.821,
-  "along_depth_mm": 0.1273,
-  "in_plane_mm": 0.3165,
   "by_depth_third_mm": [
    0.3409,
    0.3097,
    0.4585
   ],
   "mean_L_mm": 0.3592,
-  "rotation_L_deg": 3.753,
   "by_depth_third_L_mm": [
    0.3708,
    0.3395,
@@ -8191,7 +7443,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 220.7
+  "seconds": 435.1
  },
  {
   "name": "flip1_C6_k4",
@@ -8200,8 +7452,8 @@
   "cond": "C6",
   "k": 4,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3500055075,
@@ -8233,35 +7485,13 @@
   "p95_mm": 0.7214,
   "max_mm": 1.1209,
   "rotation_deg": 3.908,
-  "rotation_axis": [
-   0.241,
-   0.957,
-   0.162
-  ],
-  "centroid_mm": 0.1712,
-  "scales": [
-   1.0074,
-   0.9853,
-   1.0094
-  ],
-  "singular_values": [
-   1.0661,
-   0.9946,
-   0.9677
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2909,
-  "strain_only_mm": 0.1815,
-  "rotation_axis_cos_depth": 0.842,
-  "along_depth_mm": 0.1211,
-  "in_plane_mm": 0.3279,
   "by_depth_third_mm": [
    0.3319,
    0.3226,
    0.4856
   ],
   "mean_L_mm": 0.3552,
-  "rotation_L_deg": 3.779,
   "by_depth_third_L_mm": [
    0.3609,
    0.3368,
@@ -8432,7 +7662,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 216.4
+  "seconds": 421.3
  },
  {
   "name": "flip1_C6_k5",
@@ -8441,8 +7671,8 @@
   "cond": "C6",
   "k": 5,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.349152416,
@@ -8474,35 +7704,13 @@
   "p95_mm": 0.7348,
   "max_mm": 1.1363,
   "rotation_deg": 3.942,
-  "rotation_axis": [
-   0.238,
-   0.959,
-   0.155
-  ],
-  "centroid_mm": 0.1806,
-  "scales": [
-   1.0075,
-   0.9858,
-   1.0087
-  ],
-  "singular_values": [
-   1.0656,
-   0.9949,
-   0.9678
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2937,
-  "strain_only_mm": 0.1806,
-  "rotation_axis_cos_depth": 0.846,
-  "along_depth_mm": 0.1201,
-  "in_plane_mm": 0.3339,
   "by_depth_third_mm": [
    0.334,
    0.3292,
    0.4942
   ],
   "mean_L_mm": 0.3587,
-  "rotation_L_deg": 3.817,
   "by_depth_third_L_mm": [
    0.363,
    0.3407,
@@ -8673,7 +7881,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 234.9
+  "seconds": 469.9
  },
  {
   "name": "flip1_C6_k6",
@@ -8682,8 +7890,8 @@
   "cond": "C6",
   "k": 6,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3500176966,
@@ -8715,35 +7923,13 @@
   "p95_mm": 0.7209,
   "max_mm": 1.1211,
   "rotation_deg": 3.908,
-  "rotation_axis": [
-   0.244,
-   0.956,
-   0.164
-  ],
-  "centroid_mm": 0.1697,
-  "scales": [
-   1.0073,
-   0.9852,
-   1.0098
-  ],
-  "singular_values": [
-   1.0663,
-   0.9947,
-   0.9676
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2908,
-  "strain_only_mm": 0.1821,
-  "rotation_axis_cos_depth": 0.84,
-  "along_depth_mm": 0.1219,
-  "in_plane_mm": 0.3271,
   "by_depth_third_mm": [
    0.3317,
    0.322,
    0.4853
   ],
   "mean_L_mm": 0.3548,
-  "rotation_L_deg": 3.779,
   "by_depth_third_L_mm": [
    0.3607,
    0.3364,
@@ -8914,7 +8100,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 285.7
+  "seconds": 476.8
  },
  {
   "name": "flip1_C6_k7",
@@ -8923,8 +8109,8 @@
   "cond": "C6",
   "k": 7,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3491548896,
@@ -8956,35 +8142,13 @@
   "p95_mm": 0.7358,
   "max_mm": 1.1385,
   "rotation_deg": 3.942,
-  "rotation_axis": [
-   0.242,
-   0.958,
-   0.155
-  ],
-  "centroid_mm": 0.1799,
-  "scales": [
-   1.0073,
-   0.9858,
-   1.0092
-  ],
-  "singular_values": [
-   1.066,
-   0.995,
-   0.9676
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2936,
-  "strain_only_mm": 0.1816,
-  "rotation_axis_cos_depth": 0.844,
-  "along_depth_mm": 0.1213,
-  "in_plane_mm": 0.3334,
   "by_depth_third_mm": [
    0.3338,
    0.3289,
    0.495
   ],
   "mean_L_mm": 0.3584,
-  "rotation_L_deg": 3.817,
   "by_depth_third_L_mm": [
    0.3628,
    0.3402,
@@ -9155,7 +8319,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 268.0
+  "seconds": 478.4
  },
  {
   "name": "flip1_C6_k8",
@@ -9164,8 +8328,8 @@
   "cond": "C6",
   "k": 8,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.349204123,
@@ -9197,35 +8361,13 @@
   "p95_mm": 0.7352,
   "max_mm": 1.1379,
   "rotation_deg": 3.94,
-  "rotation_axis": [
-   0.242,
-   0.957,
-   0.157
-  ],
-  "centroid_mm": 0.1793,
-  "scales": [
-   1.0073,
-   0.9857,
-   1.0093
-  ],
-  "singular_values": [
-   1.0661,
-   0.9949,
-   0.9676
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2934,
-  "strain_only_mm": 0.1818,
-  "rotation_axis_cos_depth": 0.844,
-  "along_depth_mm": 0.1214,
-  "in_plane_mm": 0.333,
   "by_depth_third_mm": [
    0.3334,
    0.3286,
    0.4949
   ],
   "mean_L_mm": 0.358,
-  "rotation_L_deg": 3.814,
   "by_depth_third_L_mm": [
    0.3624,
    0.3398,
@@ -9396,7 +8538,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 179.1
+  "seconds": 479.4
  },
  {
   "name": "flip1_C6_k9",
@@ -9405,8 +8547,8 @@
   "cond": "C6",
   "k": 9,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3491563499,
@@ -9438,35 +8580,13 @@
   "p95_mm": 0.7347,
   "max_mm": 1.1362,
   "rotation_deg": 3.942,
-  "rotation_axis": [
-   0.238,
-   0.959,
-   0.155
-  ],
-  "centroid_mm": 0.1806,
-  "scales": [
-   1.0075,
-   0.9858,
-   1.0087
-  ],
-  "singular_values": [
-   1.0656,
-   0.9949,
-   0.9678
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2937,
-  "strain_only_mm": 0.1806,
-  "rotation_axis_cos_depth": 0.846,
-  "along_depth_mm": 0.1201,
-  "in_plane_mm": 0.3339,
   "by_depth_third_mm": [
    0.334,
    0.3291,
    0.4942
   ],
   "mean_L_mm": 0.3587,
-  "rotation_L_deg": 3.817,
   "by_depth_third_L_mm": [
    0.3629,
    0.3406,
@@ -9637,7 +8757,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 177.6
+  "seconds": 475.5
  },
  {
   "name": "flip1_C12_k0",
@@ -9646,8 +8766,8 @@
   "cond": "C12",
   "k": 0,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3517875075,
@@ -9679,35 +8799,13 @@
   "p95_mm": 0.676,
   "max_mm": 1.0591,
   "rotation_deg": 3.837,
-  "rotation_axis": [
-   0.222,
-   0.95,
-   0.218
-  ],
-  "centroid_mm": 0.1549,
-  "scales": [
-   1.0083,
-   0.9845,
-   1.0086
-  ],
-  "singular_values": [
-   1.0651,
-   0.9938,
-   0.9687
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2841,
-  "strain_only_mm": 0.1781,
-  "rotation_axis_cos_depth": 0.83,
-  "along_depth_mm": 0.1227,
-  "in_plane_mm": 0.315,
   "by_depth_third_mm": [
    0.3409,
    0.3086,
    0.4461
   ],
   "mean_L_mm": 0.3605,
-  "rotation_L_deg": 3.677,
   "by_depth_third_L_mm": [
    0.371,
    0.3434,
@@ -9878,7 +8976,7 @@
    "oct": 0.3633,
    "mri": 0.13722
   },
-  "seconds": 393.4
+  "seconds": 523.9
  },
  {
   "name": "flip1_C12_k1",
@@ -9887,8 +8985,8 @@
   "cond": "C12",
   "k": 1,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3490089774,
@@ -9920,35 +9018,13 @@
   "p95_mm": 0.7353,
   "max_mm": 1.1368,
   "rotation_deg": 3.948,
-  "rotation_axis": [
-   0.235,
-   0.96,
-   0.154
-  ],
-  "centroid_mm": 0.1812,
-  "scales": [
-   1.0077,
-   0.9858,
-   1.0086
-  ],
-  "singular_values": [
-   1.0656,
-   0.9949,
-   0.968
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2943,
-  "strain_only_mm": 0.1803,
-  "rotation_axis_cos_depth": 0.848,
-  "along_depth_mm": 0.1201,
-  "in_plane_mm": 0.3347,
   "by_depth_third_mm": [
    0.3349,
    0.3299,
    0.4945
   ],
   "mean_L_mm": 0.3594,
-  "rotation_L_deg": 3.824,
   "by_depth_third_L_mm": [
    0.3638,
    0.3414,
@@ -10119,7 +9195,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 377.6
+  "seconds": 511.8
  },
  {
   "name": "flip1_C12_k2",
@@ -10128,8 +9204,8 @@
   "cond": "C12",
   "k": 2,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3513737321,
@@ -10161,35 +9237,13 @@
   "p95_mm": 0.6628,
   "max_mm": 1.0404,
   "rotation_deg": 3.927,
-  "rotation_axis": [
-   0.241,
-   0.94,
-   0.242
-  ],
-  "centroid_mm": 0.1397,
-  "scales": [
-   1.0079,
-   0.9826,
-   1.009
-  ],
-  "singular_values": [
-   1.0651,
-   0.9922,
-   0.9684
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2896,
-  "strain_only_mm": 0.1793,
-  "rotation_axis_cos_depth": 0.812,
-  "along_depth_mm": 0.1313,
-  "in_plane_mm": 0.3104,
   "by_depth_third_mm": [
    0.3527,
    0.3052,
    0.4308
   ],
   "mean_L_mm": 0.3685,
-  "rotation_L_deg": 3.754,
   "by_depth_third_L_mm": [
    0.3819,
    0.3505,
@@ -10360,7 +9414,7 @@
    "oct": 0.3633,
    "mri": 0.13003
   },
-  "seconds": 211.6
+  "seconds": 530.9
  },
  {
   "name": "flip1_C12_k3",
@@ -10369,8 +9423,8 @@
   "cond": "C12",
   "k": 3,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.349301368,
@@ -10402,35 +9456,13 @@
   "p95_mm": 0.7345,
   "max_mm": 1.1375,
   "rotation_deg": 3.939,
-  "rotation_axis": [
-   0.244,
-   0.957,
-   0.158
-  ],
-  "centroid_mm": 0.1785,
-  "scales": [
-   1.0073,
-   0.9857,
-   1.0094
-  ],
-  "singular_values": [
-   1.0662,
-   0.995,
-   0.9676
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2933,
-  "strain_only_mm": 0.1819,
-  "rotation_axis_cos_depth": 0.843,
-  "along_depth_mm": 0.1218,
-  "in_plane_mm": 0.3325,
   "by_depth_third_mm": [
    0.3332,
    0.3281,
    0.4946
   ],
   "mean_L_mm": 0.3577,
-  "rotation_L_deg": 3.813,
   "by_depth_third_L_mm": [
    0.3622,
    0.3394,
@@ -10601,7 +9633,7 @@
    "oct": 0.3633,
    "mri": 0.08121
   },
-  "seconds": 211.6
+  "seconds": 528.3
  },
  {
   "name": "flip1_C12_k4",
@@ -10610,8 +9642,8 @@
   "cond": "C12",
   "k": 4,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3491791785,
@@ -10643,35 +9675,13 @@
   "p95_mm": 0.7356,
   "max_mm": 1.1382,
   "rotation_deg": 3.94,
-  "rotation_axis": [
-   0.242,
-   0.958,
-   0.155
-  ],
-  "centroid_mm": 0.1799,
-  "scales": [
-   1.0073,
-   0.9858,
-   1.0092
-  ],
-  "singular_values": [
-   1.066,
-   0.995,
-   0.9676
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2935,
-  "strain_only_mm": 0.1815,
-  "rotation_axis_cos_depth": 0.844,
-  "along_depth_mm": 0.1213,
-  "in_plane_mm": 0.3333,
   "by_depth_third_mm": [
    0.3337,
    0.3289,
    0.4949
   ],
   "mean_L_mm": 0.3583,
-  "rotation_L_deg": 3.816,
   "by_depth_third_L_mm": [
    0.3627,
    0.3401,
@@ -10842,7 +9852,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 358.4
+  "seconds": 507.2
  },
  {
   "name": "flip1_C12_k5",
@@ -10851,8 +9861,8 @@
   "cond": "C12",
   "k": 5,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.348897934,
@@ -10884,35 +9894,13 @@
   "p95_mm": 0.7359,
   "max_mm": 1.1373,
   "rotation_deg": 3.952,
-  "rotation_axis": [
-   0.234,
-   0.96,
-   0.154
-  ],
-  "centroid_mm": 0.1817,
-  "scales": [
-   1.0077,
-   0.9858,
-   1.0085
-  ],
-  "singular_values": [
-   1.0656,
-   0.9948,
-   0.9679
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2946,
-  "strain_only_mm": 0.1802,
-  "rotation_axis_cos_depth": 0.848,
-  "along_depth_mm": 0.1198,
-  "in_plane_mm": 0.3352,
   "by_depth_third_mm": [
    0.3352,
    0.3303,
    0.4948
   ],
   "mean_L_mm": 0.3598,
-  "rotation_L_deg": 3.827,
   "by_depth_third_L_mm": [
    0.3641,
    0.3419,
@@ -11083,7 +10071,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 365.6
+  "seconds": 445.8
  },
  {
   "name": "flip1_C12_k6",
@@ -11092,8 +10080,8 @@
   "cond": "C12",
   "k": 6,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.348525703,
@@ -11125,35 +10113,13 @@
   "p95_mm": 0.7392,
   "max_mm": 1.1418,
   "rotation_deg": 3.97,
-  "rotation_axis": [
-   0.233,
-   0.96,
-   0.155
-  ],
-  "centroid_mm": 0.183,
-  "scales": [
-   1.0076,
-   0.9859,
-   1.0084
-  ],
-  "singular_values": [
-   1.0655,
-   0.9949,
-   0.9679
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2959,
-  "strain_only_mm": 0.1803,
-  "rotation_axis_cos_depth": 0.848,
-  "along_depth_mm": 0.1197,
-  "in_plane_mm": 0.3368,
   "by_depth_third_mm": [
    0.3364,
    0.3319,
    0.4966
   ],
   "mean_L_mm": 0.3613,
-  "rotation_L_deg": 3.844,
   "by_depth_third_L_mm": [
    0.3654,
    0.3434,
@@ -11324,7 +10290,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 186.6
+  "seconds": 453.6
  },
  {
   "name": "flip1_C12_k7",
@@ -11333,8 +10299,8 @@
   "cond": "C12",
   "k": 7,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3482705057,
@@ -11366,35 +10332,13 @@
   "p95_mm": 0.7415,
   "max_mm": 1.1441,
   "rotation_deg": 3.978,
-  "rotation_axis": [
-   0.23,
-   0.962,
-   0.149
-  ],
-  "centroid_mm": 0.1851,
-  "scales": [
-   1.0077,
-   0.9861,
-   1.008
-  ],
-  "singular_values": [
-   1.0652,
-   0.995,
-   0.9679
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2967,
-  "strain_only_mm": 0.1797,
-  "rotation_axis_cos_depth": 0.852,
-  "along_depth_mm": 0.1191,
-  "in_plane_mm": 0.3386,
   "by_depth_third_mm": [
    0.3377,
    0.3336,
    0.4975
   ],
   "mean_L_mm": 0.3628,
-  "rotation_L_deg": 3.856,
   "by_depth_third_L_mm": [
    0.3667,
    0.345,
@@ -11565,7 +10509,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 186.6
+  "seconds": 486.1
  },
  {
   "name": "flip1_C12_k8",
@@ -11574,8 +10518,8 @@
   "cond": "C12",
   "k": 8,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3491894603,
@@ -11607,35 +10551,13 @@
   "p95_mm": 0.7351,
   "max_mm": 1.1373,
   "rotation_deg": 3.94,
-  "rotation_axis": [
-   0.241,
-   0.958,
-   0.154
-  ],
-  "centroid_mm": 0.1799,
-  "scales": [
-   1.0073,
-   0.9858,
-   1.009
-  ],
-  "singular_values": [
-   1.0658,
-   0.995,
-   0.9676
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2935,
-  "strain_only_mm": 0.1813,
-  "rotation_axis_cos_depth": 0.845,
-  "along_depth_mm": 0.1209,
-  "in_plane_mm": 0.3334,
   "by_depth_third_mm": [
    0.3338,
    0.3288,
    0.4944
   ],
   "mean_L_mm": 0.3585,
-  "rotation_L_deg": 3.815,
   "by_depth_third_L_mm": [
    0.3628,
    0.3403,
@@ -11806,7 +10728,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 289.9
+  "seconds": 487.1
  },
  {
   "name": "flip1_C12_k9",
@@ -11815,8 +10737,8 @@
   "cond": "C12",
   "k": 9,
   "oct_mask": false,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3483822048,
@@ -11848,35 +10770,13 @@
   "p95_mm": 0.74,
   "max_mm": 1.143,
   "rotation_deg": 3.976,
-  "rotation_axis": [
-   0.232,
-   0.96,
-   0.153
-  ],
-  "centroid_mm": 0.1833,
-  "scales": [
-   1.0076,
-   0.9859,
-   1.0083
-  ],
-  "singular_values": [
-   1.0654,
-   0.9949,
-   0.9678
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2964,
-  "strain_only_mm": 0.1802,
-  "rotation_axis_cos_depth": 0.849,
-  "along_depth_mm": 0.1196,
-  "in_plane_mm": 0.3374,
   "by_depth_third_mm": [
    0.337,
    0.3325,
    0.4969
   ],
   "mean_L_mm": 0.3619,
-  "rotation_L_deg": 3.851,
   "by_depth_third_L_mm": [
    0.366,
    0.3441,
@@ -12047,7 +10947,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 300.7
+  "seconds": 494.9
  },
  {
   "name": "flip1_C3_k0_mask",
@@ -12056,8 +10956,8 @@
   "cond": "C3",
   "k": 0,
   "oct_mask": true,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3463962078,
@@ -12089,35 +10989,13 @@
   "p95_mm": 0.7097,
   "max_mm": 1.1196,
   "rotation_deg": 4.261,
-  "rotation_axis": [
-   0.3,
-   0.933,
-   0.198
-  ],
-  "centroid_mm": 0.127,
-  "scales": [
-   1.0082,
-   0.9926,
-   1.0112
-  ],
-  "singular_values": [
-   1.0676,
-   1.0018,
-   0.969
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.315,
-  "strain_only_mm": 0.1813,
-  "rotation_axis_cos_depth": 0.802,
-  "along_depth_mm": 0.1432,
-  "in_plane_mm": 0.3263,
   "by_depth_third_mm": [
    0.3732,
    0.3205,
    0.4525
   ],
   "mean_L_mm": 0.3893,
-  "rotation_L_deg": 4.115,
   "by_depth_third_L_mm": [
    0.4062,
    0.3679,
@@ -12288,7 +11166,7 @@
    "oct": 0.39972,
    "mri": 0.0
   },
-  "seconds": 240.3
+  "seconds": 520.5
  },
  {
   "name": "flip1_C3_k1_mask",
@@ -12297,8 +11175,8 @@
   "cond": "C3",
   "k": 1,
   "oct_mask": true,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3451500237,
@@ -12330,35 +11208,13 @@
   "p95_mm": 0.7212,
   "max_mm": 1.1385,
   "rotation_deg": 4.33,
-  "rotation_axis": [
-   0.297,
-   0.933,
-   0.204
-  ],
-  "centroid_mm": 0.1324,
-  "scales": [
-   1.008,
-   0.9921,
-   1.0104
-  ],
-  "singular_values": [
-   1.0671,
-   1.0011,
-   0.9687
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.3199,
-  "strain_only_mm": 0.1811,
-  "rotation_axis_cos_depth": 0.8,
-  "along_depth_mm": 0.1409,
-  "in_plane_mm": 0.3327,
   "by_depth_third_mm": [
    0.3746,
    0.3263,
    0.4623
   ],
   "mean_L_mm": 0.3928,
-  "rotation_L_deg": 4.18,
   "by_depth_third_L_mm": [
    0.4075,
    0.3715,
@@ -12529,7 +11385,7 @@
    "oct": 0.39972,
    "mri": 0.0
   },
-  "seconds": 231.0
+  "seconds": 515.8
  },
  {
   "name": "flip1_C3_k2_mask",
@@ -12538,8 +11394,8 @@
   "cond": "C3",
   "k": 2,
   "oct_mask": true,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3462097645,
@@ -12571,35 +11427,13 @@
   "p95_mm": 0.714,
   "max_mm": 1.1275,
   "rotation_deg": 4.272,
-  "rotation_axis": [
-   0.298,
-   0.934,
-   0.199
-  ],
-  "centroid_mm": 0.1296,
-  "scales": [
-   1.0084,
-   0.9925,
-   1.0111
-  ],
-  "singular_values": [
-   1.0676,
-   1.0016,
-   0.9691
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.3158,
-  "strain_only_mm": 0.1812,
-  "rotation_axis_cos_depth": 0.802,
-  "along_depth_mm": 0.1415,
-  "in_plane_mm": 0.3282,
   "by_depth_third_mm": [
    0.3716,
    0.3219,
    0.4575
   ],
   "mean_L_mm": 0.3887,
-  "rotation_L_deg": 4.125,
   "by_depth_third_L_mm": [
    0.4046,
    0.3673,
@@ -12770,7 +11604,7 @@
    "oct": 0.39972,
    "mri": 0.0
   },
-  "seconds": 168.3
+  "seconds": 487.3
  },
  {
   "name": "flip1_C3_k3_mask",
@@ -12779,8 +11613,8 @@
   "cond": "C3",
   "k": 3,
   "oct_mask": true,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3461992741,
@@ -12812,35 +11646,13 @@
   "p95_mm": 0.7141,
   "max_mm": 1.1277,
   "rotation_deg": 4.272,
-  "rotation_axis": [
-   0.298,
-   0.934,
-   0.199
-  ],
-  "centroid_mm": 0.1296,
-  "scales": [
-   1.0084,
-   0.9925,
-   1.0112
-  ],
-  "singular_values": [
-   1.0677,
-   1.0016,
-   0.9691
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.3158,
-  "strain_only_mm": 0.1812,
-  "rotation_axis_cos_depth": 0.802,
-  "along_depth_mm": 0.1416,
-  "in_plane_mm": 0.3282,
   "by_depth_third_mm": [
    0.3717,
    0.322,
    0.4576
   ],
   "mean_L_mm": 0.3887,
-  "rotation_L_deg": 4.126,
   "by_depth_third_L_mm": [
    0.4046,
    0.3673,
@@ -13011,7 +11823,7 @@
    "oct": 0.39972,
    "mri": 0.0
   },
-  "seconds": 166.6
+  "seconds": 482.5
  },
  {
   "name": "flip1_C3_k4_mask",
@@ -13020,8 +11832,8 @@
   "cond": "C3",
   "k": 4,
   "oct_mask": true,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3454919755,
@@ -13053,35 +11865,13 @@
   "p95_mm": 0.7194,
   "max_mm": 1.1359,
   "rotation_deg": 4.316,
-  "rotation_axis": [
-   0.298,
-   0.932,
-   0.204
-  ],
-  "centroid_mm": 0.1316,
-  "scales": [
-   1.0081,
-   0.9922,
-   1.0107
-  ],
-  "singular_values": [
-   1.0673,
-   1.0013,
-   0.9688
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.3189,
-  "strain_only_mm": 0.1813,
-  "rotation_axis_cos_depth": 0.8,
-  "along_depth_mm": 0.1412,
-  "in_plane_mm": 0.3314,
   "by_depth_third_mm": [
    0.3738,
    0.3251,
    0.4613
   ],
   "mean_L_mm": 0.3917,
-  "rotation_L_deg": 4.166,
   "by_depth_third_L_mm": [
    0.4067,
    0.3703,
@@ -13252,7 +12042,7 @@
    "oct": 0.39972,
    "mri": 0.0
   },
-  "seconds": 160.8
+  "seconds": 477.0
  },
  {
   "name": "flip1_C3_k5_mask",
@@ -13261,8 +12051,8 @@
   "cond": "C3",
   "k": 5,
   "oct_mask": true,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3448768556,
@@ -13294,35 +12084,13 @@
   "p95_mm": 0.7227,
   "max_mm": 1.1403,
   "rotation_deg": 4.338,
-  "rotation_axis": [
-   0.293,
-   0.934,
-   0.204
-  ],
-  "centroid_mm": 0.134,
-  "scales": [
-   1.0079,
-   0.9921,
-   1.01
-  ],
-  "singular_values": [
-   1.0668,
-   1.001,
-   0.9686
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.3206,
-  "strain_only_mm": 0.181,
-  "rotation_axis_cos_depth": 0.802,
-  "along_depth_mm": 0.1403,
-  "in_plane_mm": 0.3341,
   "by_depth_third_mm": [
    0.3756,
    0.3277,
    0.4629
   ],
   "mean_L_mm": 0.3941,
-  "rotation_L_deg": 4.188,
   "by_depth_third_L_mm": [
    0.4085,
    0.373,
@@ -13493,7 +12261,7 @@
    "oct": 0.39972,
    "mri": 0.0
   },
-  "seconds": 160.8
+  "seconds": 463.8
  },
  {
   "name": "flip1_C3_k6_mask",
@@ -13502,8 +12270,8 @@
   "cond": "C3",
   "k": 6,
   "oct_mask": true,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.345037967,
@@ -13535,35 +12303,13 @@
   "p95_mm": 0.7219,
   "max_mm": 1.1395,
   "rotation_deg": 4.335,
-  "rotation_axis": [
-   0.296,
-   0.933,
-   0.204
-  ],
-  "centroid_mm": 0.1329,
-  "scales": [
-   1.008,
-   0.9921,
-   1.0102
-  ],
-  "singular_values": [
-   1.0669,
-   1.0011,
-   0.9686
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.3203,
-  "strain_only_mm": 0.181,
-  "rotation_axis_cos_depth": 0.801,
-  "along_depth_mm": 0.1406,
-  "in_plane_mm": 0.3332,
   "by_depth_third_mm": [
    0.3748,
    0.3269,
    0.4627
   ],
   "mean_L_mm": 0.3933,
-  "rotation_L_deg": 4.185,
   "by_depth_third_L_mm": [
    0.4077,
    0.3721,
@@ -13734,7 +12480,7 @@
    "oct": 0.39972,
    "mri": 0.0
   },
-  "seconds": 162.3
+  "seconds": 470.2
  },
  {
   "name": "flip1_C3_k7_mask",
@@ -13743,8 +12489,8 @@
   "cond": "C3",
   "k": 7,
   "oct_mask": true,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3449196517,
@@ -13776,35 +12522,13 @@
   "p95_mm": 0.7227,
   "max_mm": 1.1406,
   "rotation_deg": 4.34,
-  "rotation_axis": [
-   0.295,
-   0.934,
-   0.204
-  ],
-  "centroid_mm": 0.1335,
-  "scales": [
-   1.0079,
-   0.9921,
-   1.0101
-  ],
-  "singular_values": [
-   1.0669,
-   1.0011,
-   0.9686
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.3206,
-  "strain_only_mm": 0.181,
-  "rotation_axis_cos_depth": 0.801,
-  "along_depth_mm": 0.1404,
-  "in_plane_mm": 0.3338,
   "by_depth_third_mm": [
    0.3753,
    0.3274,
    0.4632
   ],
   "mean_L_mm": 0.3938,
-  "rotation_L_deg": 4.189,
   "by_depth_third_L_mm": [
    0.4081,
    0.3726,
@@ -13975,7 +12699,7 @@
    "oct": 0.39972,
    "mri": 0.0
   },
-  "seconds": 162.0
+  "seconds": 505.7
  },
  {
   "name": "flip1_C3_k8_mask",
@@ -13984,8 +12708,8 @@
   "cond": "C3",
   "k": 8,
   "oct_mask": true,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3450340331,
@@ -14017,35 +12741,13 @@
   "p95_mm": 0.7219,
   "max_mm": 1.1396,
   "rotation_deg": 4.335,
-  "rotation_axis": [
-   0.296,
-   0.933,
-   0.204
-  ],
-  "centroid_mm": 0.1329,
-  "scales": [
-   1.008,
-   0.9921,
-   1.0102
-  ],
-  "singular_values": [
-   1.0669,
-   1.0011,
-   0.9686
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.3203,
-  "strain_only_mm": 0.181,
-  "rotation_axis_cos_depth": 0.801,
-  "along_depth_mm": 0.1406,
-  "in_plane_mm": 0.3333,
   "by_depth_third_mm": [
    0.3749,
    0.3269,
    0.4628
   ],
   "mean_L_mm": 0.3933,
-  "rotation_L_deg": 4.185,
   "by_depth_third_L_mm": [
    0.4078,
    0.3721,
@@ -14216,7 +12918,7 @@
    "oct": 0.39972,
    "mri": 0.0
   },
-  "seconds": 161.2
+  "seconds": 512.3
  },
  {
   "name": "flip1_C3_k9_mask",
@@ -14225,8 +12927,8 @@
   "cond": "C3",
   "k": 9,
   "oct_mask": true,
-  "version": "3.2.0",
-  "code": "7c83d529d87c",
+  "version": "3.2.1",
+  "code": "4ae83d585bf3",
   "T_oct2mri": [
    [
     0.3448807001,
@@ -14258,35 +12960,13 @@
   "p95_mm": 0.7226,
   "max_mm": 1.1402,
   "rotation_deg": 4.337,
-  "rotation_axis": [
-   0.293,
-   0.934,
-   0.204
-  ],
-  "centroid_mm": 0.1343,
-  "scales": [
-   1.0079,
-   0.992,
-   1.0099
-  ],
-  "singular_values": [
-   1.0668,
-   1.001,
-   0.9685
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.3205,
-  "strain_only_mm": 0.181,
-  "rotation_axis_cos_depth": 0.802,
-  "along_depth_mm": 0.1401,
-  "in_plane_mm": 0.3341,
   "by_depth_third_mm": [
    0.3755,
    0.3277,
    0.4628
   ],
   "mean_L_mm": 0.3941,
-  "rotation_L_deg": 4.186,
   "by_depth_third_L_mm": [
    0.4084,
    0.3731,
@@ -14457,6 +13137,6 @@
    "oct": 0.39972,
    "mri": 0.0
   },
-  "seconds": 160.8
+  "seconds": 512.9
  }
 ]

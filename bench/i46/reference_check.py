@@ -29,7 +29,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import labelfit as lf  # noqa: E402
 from common import (AUTHORS, CHOSEN, FLIPS, LABELS, OCT_TIFF, RESULTS, SLAB, SPACING, TIFF_SHAPE, VESSELS_TIFF,  # noqa: E402
-                    _vessels, error, lta_matrix, mri_file, oct_header, reference, slab_lattices, tissue, vessel_score)
+                    _vessels, error, lta_matrix, mri_file, oct_header, reference, slab_lattices, tissue, vessel_labels,
+                    vessel_score)
 
 DS = 8                                      # OCT voxels per block and axis for the correlation
 OCT_BLOCKS, VESSEL_VOXELS = 120_000, 100_000
@@ -123,7 +124,7 @@ def frame_check(box, box_aff):
     print(f"frame: {len(hs)} headers, {len(pts)} OCT blocks, {len(ves)} vessel voxels, MRI box {lo} {hi}", flush=True)
     edt = ndimage.distance_transform_edt(~box, sampling=np.linalg.norm(box_aff[:3, :3], axis=0)).astype(np.float32)
     to_box = [np.linalg.inv(box_aff) @ chain @ M for M in Ms]
-    for h, M, T, Tb in zip(hs, Ms, to_vox, to_box):
+    for h, T, Tb in zip(hs, to_vox, to_box):
         qv = lf.apply(Tb, ves)
         inb = np.all((qv >= 0) & (qv <= np.array(box.shape) - 1), 1)
         d = ndimage.map_coordinates(edt, qv[inb].T, order=1)
@@ -177,7 +178,7 @@ def label_box():
     return box, aff, lo, hi
 
 
-G = {}
+G = {}                                      # per worker: data and Problem (_init), Search (first _search)
 
 
 def _init(data):
@@ -190,8 +191,10 @@ def _fit(job):
     key, T0, model, cs, side, half = job
     P = G["P"]
     kw = {}
-    if side is not None:
-        kw = {"idxM" if side == "mri" else "idxO": np.flatnonzero(half[P.mlab if side == "mri" else P.olab])}
+    if side == "mri":
+        kw = {"idxM": np.flatnonzero(half[P.mlab])}
+    elif side == "oct":
+        kw = {"idxO": np.flatnonzero(half[P.olab])}
     T, info = lf.fit(P, T0, model, cs=cs, **kw)
     return key, T, info
 
@@ -209,7 +212,7 @@ def _search(job):
         d = G["data"]
         G["S"] = lf.Search(d["box"], np.linalg.norm(d["box_aff"][:3, :3], axis=0), d["B"])
     d, S = G["data"], G["S"]
-    ncc, tlo = S.run(d["pts"], d["F"], L, d["cen"], d["fcell"])
+    ncc, tlo = S.run(d["pts"], d["F"], L, d["cen"])
     return j, [(v, S.pose(L, d["cen"], k, tlo)) for v, k in lf.top_peaks(ncc, PEAKS)]
 
 
@@ -278,7 +281,7 @@ def search(pool, data, Ts, Ta):
     sub = pts[::400]
     W = data["box_aff"] @ np.diag(list(1 / np.linalg.norm(data["box_aff"][:3, :3], axis=0)) + [1.0])
     rots = lf.super_fibonacci(ROTATIONS)
-    jobs = [(j, R @ np.diag([1.0, 1.0, hand])) for j, (hand, R) in enumerate(itertools.product((1.0, -1.0), rots))]
+    jobs = [(j, Q @ np.diag([1.0, 1.0, hand])) for j, (hand, Q) in enumerate(itertools.product((1.0, -1.0), rots))]
     cand = []
     for n, (j, peaks) in enumerate(pool.imap_unordered(_search, jobs, chunksize=20)):
         cand += [(v, W @ pose) for v, pose in peaks]
@@ -299,7 +302,7 @@ def search(pool, data, Ts, Ta):
         rows.append({"candidate": k, "ncc": r4(v), "ncc_rank": rank, "handedness": int(np.sign(np.linalg.det(T0[:3, :3]))),
                      "E_S9": r4(ds["E"]), "plausible": ds["plausible"], "E_A12": r4(da["E"]),
                      "S9_to_reference_mm": r4(mean_distance(Ts_k, reference(), pts)), "T": Ts_k})
-    ok = sorted((r for r in rows if r["plausible"] and r["E_S9"] < 9), key=lambda r: r["E_S9"])
+    ok = sorted((r for r in rows if r["plausible"] and r["E_S9"] < lf.TOO_FEW), key=lambda r: r["E_S9"])
     best = ok[0]
     nxt = next((r for r in ok[1:] if mean_distance(r["T"], best["T"], pts) > DISTINCT), None)
     mirrored = next((r for r in ok if r["handedness"] != best["handedness"]), None)
@@ -330,12 +333,8 @@ def vessel_moves(R, L):
     """
     from scipy import ndimage
     from scipy.spatial.transform import Rotation
-    x, dist, sp, shp, inner = _vessels()
-    place = lambda T: (np.linalg.inv(T) @ np.c_[x, np.ones(len(x))].T).T[:, :3] / sp - 0.25
-    q = place(R)
-    fixed = np.all((q >= 2) & (q <= np.array(shp) - 3), 1)
-    qi = np.round(q[fixed]).astype(int)
-    fixed[np.flatnonzero(fixed)[~inner[qi[:, 0], qi[:, 1], qi[:, 2]]]] = False
+    _, dist, _, shp, _ = _vessels()
+    fixed = vessel_labels(R)[1]
     c = (R @ np.r_[tissue().mean(0), 1])[:3]
     U = R[:3, :3] / np.linalg.norm(R[:3, :3], axis=0)          # the OCT axes as R places them
 
@@ -344,7 +343,7 @@ def vessel_moves(R, L):
         T = np.eye(4)
         T[:3, :3], T[:3, 3] = A, t + c - A @ c
         T = T @ R
-        q = place(T)[fixed]
+        q = vessel_labels(T)[0][fixed]
         on = np.all((q >= 0) & (q <= np.array(shp) - 1), 1)
         d = ndimage.map_coordinates(dist, q[on].T, order=1).astype(float)
         return {"vessel_n": int(on.sum()), "vessel_mean_mm": r4(d.mean()), "vessel_median_mm": r4(np.median(d)),
@@ -390,9 +389,9 @@ def main():
         pts, foot = lf.oct_points(VESSELS_TIFF, SPACING)
         print(f"{len(pts)} OCT vessel points, {int(box.sum())} MRI vessel labels in the box {lo.tolist()} {hi.tolist()}",
               flush=True)
-        F, fvol = lf.template_cells(foot, SPACING)
+        F = lf.template_cells(foot, SPACING)
         data = {"pts": pts, "foot": foot, "box": box, "box_aff": box_aff, "F": F, "cen": F.mean(0),
-                "fcell": fvol / lf.GRID ** 3, "B": int(np.ceil(1.35 * np.linalg.norm(F.max(0) - F.min(0)) / lf.GRID)) + 4}
+                "B": int(np.ceil(1.35 * np.linalg.norm(F.max(0) - F.min(0)) / lf.GRID)) + 4}
         with Pool(args.jobs, initializer=_init, initargs=(data,)) as pool:
             Ts, ds, Ta, da = reference_fits(pool, R)
             if "labels" in stages:

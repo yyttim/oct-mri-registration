@@ -45,19 +45,20 @@ def save_volume(vol, z0, path, src=None):
     aff = _affine(z0)
     nib.save(_nifti(np.transpose(np.asarray(vol, np.float32), (2, 1, 0)), aff), path)
     if src is not None:
-        nib.save(_nifti(np.transpose(np.asarray(src, np.int16), (2, 1, 0)), aff), "_source.nii".join(path.rsplit(".nii", 1)))
+        stem, ext = path.rsplit(".nii", 1)
+        nib.save(_nifti(np.transpose(np.asarray(src, np.int16), (2, 1, 0)), aff), f"{stem}_source.nii{ext}")
     return path
 
 
-def save_warps(sol, lay, out, z0, nz):
+def save_warps(sol, lay, out, z0, shape):
     """Write the placement of every slab NNN as an ITK displacement field (LPS mm) to out/warps/slab_NNN.nii.gz.
 
-    The field lies on the in-plane grid of the registered volume, in two planes at the top and bottom of its nz planes.
+    The field lies on the in-plane grid of the registered volume of shape (Z, Y, X), in two planes at its top and bottom.
     Pixels that no moved tile holds take the displacement of the nearest pixel a tile holds.
     """
     os.makedirs(f"{out}/warps", exist_ok=True)
     f = data.FACTOR[1]
-    ny, nx = (n + 2 * data.PAD * f for n in data.SHAPE[1:])
+    nz, ny, nx = shape
     aff = _affine(z0)
     aff[2, 2] = -max(nz - 1, 1) * data.RES_MM[0]
     Y, X = (np.mgrid[0:ny, 0:nx] + 0.5) / f - 0.5 - data.PAD                # working pixels, as compose places them

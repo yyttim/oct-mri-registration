@@ -20,9 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -34,20 +32,11 @@ sys.path[:0] = [str(REPO), str(REPO / "bench"), str(REPO / "bench" / "baselines"
 import rundir  # noqa: E402
 from ablate import header_start  # noqa: E402
 from octreg import geometry as G, io  # noqa: E402
+from octreg.register import apply  # noqa: E402
 from paths import MRI_I58, OCT_I58, PROJECT_ROOT as ROOT  # noqa: E402
 
 INPUTS = ROOT / "baselines" / "inputs"
 START = ROOT / "baselines" / "affine" / "reference" / "centres"
-PY = sys.executable
-ENV = {**os.environ, "PYTHONPATH": str(REPO), "PYTHONIOENCODING": "utf-8", "CUDA_VISIBLE_DEVICES": ""}
-
-
-def run(cmd, log=None):
-    r = subprocess.run(cmd, capture_output=True, text=True, env=ENV, encoding="utf-8", errors="replace")
-    if log:
-        Path(log).write_text(r.stdout + r.stderr, encoding="utf-8")
-    if r.returncode:
-        raise RuntimeError(f"{cmd[0]} failed ({r.returncode}): {(r.stdout + r.stderr)[-2000:]}")
 
 
 def scales(T, oct_affine):
@@ -76,7 +65,7 @@ def start_of(oct_path: Path, mri_path: Path):
     return header_start(vm.affine, vm.shape, vo.affine, vo.shape), G.box(vo.affine, vo.shape)[0]
 
 
-def row_of(name, tool, variant, T, wall, hw, scale, start, check=None):
+def row_of(name, tool, variant, T, *, start, scale, wall=None, hw="", check=None):
     """A summary row, where start is the (S, c) of start_of and check is the RUN/check.json of a converted transform."""
     S, c = start
     check = check or {}
@@ -89,8 +78,7 @@ def row_of(name, tool, variant, T, wall, hw, scale, start, check=None):
 
 def overlay(run_dir: Path, force: bool, oct_path: Path, mri_path: Path):
     if force or not (run_dir / "oct_in_mri.nii.gz").is_file():
-        run([PY, "-m", "octreg", "apply", "--run", str(run_dir), "--moving", str(oct_path), "--reference", str(mri_path),
-             "-o", str(run_dir / "oct_in_mri.nii.gz")], run_dir / "apply.log")
+        apply(run_dir, oct_path, mri_path, run_dir / "oct_in_mri.nii.gz")
 
 
 def evaluate(run_dir: Path, force: bool, oct_affine, oct_path: Path, mri_path: Path, start):
@@ -101,9 +89,9 @@ def evaluate(run_dir: Path, force: bool, oct_affine, oct_path: Path, mri_path: P
         return None
     overlay(run_dir, force, oct_path, mri_path)
     tm, T = run_dir / "time.txt", np.loadtxt(run_dir / "T_oct2mri.txt")
-    row = row_of(f"{run_dir.parent.name}_{run_dir.name}", run_dir.parent.name, run_dir.name, T,
-                 float(tm.read_text().split()[0]) if tm.is_file() else None, hardware(run_dir, run_dir.parent.name),
-                 scales(T, oct_affine), start, check)
+    row = row_of(f"{run_dir.parent.name}_{run_dir.name}", run_dir.parent.name, run_dir.name, T, start=start,
+                 scale=scales(T, oct_affine), wall=float(tm.read_text().split()[0]) if tm.is_file() else None,
+                 hw=hardware(run_dir, run_dir.parent.name), check=check)
     print(f"{row['run']}: scale {row['scale_per_oct_axis']}, det {row['det']:.4f}, rotation from the header "
           f"{row['rotation_from_header_deg']:.1f} deg, wall {row['wall_s']} s, {row['hardware']}", flush=True)
     return row
@@ -111,9 +99,10 @@ def evaluate(run_dir: Path, force: bool, oct_affine, oct_path: Path, mri_path: P
 
 def octreg_row(run_dir: Path, start):
     res = json.loads((run_dir / "result.json").read_text(encoding="utf-8"))
-    return row_of("octreg", "octreg", "default", np.loadtxt(run_dir / "T_oct2mri.txt"),
-                  res["seconds"]["total"] - res["seconds"]["outputs"], "GPU" if res["inputs"]["device"] == "cuda" else "CPU",
-                  np.round(res["pose"]["scale_per_oct_axis"], 4).tolist(), start)
+    return row_of("octreg", "octreg", "default", np.loadtxt(run_dir / "T_oct2mri.txt"), start=start,
+                  scale=np.round(res["pose"]["scale_per_oct_axis"], 4).tolist(),
+                  wall=res["seconds"]["total"] - res["seconds"]["outputs"],
+                  hw="GPU" if res["inputs"]["device"] == "cuda" else "CPU")
 
 
 def start_row(octreg_run: Path, force: bool, oct_affine, oct_path: Path, mri_path: Path, start):
@@ -121,8 +110,8 @@ def start_row(octreg_run: Path, force: bool, oct_affine, oct_path: Path, mri_pat
     S = start[0]
     rundir.init(START, S, octreg_run / "result.json")
     overlay(START, force, oct_path, mri_path)
-    return row_of(f"{START.parent.name}_{START.name}", START.parent.name, START.name, S, None, "", scales(S, oct_affine),
-                  start)
+    return row_of(f"{START.parent.name}_{START.name}", START.parent.name, START.name, S, start=start,
+                  scale=scales(S, oct_affine))
 
 
 def main():
@@ -139,9 +128,13 @@ def main():
     oct_affine, start = nib.load(str(a.oct_grid)).affine, start_of(a.oct, a.mri)
     new = ([octreg_row(a.octreg_run, start), start_row(a.octreg_run, a.force, oct_affine, a.oct, a.mri, start)]
            if a.octreg_run else [])
-    runs = [r for r in a.runs if r.is_dir() and r.resolve() != START.resolve()]
-    new += [row for row in (evaluate(r, a.force, oct_affine, a.oct, a.mri, start) for r in runs) if row]
     rows = json.loads(a.summary.read_text(encoding="utf-8")) if a.summary.is_file() else {}
+    for r in (r for r in a.runs if r.is_dir() and r.resolve() != START.resolve()):
+        row = evaluate(r, a.force, oct_affine, a.oct, a.mri, start)
+        if row:
+            new.append(row)
+        else:
+            rows.pop(f"{r.parent.name}_{r.name}", None)  # a skipped run keeps no earlier row
     rows.update({row["run"]: row for row in new})
     a.summary.write_text(json.dumps(rows, indent=1), encoding="utf-8")
     print(f"{len(rows)} rows in {a.summary}")

@@ -107,8 +107,10 @@ def script(tool, run, inp):
     base, mask, near = EXTENDS.get(tool, tool), tool in MASKED, tool in FROM_HEADER
     if base == "reg_aladin":    # NiftyReg 2.1.2 ignores -fmask (INSTALL.md)
         x = (f" -fmask {I}/oct_mask.nii.gz" if mask else "") + (" -nac" if near else "")
-        return head + [tl, f"{t} reg_aladin -ref {I}/mri.nii.gz -flo {I}/oct.nii.gz{x} -aff {R}/aff.txt -res {R}/warped_tool.nii.gz -omp 8 > log.txt 2>&1",
-                       f"reg_resample -ref {I}/mri.nii.gz -flo {I}/oct.nii.gz -trans {R}/aff.txt -inter 1 -pad 0 -res {R}/warped_check.nii.gz -omp 8 >> log.txt 2>&1"]
+        return head + [tl, f"{t} reg_aladin -ref {I}/mri.nii.gz -flo {I}/oct.nii.gz{x} -aff {R}/aff.txt "
+                           f"-res {R}/warped_tool.nii.gz -omp 8 > log.txt 2>&1",
+                       f"reg_resample -ref {I}/mri.nii.gz -flo {I}/oct.nii.gz -trans {R}/aff.txt -inter 1 -pad 0 "
+                       f"-res {R}/warped_check.nii.gz -omp 8 >> log.txt 2>&1"]
     if base == "elastix":       # elastix_near differs only in its parameter files (prepare)
         x = f" -mMask {I}/oct_mask.nii.gz" if mask else ""
         return head + [tl, f"{t} elastix -f {I}/mri.nii.gz -m {I}/oct.nii.gz{x} -p {R}/rigid.txt -p {R}/affine.txt "
@@ -129,18 +131,24 @@ def script(tool, run, inp):
     if base == "mri_robust_register":
         m = f" --maskmov {I}/oct_mask.nii.gz" if mask else ""
         x = m + (" --noinit" if near else "")
-        return head + [fs, f"{t1} mri_robust_register --mov {I}/oct.nii.gz --dst {I}/mri.nii.gz --lta rigid.lta --cost NMI{x} > log.txt 2>&1",
-                       f"{t2} mri_robust_register --mov {I}/oct.nii.gz --dst {I}/mri.nii.gz --lta affine.lta --cost NMI --affine --ixform rigid.lta{m} >> log.txt 2>&1",
+        return head + [fs, f"{t1} mri_robust_register --mov {I}/oct.nii.gz --dst {I}/mri.nii.gz --lta rigid.lta "
+                           f"--cost NMI{x} > log.txt 2>&1",
+                       f"{t2} mri_robust_register --mov {I}/oct.nii.gz --dst {I}/mri.nii.gz --lta affine.lta --cost NMI "
+                       f"--affine --ixform rigid.lta{m} >> log.txt 2>&1",
                        total,
-                       f"mri_vol2vol --mov {I}/oct.nii.gz --targ {I}/mri.nii.gz --lta affine.lta --o warped_check.nii.gz --trilin >> log.txt 2>&1"]
+                       f"mri_vol2vol --mov {I}/oct.nii.gz --targ {I}/mri.nii.gz --lta affine.lta --o warped_check.nii.gz "
+                       "--trilin >> log.txt 2>&1"]
     if base == "mri_coreg":
         m = f" --mov-mask {I}/oct_mask.nii.gz" if mask else ""
         x = m + (" --regheader" if near else "")
-        return head + [fs, f"{t1} mri_coreg --mov {I}/oct.nii.gz --ref {I}/mri.nii.gz --reg rigid.lta --dof 6 --threads 20{x} > log.txt 2>&1",
-                       f"{t2} mri_coreg --mov {I}/oct.nii.gz --ref {I}/mri.nii.gz --reg affine.lta --dof 12 --init-reg rigid.lta --threads 20{m} >> log.txt 2>&1",
+        return head + [fs, f"{t1} mri_coreg --mov {I}/oct.nii.gz --ref {I}/mri.nii.gz --reg rigid.lta --dof 6 "
+                           f"--threads 20{x} > log.txt 2>&1",
+                       f"{t2} mri_coreg --mov {I}/oct.nii.gz --ref {I}/mri.nii.gz --reg affine.lta --dof 12 "
+                       f"--init-reg rigid.lta --threads 20{m} >> log.txt 2>&1",
                        total,
                        "lta_convert --inlta affine.lta --outlta affine_ras.lta >> log.txt 2>&1",
-                       f"mri_vol2vol --mov {I}/oct.nii.gz --targ {I}/mri.nii.gz --lta affine_ras.lta --o warped_check.nii.gz --trilin >> log.txt 2>&1"]
+                       f"mri_vol2vol --mov {I}/oct.nii.gz --targ {I}/mri.nii.gz --lta affine_ras.lta --o warped_check.nii.gz "
+                       "--trilin >> log.txt 2>&1"]
     if base == "flirt":
         c = "-cost normmi -searchcost normmi -bins 256 -interp trilinear"
         s = "-searchrx -180 180 -searchry -180 180 -searchrz -180 180 " if tool == "flirt_search" else ""
@@ -149,12 +157,16 @@ def script(tool, run, inp):
         return head + [tl, "export OMP_NUM_THREADS=8",
                        f"{t1} flirt -v -in {I}/oct_x10.nii.gz -ref {I}/mri_x10.nii.gz -dof 6 {x}{s}{c} -omat rigid.mat "
                        f"> log.txt 2>&1",
-                       f"{t2} flirt -v -in {I}/oct_x10.nii.gz -ref {I}/mri_x10.nii.gz -dof 12 -init rigid.mat -nosearch {m}{c} -omat affine.mat >> log.txt 2>&1",
+                       f"{t2} flirt -v -in {I}/oct_x10.nii.gz -ref {I}/mri_x10.nii.gz -dof 12 -init rigid.mat -nosearch "
+                       f"{m}{c} -omat affine.mat >> log.txt 2>&1",
                        total,
-                       f"flirt -in {I}/oct_x10.nii.gz -ref {I}/mri_x10.nii.gz -applyxfm -init affine.mat -out warped_check_x10.nii.gz -interp trilinear >> log.txt 2>&1"]
+                       f"flirt -in {I}/oct_x10.nii.gz -ref {I}/mri_x10.nii.gz -applyxfm -init affine.mat "
+                       "-out warped_check_x10.nii.gz -interp trilinear >> log.txt 2>&1"]
     if base == "synthmorph":
-        return head + [fs, f"{t} mri_synthmorph register -m affine -j 20 -t aff.lta {I}/oct.nii.gz {I}/mri.nii.gz > log.txt 2>&1",
-                       f"mri_vol2vol --mov {I}/oct.nii.gz --targ {I}/mri.nii.gz --lta aff.lta --o warped_check.nii.gz --trilin >> log.txt 2>&1"]
+        return head + [fs, f"{t} mri_synthmorph register -m affine -j 20 -t aff.lta {I}/oct.nii.gz {I}/mri.nii.gz "
+                           "> log.txt 2>&1",
+                       f"mri_vol2vol --mov {I}/oct.nii.gz --targ {I}/mri.nii.gz --lta aff.lta --o warped_check.nii.gz "
+                       "--trilin >> log.txt 2>&1"]
     if base == "greedy":     # picsl_greedy with this Python, not in WSL
         Iw, Rw, Pw = (str(x).replace("\\", "/") for x in (inp, run, PY))
         g = lambda a: f'"{Pw}" -c "import picsl_greedy; picsl_greedy.Greedy3D().execute(\'{a}\')"'
@@ -164,9 +176,11 @@ def script(tool, run, inp):
         return ["#!/bin/bash", f'cd "{Rw}" || exit 1', "T0=$(date +%s.%N)",
                 g(f"-d 3 -a -dof 6 -m NMI -n 100x50x10 -threads 8 -seed 42 {ia}{s}{m} -i {Iw}/mri.nii.gz "
                   f"{Iw}/oct.nii.gz -o {Rw}/rigid.mat") + " > log.txt 2>&1",
-                g(f"-d 3 -a -dof 12 -m NMI -n 100x50x10 -threads 8 -seed 42 -ia {Rw}/rigid.mat{m} -i {Iw}/mri.nii.gz {Iw}/oct.nii.gz -o {Rw}/affine.mat") + " >> log.txt 2>&1",
+                g(f"-d 3 -a -dof 12 -m NMI -n 100x50x10 -threads 8 -seed 42 -ia {Rw}/rigid.mat{m} -i {Iw}/mri.nii.gz "
+                  f"{Iw}/oct.nii.gz -o {Rw}/affine.mat") + " >> log.txt 2>&1",
                 f'T1=$(date +%s.%N); "{Pw}" -c "print($T1 - $T0)" > time.txt',
-                g(f"-d 3 -threads 8 -rf {Iw}/mri.nii.gz -rm {Iw}/oct.nii.gz {Rw}/warped_check.nii.gz -r {Rw}/affine.mat") + " >> log.txt 2>&1"]
+                g(f"-d 3 -threads 8 -rf {Iw}/mri.nii.gz -rm {Iw}/oct.nii.gz {Rw}/warped_check.nii.gz "
+                  f"-r {Rw}/affine.mat") + " >> log.txt 2>&1"]
     raise ValueError(tool)
 
 
@@ -201,13 +215,8 @@ def convert(tool, run, inp):
     """Return the tool's transform as a 4x4 OCT world -> MRI world in NIfTI RAS mm."""
     import convert_affines as C
     tool = EXTENDS.get(tool, tool)
-    if tool == "elastix":                 # on Windows the files name each other by WSL paths
-        for n in (0, 1):
-            txt = (run / f"TransformParameters.{n}.txt").read_text()
-            txt = re.sub(r"/mnt/([a-z])/", lambda m: m.group(1).upper() + ":/", txt) if WSL else txt
-            txt = txt.replace("TransformParameters.0.txt", "TransformParameters.0.win.txt")
-            (run / f"TransformParameters.{n}.win.txt").write_text(txt)
-        return C.elastix_tp_to_mov2fix_ras(run / "TransformParameters.1.win.txt")
+    if tool == "elastix":
+        return C.elastix_run_to_mov2fix_ras(run)
     if tool == "flirt":
         s10, d10 = nib.load(str(inp / "oct_x10.nii.gz")), nib.load(str(inp / "mri_x10.nii.gz"))
         return C.unscale_world_transform(C.flirt_mat_to_mov2fix_world(run / "affine.mat", s10, d10), 10.0)

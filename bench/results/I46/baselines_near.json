@@ -8,35 +8,13 @@
   "p95_mm": 5.4018,
   "max_mm": 7.9454,
   "rotation_deg": 25.542,
-  "rotation_axis": [
-   -0.258,
-   0.95,
-   0.179
-  ],
-  "centroid_mm": 1.3999,
-  "scales": [
-   1.2153,
-   1.2295,
-   1.582
-  ],
-  "singular_values": [
-   1.7858,
-   1.1738,
-   1.0825
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 1.8801,
-  "strain_only_mm": 1.8494,
-  "rotation_axis_cos_depth": 0.933,
-  "along_depth_mm": 1.3444,
-  "in_plane_mm": 2.6455,
   "by_depth_third_mm": [
    3.4249,
    2.5454,
    3.4937
   ],
   "mean_L_mm": 3.0971,
-  "rotation_L_deg": 25.401,
   "by_depth_third_L_mm": [
    3.4488,
    2.5757,
@@ -77,35 +55,13 @@
    "p95_mm": 1.8311,
    "max_mm": 2.4468,
    "rotation_deg": 10.219,
-   "rotation_axis": [
-    -0.022,
-    0.727,
-    0.686
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0369,
-    0.9871,
-    0.9453
-   ],
-   "singular_values": [
-    1.0223,
-    1.0046,
-    0.9649
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.675,
-   "strain_only_mm": 0.1006,
-   "rotation_axis_cos_depth": 0.579,
-   "along_depth_mm": 0.9872,
-   "in_plane_mm": 0.5814,
    "by_depth_third_mm": [
     1.2692,
     1.0953,
     1.1447
    ],
    "mean_L_mm": 1.0853,
-   "rotation_L_deg": 9.733,
    "by_depth_third_L_mm": [
     1.2465,
     0.9812,
@@ -160,35 +116,13 @@
   "p95_mm": 19.3348,
   "max_mm": 19.8851,
   "rotation_deg": 8.176,
-  "rotation_axis": [
-   -0.153,
-   0.898,
-   0.413
-  ],
-  "centroid_mm": 18.5154,
-  "scales": [
-   1.0335,
-   0.9874,
-   0.9431
-  ],
-  "singular_values": [
-   1.0198,
-   1.0021,
-   0.9645
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.5848,
-  "strain_only_mm": 0.0955,
-  "rotation_axis_cos_depth": 0.819,
-  "along_depth_mm": 4.6008,
-  "in_plane_mm": 17.9379,
   "by_depth_third_mm": [
    18.3058,
    18.5754,
    18.9062
   ],
   "mean_L_mm": 18.4408,
-  "rotation_L_deg": 7.841,
   "by_depth_third_L_mm": [
    18.3136,
    18.4586,
@@ -229,35 +163,13 @@
    "p95_mm": 1.8311,
    "max_mm": 2.4468,
    "rotation_deg": 10.219,
-   "rotation_axis": [
-    -0.022,
-    0.727,
-    0.686
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0369,
-    0.9871,
-    0.9453
-   ],
-   "singular_values": [
-    1.0223,
-    1.0046,
-    0.9649
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.675,
-   "strain_only_mm": 0.1006,
-   "rotation_axis_cos_depth": 0.579,
-   "along_depth_mm": 0.9872,
-   "in_plane_mm": 0.5814,
    "by_depth_third_mm": [
     1.2692,
     1.0953,
     1.1447
    ],
    "mean_L_mm": 1.0853,
-   "rotation_L_deg": 9.733,
    "by_depth_third_L_mm": [
     1.2465,
     0.9812,
@@ -348,35 +260,13 @@
    "p95_mm": 1.8311,
    "max_mm": 2.4468,
    "rotation_deg": 10.219,
-   "rotation_axis": [
-    -0.022,
-    0.727,
-    0.686
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0369,
-    0.9871,
-    0.9453
-   ],
-   "singular_values": [
-    1.0223,
-    1.0046,
-    0.9649
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.675,
-   "strain_only_mm": 0.1006,
-   "rotation_axis_cos_depth": 0.579,
-   "along_depth_mm": 0.9872,
-   "in_plane_mm": 0.5814,
    "by_depth_third_mm": [
     1.2692,
     1.0953,
     1.1447
    ],
    "mean_L_mm": 1.0853,
-   "rotation_L_deg": 9.733,
    "by_depth_third_L_mm": [
     1.2465,
     0.9812,
@@ -397,35 +287,13 @@
   "p95_mm": 8.5323,
   "max_mm": 8.9262,
   "rotation_deg": 12.694,
-  "rotation_axis": [
-   0.417,
-   0.883,
-   0.214
-  ],
-  "centroid_mm": 7.025,
-  "scales": [
-   1.2941,
-   0.9806,
-   0.9563
-  ],
-  "singular_values": [
-   1.2478,
-   1.0259,
-   0.9691
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.9273,
-  "strain_only_mm": 0.7845,
-  "rotation_axis_cos_depth": 0.726,
-  "along_depth_mm": 3.647,
-  "in_plane_mm": 6.0896,
   "by_depth_third_mm": [
    7.0278,
    7.0772,
    7.3437
   ],
   "mean_L_mm": 7.0153,
-  "rotation_L_deg": 12.411,
   "by_depth_third_L_mm": [
    7.0272,
    6.9488,
@@ -466,35 +334,13 @@
    "p95_mm": 1.8311,
    "max_mm": 2.4468,
    "rotation_deg": 10.219,
-   "rotation_axis": [
-    -0.022,
-    0.727,
-    0.686
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0369,
-    0.9871,
-    0.9453
-   ],
-   "singular_values": [
-    1.0223,
-    1.0046,
-    0.9649
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.675,
-   "strain_only_mm": 0.1006,
-   "rotation_axis_cos_depth": 0.579,
-   "along_depth_mm": 0.9872,
-   "in_plane_mm": 0.5814,
    "by_depth_third_mm": [
     1.2692,
     1.0953,
     1.1447
    ],
    "mean_L_mm": 1.0853,
-   "rotation_L_deg": 9.733,
    "by_depth_third_L_mm": [
     1.2465,
     0.9812,
@@ -549,35 +395,13 @@
   "p95_mm": 13.9951,
   "max_mm": 17.7968,
   "rotation_deg": 37.05,
-  "rotation_axis": [
-   0.037,
-   -0.028,
-   -0.999
-  ],
-  "centroid_mm": 9.1062,
-  "scales": [
-   1.8748,
-   1.077,
-   0.9073
-  ],
-  "singular_values": [
-   1.9141,
-   1.1083,
-   0.5835
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 2.1503,
-  "strain_only_mm": 2.9144,
-  "rotation_axis_cos_depth": 0.149,
-  "along_depth_mm": 4.9431,
-  "in_plane_mm": 8.0503,
   "by_depth_third_mm": [
    11.3468,
    8.778,
    6.6875
   ],
   "mean_L_mm": 9.4086,
-  "rotation_L_deg": 37.486,
   "by_depth_third_L_mm": [
    11.3429,
    8.6427,
@@ -618,35 +442,13 @@
    "p95_mm": 1.8311,
    "max_mm": 2.4468,
    "rotation_deg": 10.219,
-   "rotation_axis": [
-    -0.022,
-    0.727,
-    0.686
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0369,
-    0.9871,
-    0.9453
-   ],
-   "singular_values": [
-    1.0223,
-    1.0046,
-    0.9649
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.675,
-   "strain_only_mm": 0.1006,
-   "rotation_axis_cos_depth": 0.579,
-   "along_depth_mm": 0.9872,
-   "in_plane_mm": 0.5814,
    "by_depth_third_mm": [
     1.2692,
     1.0953,
     1.1447
    ],
    "mean_L_mm": 1.0853,
-   "rotation_L_deg": 9.733,
    "by_depth_third_L_mm": [
     1.2465,
     0.9812,
@@ -701,35 +503,13 @@
   "p95_mm": 8.826,
   "max_mm": 9.4887,
   "rotation_deg": 14.177,
-  "rotation_axis": [
-   0.148,
-   0.532,
-   0.834
-  ],
-  "centroid_mm": 7.1244,
-  "scales": [
-   1.1618,
-   0.8989,
-   0.7171
-  ],
-  "singular_values": [
-   1.1367,
-   1.0824,
-   0.4816
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.8826,
-  "strain_only_mm": 1.1688,
-  "rotation_axis_cos_depth": 0.33,
-  "along_depth_mm": 1.2116,
-  "in_plane_mm": 7.0659,
   "by_depth_third_mm": [
    8.2213,
    6.7791,
    5.6911
   ],
   "mean_L_mm": 7.2511,
-  "rotation_L_deg": 13.104,
   "by_depth_third_L_mm": [
    8.2001,
    6.8524,
@@ -770,35 +550,13 @@
    "p95_mm": 1.8311,
    "max_mm": 2.4468,
    "rotation_deg": 10.219,
-   "rotation_axis": [
-    -0.022,
-    0.727,
-    0.686
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0369,
-    0.9871,
-    0.9453
-   ],
-   "singular_values": [
-    1.0223,
-    1.0046,
-    0.9649
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.675,
-   "strain_only_mm": 0.1006,
-   "rotation_axis_cos_depth": 0.579,
-   "along_depth_mm": 0.9872,
-   "in_plane_mm": 0.5814,
    "by_depth_third_mm": [
     1.2692,
     1.0953,
     1.1447
    ],
    "mean_L_mm": 1.0853,
-   "rotation_L_deg": 9.733,
    "by_depth_third_L_mm": [
     1.2465,
     0.9812,
@@ -853,35 +611,13 @@
   "p95_mm": 22.9766,
   "max_mm": 28.3614,
   "rotation_deg": 166.08,
-  "rotation_axis": [
-   -0.015,
-   -0.969,
-   -0.247
-  ],
-  "centroid_mm": 15.7248,
-  "scales": [
-   0.9219,
-   0.8771,
-   0.8405
-  ],
-  "singular_values": [
-   0.9083,
-   0.8928,
-   0.8584
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 8.4298,
-  "strain_only_mm": 0.5506,
-  "rotation_axis_cos_depth": 0.884,
-  "along_depth_mm": 8.6593,
-  "in_plane_mm": 14.5337,
   "by_depth_third_mm": [
    17.0598,
    17.5562,
    19.3868
   ],
   "mean_L_mm": 17.6283,
-  "rotation_L_deg": 166.338,
   "by_depth_third_L_mm": [
    17.0242,
    17.4855,
@@ -922,35 +658,13 @@
    "p95_mm": 1.8311,
    "max_mm": 2.4468,
    "rotation_deg": 10.219,
-   "rotation_axis": [
-    -0.022,
-    0.727,
-    0.686
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0369,
-    0.9871,
-    0.9453
-   ],
-   "singular_values": [
-    1.0223,
-    1.0046,
-    0.9649
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.675,
-   "strain_only_mm": 0.1006,
-   "rotation_axis_cos_depth": 0.579,
-   "along_depth_mm": 0.9872,
-   "in_plane_mm": 0.5814,
    "by_depth_third_mm": [
     1.2692,
     1.0953,
     1.1447
    ],
    "mean_L_mm": 1.0853,
-   "rotation_L_deg": 9.733,
    "by_depth_third_L_mm": [
     1.2465,
     0.9812,
@@ -1005,35 +719,13 @@
   "p95_mm": 13.3587,
   "max_mm": 14.5751,
   "rotation_deg": 15.511,
-  "rotation_axis": [
-   0.153,
-   0.375,
-   0.914
-  ],
-  "centroid_mm": 11.291,
-  "scales": [
-   0.8161,
-   1.0434,
-   0.5563
-  ],
-  "singular_values": [
-   1.1197,
-   0.7452,
-   0.5328
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.936,
-  "strain_only_mm": 1.3648,
-  "rotation_axis_cos_depth": 0.163,
-  "along_depth_mm": 11.1647,
-  "in_plane_mm": 1.9787,
   "by_depth_third_mm": [
    10.3334,
    11.7227,
    13.0058
   ],
   "mean_L_mm": 11.4658,
-  "rotation_L_deg": 14.693,
   "by_depth_third_L_mm": [
    10.3599,
    11.8644,
@@ -1074,35 +766,13 @@
    "p95_mm": 1.8311,
    "max_mm": 2.4468,
    "rotation_deg": 10.219,
-   "rotation_axis": [
-    -0.022,
-    0.727,
-    0.686
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0369,
-    0.9871,
-    0.9453
-   ],
-   "singular_values": [
-    1.0223,
-    1.0046,
-    0.9649
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.675,
-   "strain_only_mm": 0.1006,
-   "rotation_axis_cos_depth": 0.579,
-   "along_depth_mm": 0.9872,
-   "in_plane_mm": 0.5814,
    "by_depth_third_mm": [
     1.2692,
     1.0953,
     1.1447
    ],
    "mean_L_mm": 1.0853,
-   "rotation_L_deg": 9.733,
    "by_depth_third_L_mm": [
     1.2465,
     0.9812,
@@ -1157,35 +827,13 @@
   "p95_mm": 5.6827,
   "max_mm": 8.6805,
   "rotation_deg": 24.042,
-  "rotation_axis": [
-   -0.148,
-   0.945,
-   0.293
-  ],
-  "centroid_mm": 1.3087,
-  "scales": [
-   1.2412,
-   1.2271,
-   1.6181
-  ],
-  "singular_values": [
-   1.8561,
-   1.2062,
-   1.0189
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 1.7509,
-  "strain_only_mm": 2.0263,
-  "rotation_axis_cos_depth": 0.885,
-  "along_depth_mm": 1.1803,
-  "in_plane_mm": 2.7414,
   "by_depth_third_mm": [
    3.1474,
    2.503,
    3.9739
   ],
   "mean_L_mm": 3.0302,
-  "rotation_L_deg": 23.836,
   "by_depth_third_L_mm": [
    3.1716,
    2.4985,
@@ -1226,35 +874,13 @@
    "p95_mm": 1.7877,
    "max_mm": 2.4105,
    "rotation_deg": 10.308,
-   "rotation_axis": [
-    0.309,
-    0.361,
-    0.88
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0399,
-    0.9861,
-    0.9447
-   ],
-   "singular_values": [
-    1.0221,
-    1.0061,
-    0.9648
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.6322,
-   "strain_only_mm": 0.1012,
-   "rotation_axis_cos_depth": 0.124,
-   "along_depth_mm": 0.5833,
-   "in_plane_mm": 0.9032,
    "by_depth_third_mm": [
     1.4954,
     0.9603,
     0.6794
    ],
    "mean_L_mm": 1.1397,
-   "rotation_L_deg": 9.748,
    "by_depth_third_L_mm": [
     1.4824,
     0.9799,
@@ -1309,35 +935,13 @@
   "p95_mm": 22.1004,
   "max_mm": 23.6997,
   "rotation_deg": 34.644,
-  "rotation_axis": [
-   0.555,
-   -0.441,
-   -0.705
-  ],
-  "centroid_mm": 19.7664,
-  "scales": [
-   1.0268,
-   0.9889,
-   0.9464
-  ],
-  "singular_values": [
-   1.0243,
-   0.9968,
-   0.9639
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 2.1378,
-  "strain_only_mm": 0.1064,
-  "rotation_axis_cos_depth": 0.407,
-  "along_depth_mm": 16.8199,
-  "in_plane_mm": 10.4056,
   "by_depth_third_mm": [
    20.4684,
    19.573,
    19.0465
   ],
   "mean_L_mm": 19.7526,
-  "rotation_L_deg": 35.13,
   "by_depth_third_L_mm": [
    20.4527,
    19.4221,
@@ -1378,35 +982,13 @@
    "p95_mm": 1.7877,
    "max_mm": 2.4105,
    "rotation_deg": 10.308,
-   "rotation_axis": [
-    0.309,
-    0.361,
-    0.88
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0399,
-    0.9861,
-    0.9447
-   ],
-   "singular_values": [
-    1.0221,
-    1.0061,
-    0.9648
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.6322,
-   "strain_only_mm": 0.1012,
-   "rotation_axis_cos_depth": 0.124,
-   "along_depth_mm": 0.5833,
-   "in_plane_mm": 0.9032,
    "by_depth_third_mm": [
     1.4954,
     0.9603,
     0.6794
    ],
    "mean_L_mm": 1.1397,
-   "rotation_L_deg": 9.748,
    "by_depth_third_L_mm": [
     1.4824,
     0.9799,
@@ -1461,35 +1043,13 @@
   "p95_mm": 7.4024,
   "max_mm": 9.5495,
   "rotation_deg": 8.589,
-  "rotation_axis": [
-   -0.186,
-   0.292,
-   -0.938
-  ],
-  "centroid_mm": 4.3361,
-  "scales": [
-   1.411,
-   1.0996,
-   1.2579
-  ],
-  "singular_values": [
-   1.6494,
-   1.1992,
-   0.8744
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.5297,
-  "strain_only_mm": 1.7865,
-  "rotation_axis_cos_depth": 0.49,
-  "along_depth_mm": 3.3339,
-  "in_plane_mm": 3.0709,
   "by_depth_third_mm": [
    3.7641,
    4.8957,
    5.987
   ],
   "mean_L_mm": 4.4919,
-  "rotation_L_deg": 9.37,
   "by_depth_third_L_mm": [
    3.7406,
    4.743,
@@ -1530,35 +1090,13 @@
    "p95_mm": 1.7877,
    "max_mm": 2.4105,
    "rotation_deg": 10.308,
-   "rotation_axis": [
-    0.309,
-    0.361,
-    0.88
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0399,
-    0.9861,
-    0.9447
-   ],
-   "singular_values": [
-    1.0221,
-    1.0061,
-    0.9648
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.6322,
-   "strain_only_mm": 0.1012,
-   "rotation_axis_cos_depth": 0.124,
-   "along_depth_mm": 0.5833,
-   "in_plane_mm": 0.9032,
    "by_depth_third_mm": [
     1.4954,
     0.9603,
     0.6794
    ],
    "mean_L_mm": 1.1397,
-   "rotation_L_deg": 9.748,
    "by_depth_third_L_mm": [
     1.4824,
     0.9799,
@@ -1613,35 +1151,13 @@
   "p95_mm": 1.2145,
   "max_mm": 1.5794,
   "rotation_deg": 7.353,
-  "rotation_axis": [
-   0.093,
-   0.547,
-   0.832
-  ],
-  "centroid_mm": 0.6389,
-  "scales": [
-   1.063,
-   1.0101,
-   0.9629
-  ],
-  "singular_values": [
-   1.0465,
-   1.0237,
-   0.988
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.459,
-  "strain_only_mm": 0.1484,
-  "rotation_axis_cos_depth": 0.355,
-  "along_depth_mm": 0.4609,
-  "in_plane_mm": 0.5675,
   "by_depth_third_mm": [
    0.6699,
    0.7949,
    1.0934
   ],
   "mean_L_mm": 0.8498,
-  "rotation_L_deg": 6.8,
   "by_depth_third_L_mm": [
    0.7094,
    0.8666,
@@ -1682,35 +1198,13 @@
    "p95_mm": 1.7877,
    "max_mm": 2.4105,
    "rotation_deg": 10.308,
-   "rotation_axis": [
-    0.309,
-    0.361,
-    0.88
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0399,
-    0.9861,
-    0.9447
-   ],
-   "singular_values": [
-    1.0221,
-    1.0061,
-    0.9648
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.6322,
-   "strain_only_mm": 0.1012,
-   "rotation_axis_cos_depth": 0.124,
-   "along_depth_mm": 0.5833,
-   "in_plane_mm": 0.9032,
    "by_depth_third_mm": [
     1.4954,
     0.9603,
     0.6794
    ],
    "mean_L_mm": 1.1397,
-   "rotation_L_deg": 9.748,
    "by_depth_third_L_mm": [
     1.4824,
     0.9799,
@@ -1765,35 +1259,13 @@
   "p95_mm": 18.8587,
   "max_mm": 24.2143,
   "rotation_deg": 37.16,
-  "rotation_axis": [
-   -0.157,
-   -0.25,
-   -0.955
-  ],
-  "centroid_mm": 10.9657,
-  "scales": [
-   2.2108,
-   1.328,
-   0.8391
-  ],
-  "singular_values": [
-   2.2608,
-   1.1895,
-   0.7519
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 2.1803,
-  "strain_only_mm": 3.7837,
-  "rotation_axis_cos_depth": 0.034,
-  "along_depth_mm": 7.6886,
-  "in_plane_mm": 8.1894,
   "by_depth_third_mm": [
    12.1394,
    11.1624,
    10.1588
   ],
   "mean_L_mm": 11.2896,
-  "rotation_L_deg": 38.357,
   "by_depth_third_L_mm": [
    12.1242,
    11.0117,
@@ -1834,35 +1306,13 @@
    "p95_mm": 1.7877,
    "max_mm": 2.4105,
    "rotation_deg": 10.308,
-   "rotation_axis": [
-    0.309,
-    0.361,
-    0.88
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0399,
-    0.9861,
-    0.9447
-   ],
-   "singular_values": [
-    1.0221,
-    1.0061,
-    0.9648
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.6322,
-   "strain_only_mm": 0.1012,
-   "rotation_axis_cos_depth": 0.124,
-   "along_depth_mm": 0.5833,
-   "in_plane_mm": 0.9032,
    "by_depth_third_mm": [
     1.4954,
     0.9603,
     0.6794
    ],
    "mean_L_mm": 1.1397,
-   "rotation_L_deg": 9.748,
    "by_depth_third_L_mm": [
     1.4824,
     0.9799,
@@ -1917,35 +1367,13 @@
   "p95_mm": 7.7915,
   "max_mm": 9.0105,
   "rotation_deg": 20.991,
-  "rotation_axis": [
-   0.298,
-   0.222,
-   0.928
-  ],
-  "centroid_mm": 5.6767,
-  "scales": [
-   1.0426,
-   0.8587,
-   0.9924
-  ],
-  "singular_values": [
-   1.2191,
-   1.0091,
-   0.6215
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 1.2619,
-  "strain_only_mm": 1.0718,
-  "rotation_axis_cos_depth": 0.017,
-  "along_depth_mm": 2.9161,
-  "in_plane_mm": 4.8795,
   "by_depth_third_mm": [
    6.8609,
    5.3065,
    4.1741
   ],
   "mean_L_mm": 5.7567,
-  "rotation_L_deg": 20.346,
   "by_depth_third_L_mm": [
    6.8397,
    5.3072,
@@ -1986,35 +1414,13 @@
    "p95_mm": 1.7877,
    "max_mm": 2.4105,
    "rotation_deg": 10.308,
-   "rotation_axis": [
-    0.309,
-    0.361,
-    0.88
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0399,
-    0.9861,
-    0.9447
-   ],
-   "singular_values": [
-    1.0221,
-    1.0061,
-    0.9648
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.6322,
-   "strain_only_mm": 0.1012,
-   "rotation_axis_cos_depth": 0.124,
-   "along_depth_mm": 0.5833,
-   "in_plane_mm": 0.9032,
    "by_depth_third_mm": [
     1.4954,
     0.9603,
     0.6794
    ],
    "mean_L_mm": 1.1397,
-   "rotation_L_deg": 9.748,
    "by_depth_third_L_mm": [
     1.4824,
     0.9799,
@@ -2069,35 +1475,13 @@
   "p95_mm": 26.0443,
   "max_mm": 31.8255,
   "rotation_deg": 124.136,
-  "rotation_axis": [
-   -0.733,
-   0.388,
-   0.558
-  ],
-  "centroid_mm": 16.8413,
-  "scales": [
-   1.2414,
-   1.1758,
-   1.1264
-  ],
-  "singular_values": [
-   1.2188,
-   1.2008,
-   1.1506
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 6.4401,
-  "strain_only_mm": 0.958,
-  "rotation_axis_cos_depth": 0.419,
-  "along_depth_mm": 12.1689,
-  "in_plane_mm": 12.6112,
   "by_depth_third_mm": [
    14.7706,
    19.0946,
    23.1495
   ],
   "mean_L_mm": 17.9948,
-  "rotation_L_deg": 123.748,
   "by_depth_third_L_mm": [
    14.7755,
    19.1147,
@@ -2138,35 +1522,13 @@
    "p95_mm": 1.7877,
    "max_mm": 2.4105,
    "rotation_deg": 10.308,
-   "rotation_axis": [
-    0.309,
-    0.361,
-    0.88
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0399,
-    0.9861,
-    0.9447
-   ],
-   "singular_values": [
-    1.0221,
-    1.0061,
-    0.9648
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.6322,
-   "strain_only_mm": 0.1012,
-   "rotation_axis_cos_depth": 0.124,
-   "along_depth_mm": 0.5833,
-   "in_plane_mm": 0.9032,
    "by_depth_third_mm": [
     1.4954,
     0.9603,
     0.6794
    ],
    "mean_L_mm": 1.1397,
-   "rotation_L_deg": 9.748,
    "by_depth_third_L_mm": [
     1.4824,
     0.9799,
@@ -2221,35 +1583,13 @@
   "p95_mm": 11.9367,
   "max_mm": 13.0727,
   "rotation_deg": 17.761,
-  "rotation_axis": [
-   0.168,
-   0.271,
-   0.948
-  ],
-  "centroid_mm": 9.6926,
-  "scales": [
-   0.7948,
-   0.9823,
-   0.5245
-  ],
-  "singular_values": [
-   1.0317,
-   0.7542,
-   0.5115
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 1.059,
-  "strain_only_mm": 1.3086,
-  "rotation_axis_cos_depth": 0.054,
-  "along_depth_mm": 9.6148,
-  "in_plane_mm": 1.5247,
   "by_depth_third_mm": [
    8.6423,
    10.1552,
    11.5449
   ],
   "mean_L_mm": 9.8643,
-  "rotation_L_deg": 16.88,
   "by_depth_third_L_mm": [
    8.6672,
    10.2973,
@@ -2290,35 +1630,13 @@
    "p95_mm": 1.7877,
    "max_mm": 2.4105,
    "rotation_deg": 10.308,
-   "rotation_axis": [
-    0.309,
-    0.361,
-    0.88
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0399,
-    0.9861,
-    0.9447
-   ],
-   "singular_values": [
-    1.0221,
-    1.0061,
-    0.9648
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.6322,
-   "strain_only_mm": 0.1012,
-   "rotation_axis_cos_depth": 0.124,
-   "along_depth_mm": 0.5833,
-   "in_plane_mm": 0.9032,
    "by_depth_third_mm": [
     1.4954,
     0.9603,
     0.6794
    ],
    "mean_L_mm": 1.1397,
-   "rotation_L_deg": 9.748,
    "by_depth_third_L_mm": [
     1.4824,
     0.9799,
@@ -2373,35 +1691,13 @@
   "p95_mm": 5.7306,
   "max_mm": 8.0901,
   "rotation_deg": 18.843,
-  "rotation_axis": [
-   -0.193,
-   0.829,
-   0.525
-  ],
-  "centroid_mm": 2.0043,
-  "scales": [
-   1.2857,
-   1.2254,
-   1.8158
-  ],
-  "singular_values": [
-   2.0195,
-   1.2943,
-   1.0231
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 1.3015,
-  "strain_only_mm": 2.4228,
-  "rotation_axis_cos_depth": 0.741,
-  "along_depth_mm": 1.7918,
-  "in_plane_mm": 2.6849,
   "by_depth_third_mm": [
    4.021,
    2.4393,
    3.9067
   ],
   "mean_L_mm": 3.3941,
-  "rotation_L_deg": 18.492,
   "by_depth_third_L_mm": [
    4.0506,
    2.4794,
@@ -2442,35 +1738,13 @@
    "p95_mm": 1.9164,
    "max_mm": 2.3898,
    "rotation_deg": 9.953,
-   "rotation_axis": [
-    0.502,
-    -0.836,
-    -0.222
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0391,
-    0.9783,
-    0.9538
-   ],
-   "singular_values": [
-    1.0245,
-    1.0024,
-    0.967
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7165,
-   "strain_only_mm": 0.0994,
-   "rotation_axis_cos_depth": 0.865,
-   "along_depth_mm": 0.7926,
-   "in_plane_mm": 0.8608,
    "by_depth_third_mm": [
     1.1865,
     1.1996,
     1.1678
    ],
    "mean_L_mm": 1.2454,
-   "rotation_L_deg": 10.202,
    "by_depth_third_L_mm": [
     1.2018,
     1.2705,
@@ -2525,35 +1799,13 @@
   "p95_mm": 16.4913,
   "max_mm": 19.2262,
   "rotation_deg": 167.459,
-  "rotation_axis": [
-   -0.431,
-   0.642,
-   0.634
-  ],
-  "centroid_mm": 11.3836,
-  "scales": [
-   0.3317,
-   0.1656,
-   0.1866
-  ],
-  "singular_values": [
-   0.3275,
-   0.2068,
-   0.1255
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 7.4581,
-  "strain_only_mm": 3.7805,
-  "rotation_axis_cos_depth": 0.589,
-  "along_depth_mm": 11.1049,
-  "in_plane_mm": 4.8987,
   "by_depth_third_mm": [
    10.5429,
    13.0628,
    15.3924
   ],
   "mean_L_mm": 12.4872,
-  "rotation_L_deg": 167.223,
   "by_depth_third_L_mm": [
    10.5544,
    13.1717,
@@ -2594,35 +1846,13 @@
    "p95_mm": 1.9164,
    "max_mm": 2.3898,
    "rotation_deg": 9.953,
-   "rotation_axis": [
-    0.502,
-    -0.836,
-    -0.222
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0391,
-    0.9783,
-    0.9538
-   ],
-   "singular_values": [
-    1.0245,
-    1.0024,
-    0.967
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7165,
-   "strain_only_mm": 0.0994,
-   "rotation_axis_cos_depth": 0.865,
-   "along_depth_mm": 0.7926,
-   "in_plane_mm": 0.8608,
    "by_depth_third_mm": [
     1.1865,
     1.1996,
     1.1678
    ],
    "mean_L_mm": 1.2454,
-   "rotation_L_deg": 10.202,
    "by_depth_third_L_mm": [
     1.2018,
     1.2705,
@@ -2677,35 +1907,13 @@
   "p95_mm": 7.6825,
   "max_mm": 10.6842,
   "rotation_deg": 4.386,
-  "rotation_axis": [
-   0.112,
-   0.643,
-   0.758
-  ],
-  "centroid_mm": 3.2802,
-  "scales": [
-   1.5687,
-   1.1583,
-   1.4411
-  ],
-  "singular_values": [
-   1.974,
-   1.2148,
-   0.8484
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.2822,
-  "strain_only_mm": 2.5326,
-  "rotation_axis_cos_depth": 0.457,
-  "along_depth_mm": 1.8983,
-  "in_plane_mm": 3.3881,
   "by_depth_third_mm": [
    2.667,
    4.287,
    6.0863
   ],
   "mean_L_mm": 3.8178,
-  "rotation_L_deg": 3.612,
   "by_depth_third_L_mm": [
    2.646,
    4.1583,
@@ -2746,35 +1954,13 @@
    "p95_mm": 1.9164,
    "max_mm": 2.3898,
    "rotation_deg": 9.953,
-   "rotation_axis": [
-    0.502,
-    -0.836,
-    -0.222
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0391,
-    0.9783,
-    0.9538
-   ],
-   "singular_values": [
-    1.0245,
-    1.0024,
-    0.967
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7165,
-   "strain_only_mm": 0.0994,
-   "rotation_axis_cos_depth": 0.865,
-   "along_depth_mm": 0.7926,
-   "in_plane_mm": 0.8608,
    "by_depth_third_mm": [
     1.1865,
     1.1996,
     1.1678
    ],
    "mean_L_mm": 1.2454,
-   "rotation_L_deg": 10.202,
    "by_depth_third_L_mm": [
     1.2018,
     1.2705,
@@ -2829,35 +2015,13 @@
   "p95_mm": 0.947,
   "max_mm": 1.207,
   "rotation_deg": 1.571,
-  "rotation_axis": [
-   -0.961,
-   -0.16,
-   0.227
-  ],
-  "centroid_mm": 0.5452,
-  "scales": [
-   1.0918,
-   0.9935,
-   1.0336
-  ],
-  "singular_values": [
-   1.1049,
-   1.0454,
-   0.9939
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.1043,
-  "strain_only_mm": 0.2858,
-  "rotation_axis_cos_depth": 0.002,
-  "along_depth_mm": 0.2373,
-  "in_plane_mm": 0.555,
   "by_depth_third_mm": [
    0.4744,
    0.6589,
    0.8607
   ],
   "mean_L_mm": 0.5449,
-  "rotation_L_deg": 1.544,
   "by_depth_third_L_mm": [
    0.4778,
    0.5576,
@@ -2898,35 +2062,13 @@
    "p95_mm": 1.9164,
    "max_mm": 2.3898,
    "rotation_deg": 9.953,
-   "rotation_axis": [
-    0.502,
-    -0.836,
-    -0.222
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0391,
-    0.9783,
-    0.9538
-   ],
-   "singular_values": [
-    1.0245,
-    1.0024,
-    0.967
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7165,
-   "strain_only_mm": 0.0994,
-   "rotation_axis_cos_depth": 0.865,
-   "along_depth_mm": 0.7926,
-   "in_plane_mm": 0.8608,
    "by_depth_third_mm": [
     1.1865,
     1.1996,
     1.1678
    ],
    "mean_L_mm": 1.2454,
-   "rotation_L_deg": 10.202,
    "by_depth_third_L_mm": [
     1.2018,
     1.2705,
@@ -2981,35 +2123,13 @@
   "p95_mm": 22.6727,
   "max_mm": 25.0135,
   "rotation_deg": 39.62,
-  "rotation_axis": [
-   0.605,
-   0.733,
-   -0.312
-  ],
-  "centroid_mm": 16.3806,
-  "scales": [
-   1.9075,
-   2.0161,
-   1.0024
-  ],
-  "singular_values": [
-   2.4285,
-   1.4862,
-   0.8158
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 2.755,
-  "strain_only_mm": 4.1405,
-  "rotation_axis_cos_depth": 0.64,
-  "along_depth_mm": 6.8289,
-  "in_plane_mm": 15.3856,
   "by_depth_third_mm": [
    16.2509,
    16.9015,
    18.665
   ],
   "mean_L_mm": 16.8593,
-  "rotation_L_deg": 39.641,
   "by_depth_third_L_mm": [
    16.2497,
    16.7748,
@@ -3050,35 +2170,13 @@
    "p95_mm": 1.9164,
    "max_mm": 2.3898,
    "rotation_deg": 9.953,
-   "rotation_axis": [
-    0.502,
-    -0.836,
-    -0.222
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0391,
-    0.9783,
-    0.9538
-   ],
-   "singular_values": [
-    1.0245,
-    1.0024,
-    0.967
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7165,
-   "strain_only_mm": 0.0994,
-   "rotation_axis_cos_depth": 0.865,
-   "along_depth_mm": 0.7926,
-   "in_plane_mm": 0.8608,
    "by_depth_third_mm": [
     1.1865,
     1.1996,
     1.1678
    ],
    "mean_L_mm": 1.2454,
-   "rotation_L_deg": 10.202,
    "by_depth_third_L_mm": [
     1.2018,
     1.2705,
@@ -3133,35 +2231,13 @@
   "p95_mm": 8.0167,
   "max_mm": 9.0275,
   "rotation_deg": 13.26,
-  "rotation_axis": [
-   0.05,
-   0.321,
-   0.946
-  ],
-  "centroid_mm": 5.8971,
-  "scales": [
-   0.7171,
-   0.8676,
-   0.9032
-  ],
-  "singular_values": [
-   1.2323,
-   0.6454,
-   0.5226
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.791,
-  "strain_only_mm": 1.7456,
-  "rotation_axis_cos_depth": 0.126,
-  "along_depth_mm": 1.0348,
-  "in_plane_mm": 5.9482,
   "by_depth_third_mm": [
    7.1935,
    5.6226,
    4.2891
   ],
   "mean_L_mm": 6.0894,
-  "rotation_L_deg": 12.269,
   "by_depth_third_L_mm": [
    7.1674,
    5.6804,
@@ -3202,35 +2278,13 @@
    "p95_mm": 1.9164,
    "max_mm": 2.3898,
    "rotation_deg": 9.953,
-   "rotation_axis": [
-    0.502,
-    -0.836,
-    -0.222
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0391,
-    0.9783,
-    0.9538
-   ],
-   "singular_values": [
-    1.0245,
-    1.0024,
-    0.967
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7165,
-   "strain_only_mm": 0.0994,
-   "rotation_axis_cos_depth": 0.865,
-   "along_depth_mm": 0.7926,
-   "in_plane_mm": 0.8608,
    "by_depth_third_mm": [
     1.1865,
     1.1996,
     1.1678
    ],
    "mean_L_mm": 1.2454,
-   "rotation_L_deg": 10.202,
    "by_depth_third_L_mm": [
     1.2018,
     1.2705,
@@ -3285,35 +2339,13 @@
   "p95_mm": 20.9055,
   "max_mm": 23.8568,
   "rotation_deg": 127.669,
-  "rotation_axis": [
-   0.135,
-   0.982,
-   0.131
-  ],
-  "centroid_mm": 14.1182,
-  "scales": [
-   1.1859,
-   1.1128,
-   1.0886
-  ],
-  "singular_values": [
-   1.1699,
-   1.1419,
-   1.1013
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 7.7133,
-  "strain_only_mm": 0.6938,
-  "rotation_axis_cos_depth": 0.894,
-  "along_depth_mm": 11.6848,
-  "in_plane_mm": 10.7373,
   "by_depth_third_mm": [
    16.4207,
    16.4464,
    16.9714
   ],
   "mean_L_mm": 16.4808,
-  "rotation_L_deg": 127.482,
   "by_depth_third_L_mm": [
    16.3878,
    16.3835,
@@ -3354,35 +2386,13 @@
    "p95_mm": 1.9164,
    "max_mm": 2.3898,
    "rotation_deg": 9.953,
-   "rotation_axis": [
-    0.502,
-    -0.836,
-    -0.222
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0391,
-    0.9783,
-    0.9538
-   ],
-   "singular_values": [
-    1.0245,
-    1.0024,
-    0.967
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7165,
-   "strain_only_mm": 0.0994,
-   "rotation_axis_cos_depth": 0.865,
-   "along_depth_mm": 0.7926,
-   "in_plane_mm": 0.8608,
    "by_depth_third_mm": [
     1.1865,
     1.1996,
     1.1678
    ],
    "mean_L_mm": 1.2454,
-   "rotation_L_deg": 10.202,
    "by_depth_third_L_mm": [
     1.2018,
     1.2705,
@@ -3437,35 +2447,13 @@
   "p95_mm": 13.7781,
   "max_mm": 14.6712,
   "rotation_deg": 7.365,
-  "rotation_axis": [
-   0.726,
-   -0.678,
-   -0.113
-  ],
-  "centroid_mm": 11.9368,
-  "scales": [
-   0.8184,
-   0.9306,
-   0.447
-  ],
-  "singular_values": [
-   1.0052,
-   0.7481,
-   0.4194
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.5187,
-  "strain_only_mm": 1.4518,
-  "rotation_axis_cos_depth": 0.778,
-  "along_depth_mm": 11.1541,
-  "in_plane_mm": 4.3452,
   "by_depth_third_mm": [
    10.9933,
    12.3769,
    13.5479
   ],
   "mean_L_mm": 12.0938,
-  "rotation_L_deg": 7.63,
   "by_depth_third_L_mm": [
    11.0232,
    12.5019,
@@ -3506,35 +2494,13 @@
    "p95_mm": 1.9164,
    "max_mm": 2.3898,
    "rotation_deg": 9.953,
-   "rotation_axis": [
-    0.502,
-    -0.836,
-    -0.222
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0391,
-    0.9783,
-    0.9538
-   ],
-   "singular_values": [
-    1.0245,
-    1.0024,
-    0.967
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7165,
-   "strain_only_mm": 0.0994,
-   "rotation_axis_cos_depth": 0.865,
-   "along_depth_mm": 0.7926,
-   "in_plane_mm": 0.8608,
    "by_depth_third_mm": [
     1.1865,
     1.1996,
     1.1678
    ],
    "mean_L_mm": 1.2454,
-   "rotation_L_deg": 10.202,
    "by_depth_third_L_mm": [
     1.2018,
     1.2705,
@@ -3589,35 +2555,13 @@
   "p95_mm": 5.5171,
   "max_mm": 8.4474,
   "rotation_deg": 22.051,
-  "rotation_axis": [
-   -0.213,
-   0.924,
-   0.319
-  ],
-  "centroid_mm": 1.4057,
-  "scales": [
-   1.2438,
-   1.2011,
-   1.6327
-  ],
-  "singular_values": [
-   1.8417,
-   1.2185,
-   1.0263
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 1.5956,
-  "strain_only_mm": 1.9913,
-  "rotation_axis_cos_depth": 0.873,
-  "along_depth_mm": 1.1779,
-  "in_plane_mm": 2.5832,
   "by_depth_third_mm": [
    2.7296,
    2.4797,
    4.2924
   ],
   "mean_L_mm": 2.8777,
-  "rotation_L_deg": 21.805,
   "by_depth_third_L_mm": [
    2.7528,
    2.4306,
@@ -3658,35 +2602,13 @@
    "p95_mm": 1.5732,
    "max_mm": 2.0855,
    "rotation_deg": 9.881,
-   "rotation_axis": [
-    0.873,
-    -0.038,
-    -0.487
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0408,
-    0.9736,
-    0.9542
-   ],
-   "singular_values": [
-    1.0244,
-    1.0014,
-    0.9655
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.626,
-   "strain_only_mm": 0.1014,
-   "rotation_axis_cos_depth": 0.124,
-   "along_depth_mm": 0.473,
-   "in_plane_mm": 1.0637,
    "by_depth_third_mm": [
     1.3047,
     1.1214,
     1.1219
    ],
    "mean_L_mm": 1.264,
-   "rotation_L_deg": 10.196,
    "by_depth_third_L_mm": [
     1.3017,
     1.2174,
@@ -3741,35 +2663,13 @@
   "p95_mm": 17.6122,
   "max_mm": 18.1451,
   "rotation_deg": 3.019,
-  "rotation_axis": [
-   -0.395,
-   0.808,
-   -0.437
-  ],
-  "centroid_mm": 16.9506,
-  "scales": [
-   0.8522,
-   0.8565,
-   0.7815
-  ],
-  "singular_values": [
-   0.9644,
-   0.7916,
-   0.7457
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.2204,
-  "strain_only_mm": 0.8876,
-  "rotation_axis_cos_depth": 0.937,
-  "along_depth_mm": 9.8246,
-  "in_plane_mm": 13.8308,
   "by_depth_third_mm": [
    17.0898,
    16.9022,
    16.8574
   ],
   "mean_L_mm": 16.8659,
-  "rotation_L_deg": 3.38,
   "by_depth_third_L_mm": [
    17.0809,
    16.7508,
@@ -3810,35 +2710,13 @@
    "p95_mm": 1.5732,
    "max_mm": 2.0855,
    "rotation_deg": 9.881,
-   "rotation_axis": [
-    0.873,
-    -0.038,
-    -0.487
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0408,
-    0.9736,
-    0.9542
-   ],
-   "singular_values": [
-    1.0244,
-    1.0014,
-    0.9655
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.626,
-   "strain_only_mm": 0.1014,
-   "rotation_axis_cos_depth": 0.124,
-   "along_depth_mm": 0.473,
-   "in_plane_mm": 1.0637,
    "by_depth_third_mm": [
     1.3047,
     1.1214,
     1.1219
    ],
    "mean_L_mm": 1.264,
-   "rotation_L_deg": 10.196,
    "by_depth_third_L_mm": [
     1.3017,
     1.2174,
@@ -3893,35 +2771,13 @@
   "p95_mm": 6.7019,
   "max_mm": 8.7732,
   "rotation_deg": 6.144,
-  "rotation_axis": [
-   0.152,
-   0.85,
-   -0.503
-  ],
-  "centroid_mm": 3.2557,
-  "scales": [
-   1.4152,
-   1.2405,
-   1.326
-  ],
-  "singular_values": [
-   1.7932,
-   1.2428,
-   0.8537
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.4443,
-  "strain_only_mm": 2.1346,
-  "rotation_axis_cos_depth": 0.88,
-  "along_depth_mm": 2.1565,
-  "in_plane_mm": 3.0225,
   "by_depth_third_mm": [
    2.7805,
    4.015,
    5.5727
   ],
   "mean_L_mm": 3.6649,
-  "rotation_L_deg": 6.693,
   "by_depth_third_L_mm": [
    2.7614,
    3.8796,
@@ -3962,35 +2818,13 @@
    "p95_mm": 1.5732,
    "max_mm": 2.0855,
    "rotation_deg": 9.881,
-   "rotation_axis": [
-    0.873,
-    -0.038,
-    -0.487
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0408,
-    0.9736,
-    0.9542
-   ],
-   "singular_values": [
-    1.0244,
-    1.0014,
-    0.9655
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.626,
-   "strain_only_mm": 0.1014,
-   "rotation_axis_cos_depth": 0.124,
-   "along_depth_mm": 0.473,
-   "in_plane_mm": 1.0637,
    "by_depth_third_mm": [
     1.3047,
     1.1214,
     1.1219
    ],
    "mean_L_mm": 1.264,
-   "rotation_L_deg": 10.196,
    "by_depth_third_L_mm": [
     1.3017,
     1.2174,
@@ -4045,35 +2879,13 @@
   "p95_mm": 1.2783,
   "max_mm": 1.5407,
   "rotation_deg": 3.803,
-  "rotation_axis": [
-   0.121,
-   0.923,
-   -0.364
-  ],
-  "centroid_mm": 0.8054,
-  "scales": [
-   1.0777,
-   1.001,
-   0.9236
-  ],
-  "singular_values": [
-   1.0625,
-   1.0355,
-   0.9245
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2824,
-  "strain_only_mm": 0.2671,
-  "rotation_axis_cos_depth": 0.931,
-  "along_depth_mm": 0.28,
-  "in_plane_mm": 0.8116,
   "by_depth_third_mm": [
    0.8044,
    0.8802,
    1.0307
   ],
   "mean_L_mm": 0.8097,
-  "rotation_L_deg": 4.012,
   "by_depth_third_L_mm": [
    0.7956,
    0.7912,
@@ -4114,35 +2926,13 @@
    "p95_mm": 1.5732,
    "max_mm": 2.0855,
    "rotation_deg": 9.881,
-   "rotation_axis": [
-    0.873,
-    -0.038,
-    -0.487
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0408,
-    0.9736,
-    0.9542
-   ],
-   "singular_values": [
-    1.0244,
-    1.0014,
-    0.9655
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.626,
-   "strain_only_mm": 0.1014,
-   "rotation_axis_cos_depth": 0.124,
-   "along_depth_mm": 0.473,
-   "in_plane_mm": 1.0637,
    "by_depth_third_mm": [
     1.3047,
     1.1214,
     1.1219
    ],
    "mean_L_mm": 1.264,
-   "rotation_L_deg": 10.196,
    "by_depth_third_L_mm": [
     1.3017,
     1.2174,
@@ -4197,35 +2987,13 @@
   "p95_mm": 16.9041,
   "max_mm": 20.8682,
   "rotation_deg": 33.105,
-  "rotation_axis": [
-   0.107,
-   -0.25,
-   -0.962
-  ],
-  "centroid_mm": 11.819,
-  "scales": [
-   1.5415,
-   1.498,
-   0.991
-  ],
-  "singular_values": [
-   1.8053,
-   1.3334,
-   0.6464
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 1.9369,
-  "strain_only_mm": 2.4892,
-  "rotation_axis_cos_depth": 0.086,
-  "along_depth_mm": 6.1612,
-  "in_plane_mm": 10.197,
   "by_depth_third_mm": [
    13.7682,
    11.1588,
    9.159
   ],
   "mean_L_mm": 11.8299,
-  "rotation_L_deg": 33.53,
   "by_depth_third_L_mm": [
    13.7683,
    11.0309,
@@ -4266,35 +3034,13 @@
    "p95_mm": 1.5732,
    "max_mm": 2.0855,
    "rotation_deg": 9.881,
-   "rotation_axis": [
-    0.873,
-    -0.038,
-    -0.487
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0408,
-    0.9736,
-    0.9542
-   ],
-   "singular_values": [
-    1.0244,
-    1.0014,
-    0.9655
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.626,
-   "strain_only_mm": 0.1014,
-   "rotation_axis_cos_depth": 0.124,
-   "along_depth_mm": 0.473,
-   "in_plane_mm": 1.0637,
    "by_depth_third_mm": [
     1.3047,
     1.1214,
     1.1219
    ],
    "mean_L_mm": 1.264,
-   "rotation_L_deg": 10.196,
    "by_depth_third_L_mm": [
     1.3017,
     1.2174,
@@ -4349,35 +3095,13 @@
   "p95_mm": 8.6206,
   "max_mm": 9.4961,
   "rotation_deg": 8.849,
-  "rotation_axis": [
-   0.44,
-   0.584,
-   0.683
-  ],
-  "centroid_mm": 6.807,
-  "scales": [
-   1.3654,
-   1.0213,
-   0.8713
-  ],
-  "singular_values": [
-   1.342,
-   1.2659,
-   0.5506
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.5811,
-  "strain_only_mm": 1.6802,
-  "rotation_axis_cos_depth": 0.348,
-  "along_depth_mm": 1.1383,
-  "in_plane_mm": 6.826,
   "by_depth_third_mm": [
    7.9948,
    6.5382,
    5.4117
   ],
   "mean_L_mm": 7.0018,
-  "rotation_L_deg": 7.998,
   "by_depth_third_L_mm": [
    7.9743,
    6.6069,
@@ -4418,35 +3142,13 @@
    "p95_mm": 1.5732,
    "max_mm": 2.0855,
    "rotation_deg": 9.881,
-   "rotation_axis": [
-    0.873,
-    -0.038,
-    -0.487
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0408,
-    0.9736,
-    0.9542
-   ],
-   "singular_values": [
-    1.0244,
-    1.0014,
-    0.9655
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.626,
-   "strain_only_mm": 0.1014,
-   "rotation_axis_cos_depth": 0.124,
-   "along_depth_mm": 0.473,
-   "in_plane_mm": 1.0637,
    "by_depth_third_mm": [
     1.3047,
     1.1214,
     1.1219
    ],
    "mean_L_mm": 1.264,
-   "rotation_L_deg": 10.196,
    "by_depth_third_L_mm": [
     1.3017,
     1.2174,
@@ -4501,35 +3203,13 @@
   "p95_mm": 24.3683,
   "max_mm": 31.6614,
   "rotation_deg": 157.346,
-  "rotation_axis": [
-   -0.736,
-   -0.062,
-   0.674
-  ],
-  "centroid_mm": 15.0362,
-  "scales": [
-   1.0408,
-   0.9736,
-   0.9543
-  ],
-  "singular_values": [
-   1.0239,
-   1.0015,
-   0.9659
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 6.966,
-  "strain_only_mm": 0.0999,
-  "rotation_axis_cos_depth": 0.034,
-  "along_depth_mm": 8.5504,
-  "in_plane_mm": 12.4687,
   "by_depth_third_mm": [
    18.7601,
    14.5018,
    13.4978
   ],
   "mean_L_mm": 16.1122,
-  "rotation_L_deg": 156.948,
   "by_depth_third_L_mm": [
    18.7209,
    14.4283,
@@ -4570,35 +3250,13 @@
    "p95_mm": 1.5732,
    "max_mm": 2.0855,
    "rotation_deg": 9.881,
-   "rotation_axis": [
-    0.873,
-    -0.038,
-    -0.487
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0408,
-    0.9736,
-    0.9542
-   ],
-   "singular_values": [
-    1.0244,
-    1.0014,
-    0.9655
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.626,
-   "strain_only_mm": 0.1014,
-   "rotation_axis_cos_depth": 0.124,
-   "along_depth_mm": 0.473,
-   "in_plane_mm": 1.0637,
    "by_depth_third_mm": [
     1.3047,
     1.1214,
     1.1219
    ],
    "mean_L_mm": 1.264,
-   "rotation_L_deg": 10.196,
    "by_depth_third_L_mm": [
     1.3017,
     1.2174,
@@ -4653,35 +3311,13 @@
   "p95_mm": 11.7007,
   "max_mm": 12.4453,
   "rotation_deg": 15.157,
-  "rotation_axis": [
-   0.885,
-   0.443,
-   0.142
-  ],
-  "centroid_mm": 9.7865,
-  "scales": [
-   0.8894,
-   0.8223,
-   0.53
-  ],
-  "singular_values": [
-   0.9209,
-   0.8089,
-   0.4961
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 1.0507,
-  "strain_only_mm": 1.2491,
-  "rotation_axis_cos_depth": 0.221,
-  "along_depth_mm": 9.6141,
-  "in_plane_mm": 1.9776,
   "by_depth_third_mm": [
    8.8017,
    10.2512,
    11.4189
   ],
   "mean_L_mm": 9.9478,
-  "rotation_L_deg": 14.702,
   "by_depth_third_L_mm": [
    8.822,
    10.3966,
@@ -4722,35 +3358,13 @@
    "p95_mm": 1.5732,
    "max_mm": 2.0855,
    "rotation_deg": 9.881,
-   "rotation_axis": [
-    0.873,
-    -0.038,
-    -0.487
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0408,
-    0.9736,
-    0.9542
-   ],
-   "singular_values": [
-    1.0244,
-    1.0014,
-    0.9655
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.626,
-   "strain_only_mm": 0.1014,
-   "rotation_axis_cos_depth": 0.124,
-   "along_depth_mm": 0.473,
-   "in_plane_mm": 1.0637,
    "by_depth_third_mm": [
     1.3047,
     1.1214,
     1.1219
    ],
    "mean_L_mm": 1.264,
-   "rotation_L_deg": 10.196,
    "by_depth_third_L_mm": [
     1.3017,
     1.2174,
@@ -4805,35 +3419,13 @@
   "p95_mm": 3.8688,
   "max_mm": 5.5005,
   "rotation_deg": 10.239,
-  "rotation_axis": [
-   -0.217,
-   0.951,
-   0.219
-  ],
-  "centroid_mm": 1.0913,
-  "scales": [
-   1.2391,
-   1.2701,
-   1.508
-  ],
-  "singular_values": [
-   1.6872,
-   1.2268,
-   1.1358
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.7566,
-  "strain_only_mm": 1.7573,
-  "rotation_axis_cos_depth": 0.919,
-  "along_depth_mm": 1.1731,
-  "in_plane_mm": 1.7517,
   "by_depth_third_mm": [
    2.3967,
    1.7048,
    2.798
   ],
   "mean_L_mm": 2.1874,
-  "rotation_L_deg": 10.055,
   "by_depth_third_L_mm": [
    2.4339,
    1.7005,
@@ -4874,35 +3466,13 @@
    "p95_mm": 1.8793,
    "max_mm": 2.3772,
    "rotation_deg": 9.685,
-   "rotation_axis": [
-    -0.059,
-    0.846,
-    -0.529
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.034,
-    0.9784,
-    0.9538
-   ],
-   "singular_values": [
-    1.0235,
-    0.9995,
-    0.9661
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7022,
-   "strain_only_mm": 0.0992,
-   "rotation_axis_cos_depth": 0.923,
-   "along_depth_mm": 0.2236,
-   "in_plane_mm": 1.1542,
    "by_depth_third_mm": [
     1.0783,
     1.2319,
     1.3797
    ],
    "mean_L_mm": 1.1913,
-   "rotation_L_deg": 9.914,
    "by_depth_third_L_mm": [
     1.0721,
     1.2421,
@@ -4957,35 +3527,13 @@
   "p95_mm": 23.7382,
   "max_mm": 24.4349,
   "rotation_deg": 16.127,
-  "rotation_axis": [
-   0.381,
-   0.902,
-   -0.203
-  ],
-  "centroid_mm": 22.3579,
-  "scales": [
-   1.0221,
-   0.9775,
-   0.9514
-  ],
-  "singular_values": [
-   1.024,
-   0.9952,
-   0.9554
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 1.1905,
-  "strain_only_mm": 0.1262,
-  "rotation_axis_cos_depth": 0.828,
-  "along_depth_mm": 12.4207,
-  "in_plane_mm": 18.6101,
   "by_depth_third_mm": [
    22.6555,
    22.2247,
    22.0418
   ],
   "mean_L_mm": 22.3015,
-  "rotation_L_deg": 16.16,
   "by_depth_third_L_mm": [
    22.6526,
    22.1173,
@@ -5026,35 +3574,13 @@
    "p95_mm": 1.8793,
    "max_mm": 2.3772,
    "rotation_deg": 9.685,
-   "rotation_axis": [
-    -0.059,
-    0.846,
-    -0.529
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.034,
-    0.9784,
-    0.9538
-   ],
-   "singular_values": [
-    1.0235,
-    0.9995,
-    0.9661
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7022,
-   "strain_only_mm": 0.0992,
-   "rotation_axis_cos_depth": 0.923,
-   "along_depth_mm": 0.2236,
-   "in_plane_mm": 1.1542,
    "by_depth_third_mm": [
     1.0783,
     1.2319,
     1.3797
    ],
    "mean_L_mm": 1.1913,
-   "rotation_L_deg": 9.914,
    "by_depth_third_L_mm": [
     1.0721,
     1.2421,
@@ -5109,35 +3635,13 @@
   "p95_mm": 5.7004,
   "max_mm": 7.4654,
   "rotation_deg": 5.39,
-  "rotation_axis": [
-   -0.265,
-   0.511,
-   -0.818
-  ],
-  "centroid_mm": 3.1444,
-  "scales": [
-   1.2994,
-   1.089,
-   1.2312
-  ],
-  "singular_values": [
-   1.5663,
-   1.1362,
-   0.8886
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.3543,
-  "strain_only_mm": 1.4722,
-  "rotation_axis_cos_depth": 0.695,
-  "along_depth_mm": 2.2943,
-  "in_plane_mm": 2.4073,
   "by_depth_third_mm": [
    2.5852,
    3.6429,
    4.6949
   ],
   "mean_L_mm": 3.2648,
-  "rotation_L_deg": 6.028,
   "by_depth_third_L_mm": [
    2.5608,
    3.4928,
@@ -5178,35 +3682,13 @@
    "p95_mm": 1.8793,
    "max_mm": 2.3772,
    "rotation_deg": 9.685,
-   "rotation_axis": [
-    -0.059,
-    0.846,
-    -0.529
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.034,
-    0.9784,
-    0.9538
-   ],
-   "singular_values": [
-    1.0235,
-    0.9995,
-    0.9661
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7022,
-   "strain_only_mm": 0.0992,
-   "rotation_axis_cos_depth": 0.923,
-   "along_depth_mm": 0.2236,
-   "in_plane_mm": 1.1542,
    "by_depth_third_mm": [
     1.0783,
     1.2319,
     1.3797
    ],
    "mean_L_mm": 1.1913,
-   "rotation_L_deg": 9.914,
    "by_depth_third_L_mm": [
     1.0721,
     1.2421,
@@ -5261,35 +3743,13 @@
   "p95_mm": 2.1476,
   "max_mm": 2.6704,
   "rotation_deg": 7.002,
-  "rotation_axis": [
-   -0.001,
-   0.997,
-   -0.073
-  ],
-  "centroid_mm": 1.3081,
-  "scales": [
-   1.0958,
-   0.9802,
-   1.0503
-  ],
-  "singular_values": [
-   1.1189,
-   1.0556,
-   0.9773
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.5313,
-  "strain_only_mm": 0.3329,
-  "rotation_axis_cos_depth": 0.973,
-  "along_depth_mm": 0.7067,
-  "in_plane_mm": 1.1948,
   "by_depth_third_mm": [
    1.2063,
    1.4419,
    1.7847
   ],
   "mean_L_mm": 1.3,
-  "rotation_L_deg": 6.965,
   "by_depth_third_L_mm": [
    1.1949,
    1.302,
@@ -5330,35 +3790,13 @@
    "p95_mm": 1.8793,
    "max_mm": 2.3772,
    "rotation_deg": 9.685,
-   "rotation_axis": [
-    -0.059,
-    0.846,
-    -0.529
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.034,
-    0.9784,
-    0.9538
-   ],
-   "singular_values": [
-    1.0235,
-    0.9995,
-    0.9661
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7022,
-   "strain_only_mm": 0.0992,
-   "rotation_axis_cos_depth": 0.923,
-   "along_depth_mm": 0.2236,
-   "in_plane_mm": 1.1542,
    "by_depth_third_mm": [
     1.0783,
     1.2319,
     1.3797
    ],
    "mean_L_mm": 1.1913,
-   "rotation_L_deg": 9.914,
    "by_depth_third_L_mm": [
     1.0721,
     1.2421,
@@ -5413,35 +3851,13 @@
   "p95_mm": 13.1741,
   "max_mm": 15.3971,
   "rotation_deg": 33.769,
-  "rotation_axis": [
-   0.285,
-   0.601,
-   -0.747
-  ],
-  "centroid_mm": 10.2539,
-  "scales": [
-   1.0373,
-   0.9956,
-   0.9639
-  ],
-  "singular_values": [
-   1.0602,
-   0.9889,
-   0.9699
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 2.2066,
-  "strain_only_mm": 0.185,
-  "rotation_axis_cos_depth": 0.657,
-  "along_depth_mm": 6.7661,
-  "in_plane_mm": 7.865,
   "by_depth_third_mm": [
    10.9068,
    10.0536,
    9.9757
   ],
   "mean_L_mm": 10.2924,
-  "rotation_L_deg": 34.188,
   "by_depth_third_L_mm": [
    10.8927,
    9.8942,
@@ -5482,35 +3898,13 @@
    "p95_mm": 1.8793,
    "max_mm": 2.3772,
    "rotation_deg": 9.685,
-   "rotation_axis": [
-    -0.059,
-    0.846,
-    -0.529
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.034,
-    0.9784,
-    0.9538
-   ],
-   "singular_values": [
-    1.0235,
-    0.9995,
-    0.9661
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7022,
-   "strain_only_mm": 0.0992,
-   "rotation_axis_cos_depth": 0.923,
-   "along_depth_mm": 0.2236,
-   "in_plane_mm": 1.1542,
    "by_depth_third_mm": [
     1.0783,
     1.2319,
     1.3797
    ],
    "mean_L_mm": 1.1913,
-   "rotation_L_deg": 9.914,
    "by_depth_third_L_mm": [
     1.0721,
     1.2421,
@@ -5565,35 +3959,13 @@
   "p95_mm": 7.5848,
   "max_mm": 8.5153,
   "rotation_deg": 11.811,
-  "rotation_axis": [
-   0.242,
-   0.948,
-   0.206
-  ],
-  "centroid_mm": 5.978,
-  "scales": [
-   0.919,
-   1.0081,
-   0.8502
-  ],
-  "singular_values": [
-   1.2173,
-   0.8851,
-   0.6347
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.8736,
-  "strain_only_mm": 1.0681,
-  "rotation_axis_cos_depth": 0.826,
-  "along_depth_mm": 2.5321,
-  "in_plane_mm": 5.4674,
   "by_depth_third_mm": [
    6.8129,
    5.824,
    4.9777
   ],
   "mean_L_mm": 6.0912,
-  "rotation_L_deg": 11.703,
   "by_depth_third_L_mm": [
    6.7873,
    5.8368,
@@ -5634,35 +4006,13 @@
    "p95_mm": 1.8793,
    "max_mm": 2.3772,
    "rotation_deg": 9.685,
-   "rotation_axis": [
-    -0.059,
-    0.846,
-    -0.529
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.034,
-    0.9784,
-    0.9538
-   ],
-   "singular_values": [
-    1.0235,
-    0.9995,
-    0.9661
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7022,
-   "strain_only_mm": 0.0992,
-   "rotation_axis_cos_depth": 0.923,
-   "along_depth_mm": 0.2236,
-   "in_plane_mm": 1.1542,
    "by_depth_third_mm": [
     1.0783,
     1.2319,
     1.3797
    ],
    "mean_L_mm": 1.1913,
-   "rotation_L_deg": 9.914,
    "by_depth_third_L_mm": [
     1.0721,
     1.2421,
@@ -5717,35 +4067,13 @@
   "p95_mm": 31.0995,
   "max_mm": 37.5277,
   "rotation_deg": 157.418,
-  "rotation_axis": [
-   0.528,
-   0.15,
-   -0.836
-  ],
-  "centroid_mm": 20.7942,
-  "scales": [
-   1.1424,
-   1.0817,
-   1.0546
-  ],
-  "singular_values": [
-   1.1322,
-   1.1037,
-   1.0682
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 6.8592,
-  "strain_only_mm": 0.5115,
-  "rotation_axis_cos_depth": 0.19,
-  "along_depth_mm": 11.6806,
-  "in_plane_mm": 17.2639,
   "by_depth_third_mm": [
    25.404,
    20.1488,
    15.1242
   ],
   "mean_L_mm": 21.407,
-  "rotation_L_deg": 157.901,
   "by_depth_third_L_mm": [
    25.3891,
    20.029,
@@ -5786,35 +4114,13 @@
    "p95_mm": 1.8793,
    "max_mm": 2.3772,
    "rotation_deg": 9.685,
-   "rotation_axis": [
-    -0.059,
-    0.846,
-    -0.529
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.034,
-    0.9784,
-    0.9538
-   ],
-   "singular_values": [
-    1.0235,
-    0.9995,
-    0.9661
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7022,
-   "strain_only_mm": 0.0992,
-   "rotation_axis_cos_depth": 0.923,
-   "along_depth_mm": 0.2236,
-   "in_plane_mm": 1.1542,
    "by_depth_third_mm": [
     1.0783,
     1.2319,
     1.3797
    ],
    "mean_L_mm": 1.1913,
-   "rotation_L_deg": 9.914,
    "by_depth_third_L_mm": [
     1.0721,
     1.2421,
@@ -5869,35 +4175,13 @@
   "p95_mm": 15.2503,
   "max_mm": 16.4931,
   "rotation_deg": 11.183,
-  "rotation_axis": [
-   -0.61,
-   0.785,
-   -0.111
-  ],
-  "centroid_mm": 13.1009,
-  "scales": [
-   0.9357,
-   0.8769,
-   0.4651
-  ],
-  "singular_values": [
-   1.0537,
-   0.7309,
-   0.4597
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.8146,
-  "strain_only_mm": 1.3759,
-  "rotation_axis_cos_depth": 0.899,
-  "along_depth_mm": 12.0426,
-  "in_plane_mm": 5.3114,
   "by_depth_third_mm": [
    12.2109,
    13.5226,
    14.7352
   ],
   "mean_L_mm": 13.288,
-  "rotation_L_deg": 11.125,
   "by_depth_third_L_mm": [
    12.2369,
    13.664,
@@ -5938,35 +4222,13 @@
    "p95_mm": 1.8793,
    "max_mm": 2.3772,
    "rotation_deg": 9.685,
-   "rotation_axis": [
-    -0.059,
-    0.846,
-    -0.529
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.034,
-    0.9784,
-    0.9538
-   ],
-   "singular_values": [
-    1.0235,
-    0.9995,
-    0.9661
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7022,
-   "strain_only_mm": 0.0992,
-   "rotation_axis_cos_depth": 0.923,
-   "along_depth_mm": 0.2236,
-   "in_plane_mm": 1.1542,
    "by_depth_third_mm": [
     1.0783,
     1.2319,
     1.3797
    ],
    "mean_L_mm": 1.1913,
-   "rotation_L_deg": 9.914,
    "by_depth_third_L_mm": [
     1.0721,
     1.2421,
@@ -6021,35 +4283,13 @@
   "p95_mm": 5.5678,
   "max_mm": 8.4671,
   "rotation_deg": 19.23,
-  "rotation_axis": [
-   -0.282,
-   0.931,
-   0.231
-  ],
-  "centroid_mm": 1.5963,
-  "scales": [
-   1.2497,
-   1.2602,
-   1.5935
-  ],
-  "singular_values": [
-   1.8239,
-   1.2316,
-   1.0544
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 1.4083,
-  "strain_only_mm": 2.0076,
-  "rotation_axis_cos_depth": 0.911,
-  "along_depth_mm": 1.1966,
-  "in_plane_mm": 2.5467,
   "by_depth_third_mm": [
    2.6114,
    2.5561,
    4.3345
   ],
   "mean_L_mm": 2.8646,
-  "rotation_L_deg": 19.022,
   "by_depth_third_L_mm": [
    2.6379,
    2.5041,
@@ -6090,35 +4330,13 @@
    "p95_mm": 2.0354,
    "max_mm": 2.4523,
    "rotation_deg": 9.924,
-   "rotation_axis": [
-    0.002,
-    -0.993,
-    0.114
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0362,
-    0.9827,
-    0.9532
-   ],
-   "singular_values": [
-    1.0248,
-    1.0026,
-    0.9677
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7524,
-   "strain_only_mm": 0.099,
-   "rotation_axis_cos_depth": 0.977,
-   "along_depth_mm": 0.2809,
-   "in_plane_mm": 1.1254,
    "by_depth_third_mm": [
     1.2363,
     1.0944,
     1.1306
    ],
    "mean_L_mm": 1.2282,
-   "rotation_L_deg": 9.987,
    "by_depth_third_L_mm": [
     1.2329,
     1.1825,
@@ -6173,35 +4391,13 @@
   "p95_mm": 13.3299,
   "max_mm": 16.1653,
   "rotation_deg": 15.513,
-  "rotation_axis": [
-   0.285,
-   0.958,
-   -0.025
-  ],
-  "centroid_mm": 9.4477,
-  "scales": [
-   0.1184,
-   0.2353,
-   0.1534
-  ],
-  "singular_values": [
-   0.2721,
-   0.1247,
-   0.0916
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 1.161,
-  "strain_only_mm": 4.1332,
-  "rotation_axis_cos_depth": 0.869,
-  "along_depth_mm": 7.3121,
-  "in_plane_mm": 6.8477,
   "by_depth_third_mm": [
    11.6814,
    9.6452,
    8.0565
   ],
   "mean_L_mm": 10.1196,
-  "rotation_L_deg": 15.968,
   "by_depth_third_L_mm": [
    11.6561,
    9.4941,
@@ -6242,35 +4438,13 @@
    "p95_mm": 2.0354,
    "max_mm": 2.4523,
    "rotation_deg": 9.924,
-   "rotation_axis": [
-    0.002,
-    -0.993,
-    0.114
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0362,
-    0.9827,
-    0.9532
-   ],
-   "singular_values": [
-    1.0248,
-    1.0026,
-    0.9677
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7524,
-   "strain_only_mm": 0.099,
-   "rotation_axis_cos_depth": 0.977,
-   "along_depth_mm": 0.2809,
-   "in_plane_mm": 1.1254,
    "by_depth_third_mm": [
     1.2363,
     1.0944,
     1.1306
    ],
    "mean_L_mm": 1.2282,
-   "rotation_L_deg": 9.987,
    "by_depth_third_L_mm": [
     1.2329,
     1.1825,
@@ -6325,35 +4499,13 @@
   "p95_mm": 3.7502,
   "max_mm": 5.3308,
   "rotation_deg": 3.685,
-  "rotation_axis": [
-   -0.327,
-   -0.94,
-   -0.1
-  ],
-  "centroid_mm": 1.1954,
-  "scales": [
-   1.3526,
-   1.0297,
-   1.1705
-  ],
-  "singular_values": [
-   1.4938,
-   1.0778,
-   0.9759
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.2744,
-  "strain_only_mm": 1.2871,
-  "rotation_axis_cos_depth": 0.82,
-  "along_depth_mm": 0.9773,
-  "in_plane_mm": 1.3845,
   "by_depth_third_mm": [
    1.3831,
    1.8178,
    2.3049
   ],
   "mean_L_mm": 1.6282,
-  "rotation_L_deg": 4.022,
   "by_depth_third_L_mm": [
    1.3602,
    1.7085,
@@ -6394,35 +4546,13 @@
    "p95_mm": 2.0354,
    "max_mm": 2.4523,
    "rotation_deg": 9.924,
-   "rotation_axis": [
-    0.002,
-    -0.993,
-    0.114
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0362,
-    0.9827,
-    0.9532
-   ],
-   "singular_values": [
-    1.0248,
-    1.0026,
-    0.9677
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7524,
-   "strain_only_mm": 0.099,
-   "rotation_axis_cos_depth": 0.977,
-   "along_depth_mm": 0.2809,
-   "in_plane_mm": 1.1254,
    "by_depth_third_mm": [
     1.2363,
     1.0944,
     1.1306
    ],
    "mean_L_mm": 1.2282,
-   "rotation_L_deg": 9.987,
    "by_depth_third_L_mm": [
     1.2329,
     1.1825,
@@ -6477,35 +4607,13 @@
   "p95_mm": 0.8506,
   "max_mm": 1.0922,
   "rotation_deg": 0.917,
-  "rotation_axis": [
-   -0.871,
-   -0.111,
-   0.479
-  ],
-  "centroid_mm": 0.4863,
-  "scales": [
-   1.0686,
-   1.0041,
-   1.0535
-  ],
-  "singular_values": [
-   1.1121,
-   1.0285,
-   1.0109
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.0586,
-  "strain_only_mm": 0.2626,
-  "rotation_axis_cos_depth": 0.019,
-  "along_depth_mm": 0.2124,
-  "in_plane_mm": 0.491,
   "by_depth_third_mm": [
    0.4296,
    0.5599,
    0.7907
   ],
   "mean_L_mm": 0.4911,
-  "rotation_L_deg": 0.773,
   "by_depth_third_L_mm": [
    0.4536,
    0.4743,
@@ -6546,35 +4654,13 @@
    "p95_mm": 2.0354,
    "max_mm": 2.4523,
    "rotation_deg": 9.924,
-   "rotation_axis": [
-    0.002,
-    -0.993,
-    0.114
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0362,
-    0.9827,
-    0.9532
-   ],
-   "singular_values": [
-    1.0248,
-    1.0026,
-    0.9677
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7524,
-   "strain_only_mm": 0.099,
-   "rotation_axis_cos_depth": 0.977,
-   "along_depth_mm": 0.2809,
-   "in_plane_mm": 1.1254,
    "by_depth_third_mm": [
     1.2363,
     1.0944,
     1.1306
    ],
    "mean_L_mm": 1.2282,
-   "rotation_L_deg": 9.987,
    "by_depth_third_L_mm": [
     1.2329,
     1.1825,
@@ -6629,35 +4715,13 @@
   "p95_mm": 23.1083,
   "max_mm": 29.4349,
   "rotation_deg": 43.244,
-  "rotation_axis": [
-   -0.001,
-   0.184,
-   -0.983
-  ],
-  "centroid_mm": 13.7776,
-  "scales": [
-   1.8303,
-   2.3991,
-   0.9914
-  ],
-  "singular_values": [
-   2.6982,
-   1.4013,
-   0.8416
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 2.5399,
-  "strain_only_mm": 4.5084,
-  "rotation_axis_cos_depth": 0.357,
-  "along_depth_mm": 8.698,
-  "in_plane_mm": 10.9699,
   "by_depth_third_mm": [
    15.2234,
    13.4531,
    12.8387
   ],
   "mean_L_mm": 13.9968,
-  "rotation_L_deg": 44.321,
   "by_depth_third_L_mm": [
    15.2103,
    13.3036,
@@ -6698,35 +4762,13 @@
    "p95_mm": 2.0354,
    "max_mm": 2.4523,
    "rotation_deg": 9.924,
-   "rotation_axis": [
-    0.002,
-    -0.993,
-    0.114
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0362,
-    0.9827,
-    0.9532
-   ],
-   "singular_values": [
-    1.0248,
-    1.0026,
-    0.9677
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7524,
-   "strain_only_mm": 0.099,
-   "rotation_axis_cos_depth": 0.977,
-   "along_depth_mm": 0.2809,
-   "in_plane_mm": 1.1254,
    "by_depth_third_mm": [
     1.2363,
     1.0944,
     1.1306
    ],
    "mean_L_mm": 1.2282,
-   "rotation_L_deg": 9.987,
    "by_depth_third_L_mm": [
     1.2329,
     1.1825,
@@ -6781,35 +4823,13 @@
   "p95_mm": 6.8924,
   "max_mm": 7.5731,
   "rotation_deg": 7.799,
-  "rotation_axis": [
-   0.577,
-   0.133,
-   0.806
-  ],
-  "centroid_mm": 5.6045,
-  "scales": [
-   0.9092,
-   1.0322,
-   0.9448
-  ],
-  "singular_values": [
-   1.2774,
-   0.8684,
-   0.7083
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.4926,
-  "strain_only_mm": 1.1122,
-  "rotation_axis_cos_depth": 0.136,
-  "along_depth_mm": 3.2388,
-  "in_plane_mm": 4.5975,
   "by_depth_third_mm": [
    6.3353,
    5.4196,
    4.77
   ],
   "mean_L_mm": 5.6748,
-  "rotation_L_deg": 7.28,
   "by_depth_third_L_mm": [
    6.3124,
    5.4091,
@@ -6850,35 +4870,13 @@
    "p95_mm": 2.0354,
    "max_mm": 2.4523,
    "rotation_deg": 9.924,
-   "rotation_axis": [
-    0.002,
-    -0.993,
-    0.114
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0362,
-    0.9827,
-    0.9532
-   ],
-   "singular_values": [
-    1.0248,
-    1.0026,
-    0.9677
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7524,
-   "strain_only_mm": 0.099,
-   "rotation_axis_cos_depth": 0.977,
-   "along_depth_mm": 0.2809,
-   "in_plane_mm": 1.1254,
    "by_depth_third_mm": [
     1.2363,
     1.0944,
     1.1306
    ],
    "mean_L_mm": 1.2282,
-   "rotation_L_deg": 9.987,
    "by_depth_third_L_mm": [
     1.2329,
     1.1825,
@@ -6933,35 +4931,13 @@
   "p95_mm": 27.6856,
   "max_mm": 34.1264,
   "rotation_deg": 118.635,
-  "rotation_axis": [
-   -0.447,
-   -0.535,
-   0.717
-  ],
-  "centroid_mm": 19.1417,
-  "scales": [
-   1.0363,
-   0.9829,
-   0.9532
-  ],
-  "singular_values": [
-   1.025,
-   1.0026,
-   0.9678
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 6.4402,
-  "strain_only_mm": 0.0992,
-  "rotation_axis_cos_depth": 0.555,
-  "along_depth_mm": 6.8834,
-  "in_plane_mm": 18.1937,
   "by_depth_third_mm": [
    22.4687,
    18.3711,
    16.6467
   ],
   "mean_L_mm": 19.7975,
-  "rotation_L_deg": 118.265,
   "by_depth_third_L_mm": [
    22.4443,
    18.3263,
@@ -7002,35 +4978,13 @@
    "p95_mm": 2.0354,
    "max_mm": 2.4523,
    "rotation_deg": 9.924,
-   "rotation_axis": [
-    0.002,
-    -0.993,
-    0.114
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0362,
-    0.9827,
-    0.9532
-   ],
-   "singular_values": [
-    1.0248,
-    1.0026,
-    0.9677
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7524,
-   "strain_only_mm": 0.099,
-   "rotation_axis_cos_depth": 0.977,
-   "along_depth_mm": 0.2809,
-   "in_plane_mm": 1.1254,
    "by_depth_third_mm": [
     1.2363,
     1.0944,
     1.1306
    ],
    "mean_L_mm": 1.2282,
-   "rotation_L_deg": 9.987,
    "by_depth_third_L_mm": [
     1.2329,
     1.1825,
@@ -7085,35 +5039,13 @@
   "p95_mm": 11.4438,
   "max_mm": 12.6262,
   "rotation_deg": 9.196,
-  "rotation_axis": [
-   -0.533,
-   -0.272,
-   0.801
-  ],
-  "centroid_mm": 9.4591,
-  "scales": [
-   0.8603,
-   0.931,
-   0.5227
-  ],
-  "singular_values": [
-   1.0192,
-   0.7476,
-   0.5397
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.5698,
-  "strain_only_mm": 1.2175,
-  "rotation_axis_cos_depth": 0.301,
-  "along_depth_mm": 8.3613,
-  "in_plane_mm": 4.4971,
   "by_depth_third_mm": [
    8.5021,
    9.8634,
    11.1085
   ],
   "mean_L_mm": 9.5991,
-  "rotation_L_deg": 8.631,
   "by_depth_third_L_mm": [
    8.5303,
    9.982,
@@ -7154,35 +5086,13 @@
    "p95_mm": 2.0354,
    "max_mm": 2.4523,
    "rotation_deg": 9.924,
-   "rotation_axis": [
-    0.002,
-    -0.993,
-    0.114
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0362,
-    0.9827,
-    0.9532
-   ],
-   "singular_values": [
-    1.0248,
-    1.0026,
-    0.9677
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7524,
-   "strain_only_mm": 0.099,
-   "rotation_axis_cos_depth": 0.977,
-   "along_depth_mm": 0.2809,
-   "in_plane_mm": 1.1254,
    "by_depth_third_mm": [
     1.2363,
     1.0944,
     1.1306
    ],
    "mean_L_mm": 1.2282,
-   "rotation_L_deg": 9.987,
    "by_depth_third_L_mm": [
     1.2329,
     1.1825,
@@ -7237,35 +5147,13 @@
   "p95_mm": 5.7036,
   "max_mm": 8.601,
   "rotation_deg": 19.059,
-  "rotation_axis": [
-   -0.249,
-   0.933,
-   0.261
-  ],
-  "centroid_mm": 1.6993,
-  "scales": [
-   1.2792,
-   1.2593,
-   1.605
-  ],
-  "singular_values": [
-   1.8274,
-   1.2755,
-   1.048
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 1.3923,
-  "strain_only_mm": 2.0778,
-  "rotation_axis_cos_depth": 0.9,
-  "along_depth_mm": 1.201,
-  "in_plane_mm": 2.6321,
   "by_depth_third_mm": [
    2.6622,
    2.6395,
    4.4593
   ],
   "mean_L_mm": 2.9394,
-  "rotation_L_deg": 18.825,
   "by_depth_third_L_mm": [
    2.6891,
    2.582,
@@ -7306,35 +5194,13 @@
    "p95_mm": 1.7335,
    "max_mm": 2.2088,
    "rotation_deg": 10.341,
-   "rotation_axis": [
-    0.307,
-    0.142,
-    0.941
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0406,
-    0.9861,
-    0.9445
-   ],
-   "singular_values": [
-    1.0222,
-    1.0065,
-    0.9648
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.6227,
-   "strain_only_mm": 0.1016,
-   "rotation_axis_cos_depth": 0.097,
-   "along_depth_mm": 0.7383,
-   "in_plane_mm": 0.8184,
    "by_depth_third_mm": [
     0.9897,
     1.1733,
     1.5108
    ],
    "mean_L_mm": 1.1973,
-   "rotation_L_deg": 9.769,
    "by_depth_third_L_mm": [
     1.0158,
     1.2299,
@@ -7389,35 +5255,13 @@
   "p95_mm": 6.7928,
   "max_mm": 8.858,
   "rotation_deg": 9.03,
-  "rotation_axis": [
-   -0.409,
-   0.906,
-   0.112
-  ],
-  "centroid_mm": 1.5926,
-  "scales": [
-   0.146,
-   0.1566,
-   0.1152
-  ],
-  "singular_values": [
-   0.2039,
-   0.1104,
-   0.0851
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.6666,
-  "strain_only_mm": 4.2456,
-  "rotation_axis_cos_depth": 0.933,
-  "along_depth_mm": 2.1082,
-  "in_plane_mm": 3.7288,
   "by_depth_third_mm": [
    5.2801,
    3.8864,
    3.9385
   ],
   "mean_L_mm": 4.4847,
-  "rotation_L_deg": 8.943,
   "by_depth_third_L_mm": [
    5.2404,
    3.8436,
@@ -7458,35 +5302,13 @@
    "p95_mm": 1.7335,
    "max_mm": 2.2088,
    "rotation_deg": 10.341,
-   "rotation_axis": [
-    0.307,
-    0.142,
-    0.941
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0406,
-    0.9861,
-    0.9445
-   ],
-   "singular_values": [
-    1.0222,
-    1.0065,
-    0.9648
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.6227,
-   "strain_only_mm": 0.1016,
-   "rotation_axis_cos_depth": 0.097,
-   "along_depth_mm": 0.7383,
-   "in_plane_mm": 0.8184,
    "by_depth_third_mm": [
     0.9897,
     1.1733,
     1.5108
    ],
    "mean_L_mm": 1.1973,
-   "rotation_L_deg": 9.769,
    "by_depth_third_L_mm": [
     1.0158,
     1.2299,
@@ -7541,35 +5363,13 @@
   "p95_mm": 9.3361,
   "max_mm": 13.0779,
   "rotation_deg": 6.34,
-  "rotation_axis": [
-   0.139,
-   0.893,
-   -0.429
-  ],
-  "centroid_mm": 3.5346,
-  "scales": [
-   1.5569,
-   1.4498,
-   1.6709
-  ],
-  "singular_values": [
-   2.3068,
-   1.1963,
-   0.9689
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.4656,
-  "strain_only_mm": 3.1236,
-  "rotation_axis_cos_depth": 0.909,
-  "along_depth_mm": 2.8482,
-  "in_plane_mm": 3.4579,
   "by_depth_third_mm": [
    3.1694,
    4.7138,
    7.2261
   ],
   "mean_L_mm": 4.4033,
-  "rotation_L_deg": 6.819,
   "by_depth_third_L_mm": [
    3.1507,
    4.5743,
@@ -7610,35 +5410,13 @@
    "p95_mm": 1.7335,
    "max_mm": 2.2088,
    "rotation_deg": 10.341,
-   "rotation_axis": [
-    0.307,
-    0.142,
-    0.941
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0406,
-    0.9861,
-    0.9445
-   ],
-   "singular_values": [
-    1.0222,
-    1.0065,
-    0.9648
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.6227,
-   "strain_only_mm": 0.1016,
-   "rotation_axis_cos_depth": 0.097,
-   "along_depth_mm": 0.7383,
-   "in_plane_mm": 0.8184,
    "by_depth_third_mm": [
     0.9897,
     1.1733,
     1.5108
    ],
    "mean_L_mm": 1.1973,
-   "rotation_L_deg": 9.769,
    "by_depth_third_L_mm": [
     1.0158,
     1.2299,
@@ -7693,35 +5471,13 @@
   "p95_mm": 1.4054,
   "max_mm": 1.8032,
   "rotation_deg": 6.219,
-  "rotation_axis": [
-   0.113,
-   0.399,
-   0.91
-  ],
-  "centroid_mm": 0.93,
-  "scales": [
-   1.0638,
-   0.9815,
-   1.0147
-  ],
-  "singular_values": [
-   1.0694,
-   1.0225,
-   0.9922
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.3767,
-  "strain_only_mm": 0.1702,
-  "rotation_axis_cos_depth": 0.195,
-  "along_depth_mm": 0.8251,
-  "in_plane_mm": 0.5171,
   "by_depth_third_mm": [
    1.1238,
    0.9145,
    0.8876
   ],
   "mean_L_mm": 1.0941,
-  "rotation_L_deg": 5.684,
   "by_depth_third_L_mm": [
    1.1457,
    1.0509,
@@ -7762,35 +5518,13 @@
    "p95_mm": 1.7335,
    "max_mm": 2.2088,
    "rotation_deg": 10.341,
-   "rotation_axis": [
-    0.307,
-    0.142,
-    0.941
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0406,
-    0.9861,
-    0.9445
-   ],
-   "singular_values": [
-    1.0222,
-    1.0065,
-    0.9648
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.6227,
-   "strain_only_mm": 0.1016,
-   "rotation_axis_cos_depth": 0.097,
-   "along_depth_mm": 0.7383,
-   "in_plane_mm": 0.8184,
    "by_depth_third_mm": [
     0.9897,
     1.1733,
     1.5108
    ],
    "mean_L_mm": 1.1973,
-   "rotation_L_deg": 9.769,
    "by_depth_third_L_mm": [
     1.0158,
     1.2299,
@@ -7845,35 +5579,13 @@
   "p95_mm": 17.0962,
   "max_mm": 22.0593,
   "rotation_deg": 36.08,
-  "rotation_axis": [
-   -0.16,
-   -0.239,
-   -0.958
-  ],
-  "centroid_mm": 10.3309,
-  "scales": [
-   2.0773,
-   1.3046,
-   0.8767
-  ],
-  "singular_values": [
-   2.0966,
-   1.2429,
-   0.781
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 2.1178,
-  "strain_only_mm": 3.3803,
-  "rotation_axis_cos_depth": 0.023,
-  "along_depth_mm": 6.9573,
-  "in_plane_mm": 8.03,
   "by_depth_third_mm": [
    11.6558,
    10.446,
    9.3861
   ],
   "mean_L_mm": 10.668,
-  "rotation_L_deg": 37.171,
   "by_depth_third_L_mm": [
    11.644,
    10.299,
@@ -7914,35 +5626,13 @@
    "p95_mm": 1.7335,
    "max_mm": 2.2088,
    "rotation_deg": 10.341,
-   "rotation_axis": [
-    0.307,
-    0.142,
-    0.941
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0406,
-    0.9861,
-    0.9445
-   ],
-   "singular_values": [
-    1.0222,
-    1.0065,
-    0.9648
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.6227,
-   "strain_only_mm": 0.1016,
-   "rotation_axis_cos_depth": 0.097,
-   "along_depth_mm": 0.7383,
-   "in_plane_mm": 0.8184,
    "by_depth_third_mm": [
     0.9897,
     1.1733,
     1.5108
    ],
    "mean_L_mm": 1.1973,
-   "rotation_L_deg": 9.769,
    "by_depth_third_L_mm": [
     1.0158,
     1.2299,
@@ -7997,35 +5687,13 @@
   "p95_mm": 7.4888,
   "max_mm": 8.4273,
   "rotation_deg": 16.002,
-  "rotation_axis": [
-   0.268,
-   0.11,
-   0.957
-  ],
-  "centroid_mm": 5.5722,
-  "scales": [
-   0.8892,
-   0.9458,
-   0.84
-  ],
-  "singular_values": [
-   1.1797,
-   0.8659,
-   0.5776
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.9565,
-  "strain_only_mm": 1.1577,
-  "rotation_axis_cos_depth": 0.123,
-  "along_depth_mm": 3.2065,
-  "in_plane_mm": 4.5881,
   "by_depth_third_mm": [
    6.7341,
    5.1801,
    3.9716
   ],
   "mean_L_mm": 5.6105,
-  "rotation_L_deg": 15.137,
   "by_depth_third_L_mm": [
    6.71,
    5.1701,
@@ -8066,35 +5734,13 @@
    "p95_mm": 1.7335,
    "max_mm": 2.2088,
    "rotation_deg": 10.341,
-   "rotation_axis": [
-    0.307,
-    0.142,
-    0.941
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0406,
-    0.9861,
-    0.9445
-   ],
-   "singular_values": [
-    1.0222,
-    1.0065,
-    0.9648
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.6227,
-   "strain_only_mm": 0.1016,
-   "rotation_axis_cos_depth": 0.097,
-   "along_depth_mm": 0.7383,
-   "in_plane_mm": 0.8184,
    "by_depth_third_mm": [
     0.9897,
     1.1733,
     1.5108
    ],
    "mean_L_mm": 1.1973,
-   "rotation_L_deg": 9.769,
    "by_depth_third_L_mm": [
     1.0158,
     1.2299,
@@ -8149,35 +5795,13 @@
   "p95_mm": 24.4696,
   "max_mm": 28.9544,
   "rotation_deg": 162.82,
-  "rotation_axis": [
-   0.107,
-   -0.526,
-   0.844
-  ],
-  "centroid_mm": 18.9513,
-  "scales": [
-   1.0405,
-   0.987,
-   0.9464
-  ],
-  "singular_values": [
-   1.0238,
-   1.0069,
-   0.9656
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 7.3959,
-  "strain_only_mm": 0.1034,
-  "rotation_axis_cos_depth": 0.682,
-  "along_depth_mm": 10.1932,
-  "in_plane_mm": 16.9633,
   "by_depth_third_mm": [
    20.8685,
    20.1163,
    20.4426
   ],
   "mean_L_mm": 20.5636,
-  "rotation_L_deg": 162.378,
   "by_depth_third_L_mm": [
    20.8724,
    20.1938,
@@ -8218,35 +5842,13 @@
    "p95_mm": 1.7335,
    "max_mm": 2.2088,
    "rotation_deg": 10.341,
-   "rotation_axis": [
-    0.307,
-    0.142,
-    0.941
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0406,
-    0.9861,
-    0.9445
-   ],
-   "singular_values": [
-    1.0222,
-    1.0065,
-    0.9648
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.6227,
-   "strain_only_mm": 0.1016,
-   "rotation_axis_cos_depth": 0.097,
-   "along_depth_mm": 0.7383,
-   "in_plane_mm": 0.8184,
    "by_depth_third_mm": [
     0.9897,
     1.1733,
     1.5108
    ],
    "mean_L_mm": 1.1973,
-   "rotation_L_deg": 9.769,
    "by_depth_third_L_mm": [
     1.0158,
     1.2299,
@@ -8301,35 +5903,13 @@
   "p95_mm": 11.3748,
   "max_mm": 12.6359,
   "rotation_deg": 19.707,
-  "rotation_axis": [
-   0.003,
-   0.302,
-   0.953
-  ],
-  "centroid_mm": 9.0844,
-  "scales": [
-   0.8351,
-   0.8649,
-   0.5356
-  ],
-  "singular_values": [
-   0.9399,
-   0.7628,
-   0.5278
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 1.1687,
-  "strain_only_mm": 1.2469,
-  "rotation_axis_cos_depth": 0.116,
-  "along_depth_mm": 8.9277,
-  "in_plane_mm": 1.945,
   "by_depth_third_mm": [
    8.0217,
    9.5515,
    10.97
   ],
   "mean_L_mm": 9.2519,
-  "rotation_L_deg": 18.877,
   "by_depth_third_L_mm": [
    8.0469,
    9.6824,
@@ -8370,35 +5950,13 @@
    "p95_mm": 1.7335,
    "max_mm": 2.2088,
    "rotation_deg": 10.341,
-   "rotation_axis": [
-    0.307,
-    0.142,
-    0.941
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0406,
-    0.9861,
-    0.9445
-   ],
-   "singular_values": [
-    1.0222,
-    1.0065,
-    0.9648
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.6227,
-   "strain_only_mm": 0.1016,
-   "rotation_axis_cos_depth": 0.097,
-   "along_depth_mm": 0.7383,
-   "in_plane_mm": 0.8184,
    "by_depth_third_mm": [
     0.9897,
     1.1733,
     1.5108
    ],
    "mean_L_mm": 1.1973,
-   "rotation_L_deg": 9.769,
    "by_depth_third_L_mm": [
     1.0158,
     1.2299,
@@ -8453,35 +6011,13 @@
   "p95_mm": 5.926,
   "max_mm": 8.9956,
   "rotation_deg": 20.63,
-  "rotation_axis": [
-   -0.24,
-   0.969,
-   0.065
-  ],
-  "centroid_mm": 1.7408,
-  "scales": [
-   1.251,
-   1.3283,
-   1.5902
-  ],
-  "singular_values": [
-   1.8586,
-   1.2323,
-   1.079
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 1.5417,
-  "strain_only_mm": 2.1082,
-  "rotation_axis_cos_depth": 0.969,
-  "along_depth_mm": 1.3008,
-  "in_plane_mm": 2.7754,
   "by_depth_third_mm": [
    2.9326,
    2.803,
    4.4626
   ],
   "mean_L_mm": 3.1246,
-  "rotation_L_deg": 20.55,
   "by_depth_third_L_mm": [
    2.9588,
    2.7584,
@@ -8522,35 +6058,13 @@
    "p95_mm": 1.6614,
    "max_mm": 2.3184,
    "rotation_deg": 10.353,
-   "rotation_axis": [
-    0.309,
-    -0.006,
-    0.951
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0409,
-    0.9859,
-    0.9446
-   ],
-   "singular_values": [
-    1.0223,
-    1.0067,
-    0.9649
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.6243,
-   "strain_only_mm": 0.1017,
-   "rotation_axis_cos_depth": 0.242,
-   "along_depth_mm": 0.4257,
-   "in_plane_mm": 1.0637,
    "by_depth_third_mm": [
     1.3159,
     1.0602,
     1.0731
    ],
    "mean_L_mm": 1.1591,
-   "rotation_L_deg": 9.792,
    "by_depth_third_L_mm": [
     1.3081,
     1.0537,
@@ -8605,35 +6119,13 @@
   "p95_mm": 7.6824,
   "max_mm": 10.031,
   "rotation_deg": 24.426,
-  "rotation_axis": [
-   0.183,
-   0.937,
-   0.299
-  ],
-  "centroid_mm": 3.0753,
-  "scales": [
-   0.1607,
-   0.2749,
-   0.1921
-  ],
-  "singular_values": [
-   0.3184,
-   0.1698,
-   0.1194
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 1.7768,
-  "strain_only_mm": 3.9277,
-  "rotation_axis_cos_depth": 0.81,
-  "along_depth_mm": 2.0805,
-  "in_plane_mm": 4.2634,
   "by_depth_third_mm": [
    5.5771,
    4.4569,
    4.6436
   ],
   "mean_L_mm": 4.9856,
-  "rotation_L_deg": 24.447,
   "by_depth_third_L_mm": [
    5.5437,
    4.4587,
@@ -8674,35 +6166,13 @@
    "p95_mm": 1.6614,
    "max_mm": 2.3184,
    "rotation_deg": 10.353,
-   "rotation_axis": [
-    0.309,
-    -0.006,
-    0.951
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0409,
-    0.9859,
-    0.9446
-   ],
-   "singular_values": [
-    1.0223,
-    1.0067,
-    0.9649
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.6243,
-   "strain_only_mm": 0.1017,
-   "rotation_axis_cos_depth": 0.242,
-   "along_depth_mm": 0.4257,
-   "in_plane_mm": 1.0637,
    "by_depth_third_mm": [
     1.3159,
     1.0602,
     1.0731
    ],
    "mean_L_mm": 1.1591,
-   "rotation_L_deg": 9.792,
    "by_depth_third_L_mm": [
     1.3081,
     1.0537,
@@ -8757,35 +6227,13 @@
   "p95_mm": 7.7559,
   "max_mm": 10.2817,
   "rotation_deg": 6.66,
-  "rotation_axis": [
-   0.108,
-   0.696,
-   -0.71
-  ],
-  "centroid_mm": 3.7399,
-  "scales": [
-   1.4318,
-   1.3017,
-   1.4294
-  ],
-  "singular_values": [
-   1.9045,
-   1.2183,
-   0.9534
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.4559,
-  "strain_only_mm": 2.2798,
-  "rotation_axis_cos_depth": 0.778,
-  "along_depth_mm": 2.8007,
-  "in_plane_mm": 3.0621,
   "by_depth_third_mm": [
    3.0169,
    4.4938,
    6.2911
   ],
   "mean_L_mm": 4.0742,
-  "rotation_L_deg": 7.347,
   "by_depth_third_L_mm": [
    2.994,
    4.3461,
@@ -8826,35 +6274,13 @@
    "p95_mm": 1.6614,
    "max_mm": 2.3184,
    "rotation_deg": 10.353,
-   "rotation_axis": [
-    0.309,
-    -0.006,
-    0.951
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0409,
-    0.9859,
-    0.9446
-   ],
-   "singular_values": [
-    1.0223,
-    1.0067,
-    0.9649
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.6243,
-   "strain_only_mm": 0.1017,
-   "rotation_axis_cos_depth": 0.242,
-   "along_depth_mm": 0.4257,
-   "in_plane_mm": 1.0637,
    "by_depth_third_mm": [
     1.3159,
     1.0602,
     1.0731
    ],
    "mean_L_mm": 1.1591,
-   "rotation_L_deg": 9.792,
    "by_depth_third_L_mm": [
     1.3081,
     1.0537,
@@ -8909,35 +6335,13 @@
   "p95_mm": 1.7888,
   "max_mm": 2.4691,
   "rotation_deg": 9.001,
-  "rotation_axis": [
-   0.194,
-   0.1,
-   0.976
-  ],
-  "centroid_mm": 0.8439,
-  "scales": [
-   1.0756,
-   0.9975,
-   1.0935
-  ],
-  "singular_values": [
-   1.1461,
-   1.0347,
-   1.0116
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.5353,
-  "strain_only_mm": 0.3177,
-  "rotation_axis_cos_depth": 0.122,
-  "along_depth_mm": 0.7397,
-  "in_plane_mm": 0.5944,
   "by_depth_third_mm": [
    1.2187,
    0.834,
    0.8155
   ],
   "mean_L_mm": 1.0642,
-  "rotation_L_deg": 8.525,
   "by_depth_third_L_mm": [
    1.243,
    0.941,
@@ -8978,35 +6382,13 @@
    "p95_mm": 1.6614,
    "max_mm": 2.3184,
    "rotation_deg": 10.353,
-   "rotation_axis": [
-    0.309,
-    -0.006,
-    0.951
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0409,
-    0.9859,
-    0.9446
-   ],
-   "singular_values": [
-    1.0223,
-    1.0067,
-    0.9649
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.6243,
-   "strain_only_mm": 0.1017,
-   "rotation_axis_cos_depth": 0.242,
-   "along_depth_mm": 0.4257,
-   "in_plane_mm": 1.0637,
    "by_depth_third_mm": [
     1.3159,
     1.0602,
     1.0731
    ],
    "mean_L_mm": 1.1591,
-   "rotation_L_deg": 9.792,
    "by_depth_third_L_mm": [
     1.3081,
     1.0537,
@@ -9061,35 +6443,13 @@
   "p95_mm": 26.287,
   "max_mm": 34.2127,
   "rotation_deg": 37.634,
-  "rotation_axis": [
-   -0.207,
-   -0.08,
-   -0.975
-  ],
-  "centroid_mm": 14.8514,
-  "scales": [
-   2.5969,
-   2.0182,
-   0.8381
-  ],
-  "singular_values": [
-   2.9733,
-   1.2656,
-   0.8116
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 2.2028,
-  "strain_only_mm": 5.4531,
-  "rotation_axis_cos_depth": 0.143,
-  "along_depth_mm": 9.5291,
-  "in_plane_mm": 11.7555,
   "by_depth_third_mm": [
    15.9573,
    14.9508,
    14.0371
   ],
   "mean_L_mm": 15.1077,
-  "rotation_L_deg": 38.912,
   "by_depth_third_L_mm": [
    15.9437,
    14.8018,
@@ -9130,35 +6490,13 @@
    "p95_mm": 1.6614,
    "max_mm": 2.3184,
    "rotation_deg": 10.353,
-   "rotation_axis": [
-    0.309,
-    -0.006,
-    0.951
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0409,
-    0.9859,
-    0.9446
-   ],
-   "singular_values": [
-    1.0223,
-    1.0067,
-    0.9649
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.6243,
-   "strain_only_mm": 0.1017,
-   "rotation_axis_cos_depth": 0.242,
-   "along_depth_mm": 0.4257,
-   "in_plane_mm": 1.0637,
    "by_depth_third_mm": [
     1.3159,
     1.0602,
     1.0731
    ],
    "mean_L_mm": 1.1591,
-   "rotation_L_deg": 9.792,
    "by_depth_third_L_mm": [
     1.3081,
     1.0537,
@@ -9213,35 +6551,13 @@
   "p95_mm": 7.6198,
   "max_mm": 9.3044,
   "rotation_deg": 7.773,
-  "rotation_axis": [
-   0.572,
-   -0.643,
-   0.509
-  ],
-  "centroid_mm": 5.7141,
-  "scales": [
-   1.2819,
-   1.0615,
-   0.8079
-  ],
-  "singular_values": [
-   1.3527,
-   1.1064,
-   0.6273
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.5484,
-  "strain_only_mm": 1.4107,
-  "rotation_axis_cos_depth": 0.827,
-  "along_depth_mm": 3.0992,
-  "in_plane_mm": 4.9308,
   "by_depth_third_mm": [
    6.4815,
    5.5358,
    5.0094
   ],
   "mean_L_mm": 5.8469,
-  "rotation_L_deg": 7.46,
   "by_depth_third_L_mm": [
    6.4597,
    5.5446,
@@ -9282,35 +6598,13 @@
    "p95_mm": 1.6614,
    "max_mm": 2.3184,
    "rotation_deg": 10.353,
-   "rotation_axis": [
-    0.309,
-    -0.006,
-    0.951
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0409,
-    0.9859,
-    0.9446
-   ],
-   "singular_values": [
-    1.0223,
-    1.0067,
-    0.9649
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.6243,
-   "strain_only_mm": 0.1017,
-   "rotation_axis_cos_depth": 0.242,
-   "along_depth_mm": 0.4257,
-   "in_plane_mm": 1.0637,
    "by_depth_third_mm": [
     1.3159,
     1.0602,
     1.0731
    ],
    "mean_L_mm": 1.1591,
-   "rotation_L_deg": 9.792,
    "by_depth_third_L_mm": [
     1.3081,
     1.0537,
@@ -9365,35 +6659,13 @@
   "p95_mm": 20.2562,
   "max_mm": 22.2941,
   "rotation_deg": 151.661,
-  "rotation_axis": [
-   -0.814,
-   0.548,
-   0.193
-  ],
-  "centroid_mm": 14.5195,
-  "scales": [
-   0.2653,
-   0.251,
-   0.2405
-  ],
-  "singular_values": [
-   0.2604,
-   0.2565,
-   0.2457
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 7.5895,
-  "strain_only_mm": 3.6588,
-  "rotation_axis_cos_depth": 0.656,
-  "along_depth_mm": 4.9624,
-  "in_plane_mm": 14.2127,
   "by_depth_third_mm": [
    14.5399,
    15.6215,
    16.2012
   ],
   "mean_L_mm": 15.278,
-  "rotation_L_deg": 151.472,
   "by_depth_third_L_mm": [
    14.56,
    15.6279,
@@ -9434,35 +6706,13 @@
    "p95_mm": 1.6614,
    "max_mm": 2.3184,
    "rotation_deg": 10.353,
-   "rotation_axis": [
-    0.309,
-    -0.006,
-    0.951
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0409,
-    0.9859,
-    0.9446
-   ],
-   "singular_values": [
-    1.0223,
-    1.0067,
-    0.9649
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.6243,
-   "strain_only_mm": 0.1017,
-   "rotation_axis_cos_depth": 0.242,
-   "along_depth_mm": 0.4257,
-   "in_plane_mm": 1.0637,
    "by_depth_third_mm": [
     1.3159,
     1.0602,
     1.0731
    ],
    "mean_L_mm": 1.1591,
-   "rotation_L_deg": 9.792,
    "by_depth_third_L_mm": [
     1.3081,
     1.0537,
@@ -9517,35 +6767,13 @@
   "p95_mm": 11.6068,
   "max_mm": 12.8819,
   "rotation_deg": 18.403,
-  "rotation_axis": [
-   0.152,
-   0.082,
-   0.985
-  ],
-  "centroid_mm": 9.3242,
-  "scales": [
-   0.7727,
-   0.9444,
-   0.5452
-  ],
-  "singular_values": [
-   1.0071,
-   0.7251,
-   0.5224
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 1.0875,
-  "strain_only_mm": 1.3483,
-  "rotation_axis_cos_depth": 0.132,
-  "along_depth_mm": 9.2327,
-  "in_plane_mm": 1.5324,
   "by_depth_third_mm": [
    8.2365,
    9.814,
    11.2481
   ],
   "mean_L_mm": 9.4913,
-  "rotation_L_deg": 17.591,
   "by_depth_third_L_mm": [
    8.2667,
    9.9352,
@@ -9586,35 +6814,13 @@
    "p95_mm": 1.6614,
    "max_mm": 2.3184,
    "rotation_deg": 10.353,
-   "rotation_axis": [
-    0.309,
-    -0.006,
-    0.951
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0409,
-    0.9859,
-    0.9446
-   ],
-   "singular_values": [
-    1.0223,
-    1.0067,
-    0.9649
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.6243,
-   "strain_only_mm": 0.1017,
-   "rotation_axis_cos_depth": 0.242,
-   "along_depth_mm": 0.4257,
-   "in_plane_mm": 1.0637,
    "by_depth_third_mm": [
     1.3159,
     1.0602,
     1.0731
    ],
    "mean_L_mm": 1.1591,
-   "rotation_L_deg": 9.792,
    "by_depth_third_L_mm": [
     1.3081,
     1.0537,
@@ -9669,35 +6875,13 @@
   "p95_mm": 4.6726,
   "max_mm": 6.8728,
   "rotation_deg": 15.412,
-  "rotation_axis": [
-   -0.36,
-   0.833,
-   0.42
-  ],
-  "centroid_mm": 1.5833,
-  "scales": [
-   1.2974,
-   1.2343,
-   1.5368
-  ],
-  "singular_values": [
-   1.7463,
-   1.2716,
-   1.0631
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 1.0825,
-  "strain_only_mm": 1.9321,
-  "rotation_axis_cos_depth": 0.798,
-  "along_depth_mm": 1.1754,
-  "in_plane_mm": 2.2853,
   "by_depth_third_mm": [
    2.8406,
    2.1485,
    3.4269
   ],
   "mean_L_mm": 2.6767,
-  "rotation_L_deg": 15.057,
   "by_depth_third_L_mm": [
    2.8722,
    2.1635,
@@ -9738,35 +6922,13 @@
    "p95_mm": 1.956,
    "max_mm": 2.4911,
    "rotation_deg": 10.124,
-   "rotation_axis": [
-    -0.206,
-    0.836,
-    0.509
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0352,
-    0.987,
-    0.9463
-   ],
-   "singular_values": [
-    1.0225,
-    1.0036,
-    0.9651
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7042,
-   "strain_only_mm": 0.1002,
-   "rotation_axis_cos_depth": 0.753,
-   "along_depth_mm": 0.2333,
-   "in_plane_mm": 1.13,
    "by_depth_third_mm": [
     1.4077,
     1.0693,
     0.8054
    ],
    "mean_L_mm": 1.2305,
-   "rotation_L_deg": 9.733,
    "by_depth_third_L_mm": [
     1.3999,
     1.1627,
@@ -9821,35 +6983,13 @@
   "p95_mm": 12.2622,
   "max_mm": 13.7259,
   "rotation_deg": 11.797,
-  "rotation_axis": [
-   -0.951,
-   -0.308,
-   0.018
-  ],
-  "centroid_mm": 9.3343,
-  "scales": [
-   0.3063,
-   0.339,
-   0.2124
-  ],
-  "singular_values": [
-   0.4932,
-   0.1225,
-   0.0744
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.8055,
-  "strain_only_mm": 3.8053,
-  "rotation_axis_cos_depth": 0.108,
-  "along_depth_mm": 4.8158,
-  "in_plane_mm": 8.5748,
   "by_depth_third_mm": [
    9.2369,
    10.2994,
    11.4819
   ],
   "mean_L_mm": 10.1427,
-  "rotation_L_deg": 11.938,
   "by_depth_third_L_mm": [
    9.2172,
    10.4248,
@@ -9890,35 +7030,13 @@
    "p95_mm": 1.956,
    "max_mm": 2.4911,
    "rotation_deg": 10.124,
-   "rotation_axis": [
-    -0.206,
-    0.836,
-    0.509
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0352,
-    0.987,
-    0.9463
-   ],
-   "singular_values": [
-    1.0225,
-    1.0036,
-    0.9651
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7042,
-   "strain_only_mm": 0.1002,
-   "rotation_axis_cos_depth": 0.753,
-   "along_depth_mm": 0.2333,
-   "in_plane_mm": 1.13,
    "by_depth_third_mm": [
     1.4077,
     1.0693,
     0.8054
    ],
    "mean_L_mm": 1.2305,
-   "rotation_L_deg": 9.733,
    "by_depth_third_L_mm": [
     1.3999,
     1.1627,
@@ -9973,35 +7091,13 @@
   "p95_mm": 8.9084,
   "max_mm": 12.0244,
   "rotation_deg": 7.877,
-  "rotation_axis": [
-   -0.045,
-   0.405,
-   -0.913
-  ],
-  "centroid_mm": 4.3675,
-  "scales": [
-   1.5024,
-   1.2387,
-   1.4955
-  ],
-  "singular_values": [
-   1.9908,
-   1.1965,
-   0.9409
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.495,
-  "strain_only_mm": 2.4564,
-  "rotation_axis_cos_depth": 0.566,
-  "along_depth_mm": 3.4433,
-  "in_plane_mm": 3.2988,
   "by_depth_third_mm": [
    3.5591,
    5.2018,
    7.0159
   ],
   "mean_L_mm": 4.7094,
-  "rotation_L_deg": 8.672,
   "by_depth_third_L_mm": [
    3.5326,
    5.05,
@@ -10042,35 +7138,13 @@
    "p95_mm": 1.956,
    "max_mm": 2.4911,
    "rotation_deg": 10.124,
-   "rotation_axis": [
-    -0.206,
-    0.836,
-    0.509
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0352,
-    0.987,
-    0.9463
-   ],
-   "singular_values": [
-    1.0225,
-    1.0036,
-    0.9651
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7042,
-   "strain_only_mm": 0.1002,
-   "rotation_axis_cos_depth": 0.753,
-   "along_depth_mm": 0.2333,
-   "in_plane_mm": 1.13,
    "by_depth_third_mm": [
     1.4077,
     1.0693,
     0.8054
    ],
    "mean_L_mm": 1.2305,
-   "rotation_L_deg": 9.733,
    "by_depth_third_L_mm": [
     1.3999,
     1.1627,
@@ -10125,35 +7199,13 @@
   "p95_mm": 1.3162,
   "max_mm": 1.677,
   "rotation_deg": 3.371,
-  "rotation_axis": [
-   -0.177,
-   0.922,
-   0.345
-  ],
-  "centroid_mm": 0.6793,
-  "scales": [
-   1.0769,
-   0.9805,
-   1.0741
-  ],
-  "singular_values": [
-   1.1533,
-   1.0338,
-   0.9721
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2446,
-  "strain_only_mm": 0.3613,
-  "rotation_axis_cos_depth": 0.859,
-  "along_depth_mm": 0.298,
-  "in_plane_mm": 0.689,
   "by_depth_third_mm": [
    0.5281,
    0.8218,
    1.2006
   ],
   "mean_L_mm": 0.6791,
-  "rotation_L_deg": 3.118,
   "by_depth_third_L_mm": [
    0.5313,
    0.703,
@@ -10194,35 +7246,13 @@
    "p95_mm": 1.956,
    "max_mm": 2.4911,
    "rotation_deg": 10.124,
-   "rotation_axis": [
-    -0.206,
-    0.836,
-    0.509
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0352,
-    0.987,
-    0.9463
-   ],
-   "singular_values": [
-    1.0225,
-    1.0036,
-    0.9651
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7042,
-   "strain_only_mm": 0.1002,
-   "rotation_axis_cos_depth": 0.753,
-   "along_depth_mm": 0.2333,
-   "in_plane_mm": 1.13,
    "by_depth_third_mm": [
     1.4077,
     1.0693,
     0.8054
    ],
    "mean_L_mm": 1.2305,
-   "rotation_L_deg": 9.733,
    "by_depth_third_L_mm": [
     1.3999,
     1.1627,
@@ -10277,35 +7307,13 @@
   "p95_mm": 13.9787,
   "max_mm": 17.9426,
   "rotation_deg": 32.545,
-  "rotation_axis": [
-   -0.216,
-   -0.048,
-   -0.975
-  ],
-  "centroid_mm": 8.9633,
-  "scales": [
-   1.7645,
-   1.1702,
-   0.9738
-  ],
-  "singular_values": [
-   1.8149,
-   1.1381,
-   0.8488
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 1.916,
-  "strain_only_mm": 2.4327,
-  "rotation_axis_cos_depth": 0.175,
-  "along_depth_mm": 6.2114,
-  "in_plane_mm": 6.7767,
   "by_depth_third_mm": [
    10.0237,
    9.0398,
    8.3448
   ],
   "mean_L_mm": 9.2267,
-  "rotation_L_deg": 33.51,
   "by_depth_third_L_mm": [
    10.0084,
    8.8878,
@@ -10346,35 +7354,13 @@
    "p95_mm": 1.956,
    "max_mm": 2.4911,
    "rotation_deg": 10.124,
-   "rotation_axis": [
-    -0.206,
-    0.836,
-    0.509
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0352,
-    0.987,
-    0.9463
-   ],
-   "singular_values": [
-    1.0225,
-    1.0036,
-    0.9651
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7042,
-   "strain_only_mm": 0.1002,
-   "rotation_axis_cos_depth": 0.753,
-   "along_depth_mm": 0.2333,
-   "in_plane_mm": 1.13,
    "by_depth_third_mm": [
     1.4077,
     1.0693,
     0.8054
    ],
    "mean_L_mm": 1.2305,
-   "rotation_L_deg": 9.733,
    "by_depth_third_L_mm": [
     1.3999,
     1.1627,
@@ -10429,35 +7415,13 @@
   "p95_mm": 7.7095,
   "max_mm": 8.9884,
   "rotation_deg": 19.698,
-  "rotation_axis": [
-   0.249,
-   0.52,
-   0.817
-  ],
-  "centroid_mm": 5.7697,
-  "scales": [
-   0.9838,
-   0.8365,
-   0.9517
-  ],
-  "singular_values": [
-   1.1688,
-   0.9387,
-   0.6332
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 1.2311,
-  "strain_only_mm": 0.9739,
-  "rotation_axis_cos_depth": 0.3,
-  "along_depth_mm": 3.2308,
-  "in_plane_mm": 4.8075,
   "by_depth_third_mm": [
    6.8545,
    5.4781,
    4.4798
   ],
   "mean_L_mm": 5.8672,
-  "rotation_L_deg": 19.077,
   "by_depth_third_L_mm": [
    6.8305,
    5.4679,
@@ -10498,35 +7462,13 @@
    "p95_mm": 1.956,
    "max_mm": 2.4911,
    "rotation_deg": 10.124,
-   "rotation_axis": [
-    -0.206,
-    0.836,
-    0.509
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0352,
-    0.987,
-    0.9463
-   ],
-   "singular_values": [
-    1.0225,
-    1.0036,
-    0.9651
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7042,
-   "strain_only_mm": 0.1002,
-   "rotation_axis_cos_depth": 0.753,
-   "along_depth_mm": 0.2333,
-   "in_plane_mm": 1.13,
    "by_depth_third_mm": [
     1.4077,
     1.0693,
     0.8054
    ],
    "mean_L_mm": 1.2305,
-   "rotation_L_deg": 9.733,
    "by_depth_third_L_mm": [
     1.3999,
     1.1627,
@@ -10581,35 +7523,13 @@
   "p95_mm": 1.9232,
   "max_mm": 2.4591,
   "rotation_deg": 12.901,
-  "rotation_axis": [
-   -0.186,
-   0.65,
-   0.737
-  ],
-  "centroid_mm": 1.1866,
-  "scales": [
-   1.0345,
-   0.9852,
-   0.9463
-  ],
-  "singular_values": [
-   1.0228,
-   1.0007,
-   0.9652
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.8298,
-  "strain_only_mm": 0.0992,
-  "rotation_axis_cos_depth": 0.528,
-  "along_depth_mm": 0.8615,
-  "in_plane_mm": 1.052,
   "by_depth_third_mm": [
    1.5569,
    1.3635,
    1.473
   ],
   "mean_L_mm": 1.557,
-  "rotation_L_deg": 12.389,
   "by_depth_third_L_mm": [
    1.5698,
    1.4931,
@@ -10650,35 +7570,13 @@
    "p95_mm": 1.956,
    "max_mm": 2.4911,
    "rotation_deg": 10.124,
-   "rotation_axis": [
-    -0.206,
-    0.836,
-    0.509
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0352,
-    0.987,
-    0.9463
-   ],
-   "singular_values": [
-    1.0225,
-    1.0036,
-    0.9651
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7042,
-   "strain_only_mm": 0.1002,
-   "rotation_axis_cos_depth": 0.753,
-   "along_depth_mm": 0.2333,
-   "in_plane_mm": 1.13,
    "by_depth_third_mm": [
     1.4077,
     1.0693,
     0.8054
    ],
    "mean_L_mm": 1.2305,
-   "rotation_L_deg": 9.733,
    "by_depth_third_L_mm": [
     1.3999,
     1.1627,
@@ -10733,35 +7631,13 @@
   "p95_mm": 11.9515,
   "max_mm": 13.4193,
   "rotation_deg": 17.537,
-  "rotation_axis": [
-   -0.361,
-   0.748,
-   0.556
-  ],
-  "centroid_mm": 9.728,
-  "scales": [
-   0.9136,
-   0.8555,
-   0.4902
-  ],
-  "singular_values": [
-   1.012,
-   0.7284,
-   0.4986
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 1.184,
-  "strain_only_mm": 1.2929,
-  "rotation_axis_cos_depth": 0.691,
-  "along_depth_mm": 9.4757,
-  "in_plane_mm": 2.4873,
   "by_depth_third_mm": [
    8.7704,
    10.2136,
    11.5657
   ],
   "mean_L_mm": 9.9491,
-  "rotation_L_deg": 16.915,
   "by_depth_third_L_mm": [
    8.7932,
    10.36,
@@ -10802,35 +7678,13 @@
    "p95_mm": 1.956,
    "max_mm": 2.4911,
    "rotation_deg": 10.124,
-   "rotation_axis": [
-    -0.206,
-    0.836,
-    0.509
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0352,
-    0.987,
-    0.9463
-   ],
-   "singular_values": [
-    1.0225,
-    1.0036,
-    0.9651
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7042,
-   "strain_only_mm": 0.1002,
-   "rotation_axis_cos_depth": 0.753,
-   "along_depth_mm": 0.2333,
-   "in_plane_mm": 1.13,
    "by_depth_third_mm": [
     1.4077,
     1.0693,
     0.8054
    ],
    "mean_L_mm": 1.2305,
-   "rotation_L_deg": 9.733,
    "by_depth_third_L_mm": [
     1.3999,
     1.1627,
@@ -10885,35 +7739,13 @@
   "p95_mm": 5.714,
   "max_mm": 8.5393,
   "rotation_deg": 19.599,
-  "rotation_axis": [
-   -0.211,
-   0.936,
-   0.281
-  ],
-  "centroid_mm": 1.7402,
-  "scales": [
-   1.2786,
-   1.2841,
-   1.5785
-  ],
-  "singular_values": [
-   1.8558,
-   1.2473,
-   1.0278
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 1.4297,
-  "strain_only_mm": 2.1023,
-  "rotation_axis_cos_depth": 0.892,
-  "along_depth_mm": 1.1373,
-  "in_plane_mm": 2.7565,
   "by_depth_third_mm": [
    2.6901,
    2.7283,
    4.5687
   ],
   "mean_L_mm": 2.9985,
-  "rotation_L_deg": 19.34,
   "by_depth_third_L_mm": [
    2.7099,
    2.6612,
@@ -10954,35 +7786,13 @@
    "p95_mm": 1.9232,
    "max_mm": 2.3506,
    "rotation_deg": 9.773,
-   "rotation_axis": [
-    -0.448,
-    0.887,
-    -0.114
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0324,
-    0.9834,
-    0.951
-   ],
-   "singular_values": [
-    1.0231,
-    1.0006,
-    0.9659
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7269,
-   "strain_only_mm": 0.0993,
-   "rotation_axis_cos_depth": 0.964,
-   "along_depth_mm": 0.2421,
-   "in_plane_mm": 1.1573,
    "by_depth_third_mm": [
     1.1549,
     1.1704,
     1.3279
    ],
    "mean_L_mm": 1.1851,
-   "rotation_L_deg": 9.751,
    "by_depth_third_L_mm": [
     1.1615,
     1.1628,
@@ -11037,35 +7847,13 @@
   "p95_mm": 13.4343,
   "max_mm": 17.4702,
   "rotation_deg": 29.055,
-  "rotation_axis": [
-   0.597,
-   0.8,
-   0.064
-  ],
-  "centroid_mm": 8.4901,
-  "scales": [
-   0.2502,
-   0.1282,
-   0.0893
-  ],
-  "singular_values": [
-   0.2657,
-   0.1016,
-   0.0532
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 2.09,
-  "strain_only_mm": 4.1095,
-  "rotation_axis_cos_depth": 0.637,
-  "along_depth_mm": 4.9604,
-  "in_plane_mm": 7.4527,
   "by_depth_third_mm": [
    10.6171,
    8.5725,
    7.3
   ],
   "mean_L_mm": 9.1156,
-  "rotation_L_deg": 28.938,
   "by_depth_third_L_mm": [
    10.5925,
    8.4239,
@@ -11106,35 +7894,13 @@
    "p95_mm": 1.9232,
    "max_mm": 2.3506,
    "rotation_deg": 9.773,
-   "rotation_axis": [
-    -0.448,
-    0.887,
-    -0.114
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0324,
-    0.9834,
-    0.951
-   ],
-   "singular_values": [
-    1.0231,
-    1.0006,
-    0.9659
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7269,
-   "strain_only_mm": 0.0993,
-   "rotation_axis_cos_depth": 0.964,
-   "along_depth_mm": 0.2421,
-   "in_plane_mm": 1.1573,
    "by_depth_third_mm": [
     1.1549,
     1.1704,
     1.3279
    ],
    "mean_L_mm": 1.1851,
-   "rotation_L_deg": 9.751,
    "by_depth_third_L_mm": [
     1.1615,
     1.1628,
@@ -11189,35 +7955,13 @@
   "p95_mm": 6.7134,
   "max_mm": 9.2646,
   "rotation_deg": 4.377,
-  "rotation_axis": [
-   -0.568,
-   0.166,
-   -0.806
-  ],
-  "centroid_mm": 3.0003,
-  "scales": [
-   1.4608,
-   1.1225,
-   1.2704
-  ],
-  "singular_values": [
-   1.7691,
-   1.1418,
-   0.853
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.2791,
-  "strain_only_mm": 2.0111,
-  "rotation_axis_cos_depth": 0.422,
-  "along_depth_mm": 2.2449,
-  "in_plane_mm": 2.5482,
   "by_depth_third_mm": [
    2.5707,
    3.7172,
    4.8994
   ],
   "mean_L_mm": 3.3273,
-  "rotation_L_deg": 5.175,
   "by_depth_third_L_mm": [
    2.5423,
    3.5747,
@@ -11258,35 +8002,13 @@
    "p95_mm": 1.9232,
    "max_mm": 2.3506,
    "rotation_deg": 9.773,
-   "rotation_axis": [
-    -0.448,
-    0.887,
-    -0.114
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0324,
-    0.9834,
-    0.951
-   ],
-   "singular_values": [
-    1.0231,
-    1.0006,
-    0.9659
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7269,
-   "strain_only_mm": 0.0993,
-   "rotation_axis_cos_depth": 0.964,
-   "along_depth_mm": 0.2421,
-   "in_plane_mm": 1.1573,
    "by_depth_third_mm": [
     1.1549,
     1.1704,
     1.3279
    ],
    "mean_L_mm": 1.1851,
-   "rotation_L_deg": 9.751,
    "by_depth_third_L_mm": [
     1.1615,
     1.1628,
@@ -11341,35 +8063,13 @@
   "p95_mm": 0.9702,
   "max_mm": 1.3345,
   "rotation_deg": 4.635,
-  "rotation_axis": [
-   0.278,
-   0.957,
-   -0.079
-  ],
-  "centroid_mm": 0.4664,
-  "scales": [
-   1.0464,
-   0.9929,
-   1.0042
-  ],
-  "singular_values": [
-   1.0714,
-   1.0017,
-   0.9954
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.348,
-  "strain_only_mm": 0.1533,
-  "rotation_axis_cos_depth": 0.88,
-  "along_depth_mm": 0.1474,
-  "in_plane_mm": 0.5474,
   "by_depth_third_mm": [
    0.5329,
    0.545,
    0.7229
   ],
   "mean_L_mm": 0.5319,
-  "rotation_L_deg": 4.625,
   "by_depth_third_L_mm": [
    0.5541,
    0.4955,
@@ -11410,35 +8110,13 @@
    "p95_mm": 1.9232,
    "max_mm": 2.3506,
    "rotation_deg": 9.773,
-   "rotation_axis": [
-    -0.448,
-    0.887,
-    -0.114
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0324,
-    0.9834,
-    0.951
-   ],
-   "singular_values": [
-    1.0231,
-    1.0006,
-    0.9659
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7269,
-   "strain_only_mm": 0.0993,
-   "rotation_axis_cos_depth": 0.964,
-   "along_depth_mm": 0.2421,
-   "in_plane_mm": 1.1573,
    "by_depth_third_mm": [
     1.1549,
     1.1704,
     1.3279
    ],
    "mean_L_mm": 1.1851,
-   "rotation_L_deg": 9.751,
    "by_depth_third_L_mm": [
     1.1615,
     1.1628,
@@ -11493,35 +8171,13 @@
   "p95_mm": 12.184,
   "max_mm": 18.9664,
   "rotation_deg": 4.412,
-  "rotation_axis": [
-   -0.168,
-   -0.969,
-   -0.181
-  ],
-  "centroid_mm": 3.408,
-  "scales": [
-   2.4535,
-   1.831,
-   1.9703
-  ],
-  "singular_values": [
-   2.718,
-   2.0462,
-   1.3093
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 0.3288,
-  "strain_only_mm": 5.5223,
-  "rotation_axis_cos_depth": 0.865,
-  "along_depth_mm": 2.8156,
-  "in_plane_mm": 5.3398,
   "by_depth_third_mm": [
    7.6487,
    5.3765,
    5.4194
   ],
   "mean_L_mm": 6.3931,
-  "rotation_L_deg": 4.694,
   "by_depth_third_L_mm": [
    7.6708,
    5.4325,
@@ -11562,35 +8218,13 @@
    "p95_mm": 1.9232,
    "max_mm": 2.3506,
    "rotation_deg": 9.773,
-   "rotation_axis": [
-    -0.448,
-    0.887,
-    -0.114
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0324,
-    0.9834,
-    0.951
-   ],
-   "singular_values": [
-    1.0231,
-    1.0006,
-    0.9659
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7269,
-   "strain_only_mm": 0.0993,
-   "rotation_axis_cos_depth": 0.964,
-   "along_depth_mm": 0.2421,
-   "in_plane_mm": 1.1573,
    "by_depth_third_mm": [
     1.1549,
     1.1704,
     1.3279
    ],
    "mean_L_mm": 1.1851,
-   "rotation_L_deg": 9.751,
    "by_depth_third_L_mm": [
     1.1615,
     1.1628,
@@ -11645,35 +8279,13 @@
   "p95_mm": 7.4942,
   "max_mm": 8.4924,
   "rotation_deg": 18.575,
-  "rotation_axis": [
-   0.215,
-   0.948,
-   -0.235
-  ],
-  "centroid_mm": 5.3985,
-  "scales": [
-   1.0533,
-   1.1616,
-   0.9534
-  ],
-  "singular_values": [
-   1.1982,
-   1.0192,
-   0.9755
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 1.3852,
-  "strain_only_mm": 0.508,
-  "rotation_axis_cos_depth": 0.912,
-  "along_depth_mm": 1.0553,
-  "in_plane_mm": 5.3893,
   "by_depth_third_mm": [
    5.4359,
    5.4794,
    5.9016
   ],
   "mean_L_mm": 5.5109,
-  "rotation_L_deg": 18.688,
   "by_depth_third_L_mm": [
    5.4548,
    5.4339,
@@ -11714,35 +8326,13 @@
    "p95_mm": 1.9232,
    "max_mm": 2.3506,
    "rotation_deg": 9.773,
-   "rotation_axis": [
-    -0.448,
-    0.887,
-    -0.114
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0324,
-    0.9834,
-    0.951
-   ],
-   "singular_values": [
-    1.0231,
-    1.0006,
-    0.9659
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7269,
-   "strain_only_mm": 0.0993,
-   "rotation_axis_cos_depth": 0.964,
-   "along_depth_mm": 0.2421,
-   "in_plane_mm": 1.1573,
    "by_depth_third_mm": [
     1.1549,
     1.1704,
     1.3279
    ],
    "mean_L_mm": 1.1851,
-   "rotation_L_deg": 9.751,
    "by_depth_third_L_mm": [
     1.1615,
     1.1628,
@@ -11797,35 +8387,13 @@
   "p95_mm": 34.3459,
   "max_mm": 40.0434,
   "rotation_deg": 152.564,
-  "rotation_axis": [
-   0.856,
-   0.51,
-   0.078
-  ],
-  "centroid_mm": 25.1761,
-  "scales": [
-   1.136,
-   1.083,
-   1.0468
-  ],
-  "singular_values": [
-   1.1248,
-   1.1027,
-   1.0635
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 7.7919,
-  "strain_only_mm": 0.4919,
-  "rotation_axis_cos_depth": 0.304,
-  "along_depth_mm": 15.8818,
-  "in_plane_mm": 19.9922,
   "by_depth_third_mm": [
    29.777,
    24.8984,
    20.0522
   ],
   "mean_L_mm": 26.0698,
-  "rotation_L_deg": 152.476,
   "by_depth_third_L_mm": [
    29.7725,
    24.8366,
@@ -11866,35 +8434,13 @@
    "p95_mm": 1.9232,
    "max_mm": 2.3506,
    "rotation_deg": 9.773,
-   "rotation_axis": [
-    -0.448,
-    0.887,
-    -0.114
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0324,
-    0.9834,
-    0.951
-   ],
-   "singular_values": [
-    1.0231,
-    1.0006,
-    0.9659
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7269,
-   "strain_only_mm": 0.0993,
-   "rotation_axis_cos_depth": 0.964,
-   "along_depth_mm": 0.2421,
-   "in_plane_mm": 1.1573,
    "by_depth_third_mm": [
     1.1549,
     1.1704,
     1.3279
    ],
    "mean_L_mm": 1.1851,
-   "rotation_L_deg": 9.751,
    "by_depth_third_L_mm": [
     1.1615,
     1.1628,
@@ -11949,35 +8495,13 @@
   "p95_mm": 10.6907,
   "max_mm": 12.1882,
   "rotation_deg": 18.097,
-  "rotation_axis": [
-   -0.632,
-   0.709,
-   0.312
-  ],
-  "centroid_mm": 8.2057,
-  "scales": [
-   0.9488,
-   0.801,
-   0.5402
-  ],
-  "singular_values": [
-   1.0195,
-   0.6865,
-   0.5602
-  ],
   "tier": "beyond",
-  "rotation_only_mm": 1.2517,
-  "strain_only_mm": 1.2574,
-  "rotation_axis_cos_depth": 0.753,
-  "along_depth_mm": 7.5943,
-  "in_plane_mm": 3.36,
   "by_depth_third_mm": [
    7.388,
    8.6534,
    9.9094
   ],
   "mean_L_mm": 8.4357,
-  "rotation_L_deg": 17.732,
   "by_depth_third_L_mm": [
    7.4171,
    8.7768,
@@ -12018,35 +8542,13 @@
    "p95_mm": 1.9232,
    "max_mm": 2.3506,
    "rotation_deg": 9.773,
-   "rotation_axis": [
-    -0.448,
-    0.887,
-    -0.114
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0324,
-    0.9834,
-    0.951
-   ],
-   "singular_values": [
-    1.0231,
-    1.0006,
-    0.9659
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7269,
-   "strain_only_mm": 0.0993,
-   "rotation_axis_cos_depth": 0.964,
-   "along_depth_mm": 0.2421,
-   "in_plane_mm": 1.1573,
    "by_depth_third_mm": [
     1.1549,
     1.1704,
     1.3279
    ],
    "mean_L_mm": 1.1851,
-   "rotation_L_deg": 9.751,
    "by_depth_third_L_mm": [
     1.1615,
     1.1628,
@@ -12101,35 +8603,13 @@
   "p95_mm": 0.6853,
   "max_mm": 1.0796,
   "rotation_deg": 3.954,
-  "rotation_axis": [
-   0.26,
-   0.941,
-   0.217
-  ],
-  "centroid_mm": 0.1411,
-  "scales": [
-   1.0073,
-   0.9839,
-   1.0121
-  ],
-  "singular_values": [
-   1.0679,
-   0.9939,
-   0.9678
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2923,
-  "strain_only_mm": 0.1842,
-  "rotation_axis_cos_depth": 0.813,
-  "along_depth_mm": 0.1315,
-  "in_plane_mm": 0.3151,
   "by_depth_third_mm": [
    0.3469,
    0.3086,
    0.4526
   ],
   "mean_L_mm": 0.3635,
-  "rotation_L_deg": 3.796,
   "by_depth_third_L_mm": [
    0.3766,
    0.3432,
@@ -12170,35 +8650,13 @@
    "p95_mm": 1.8311,
    "max_mm": 2.4468,
    "rotation_deg": 10.219,
-   "rotation_axis": [
-    -0.022,
-    0.727,
-    0.686
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0369,
-    0.9871,
-    0.9453
-   ],
-   "singular_values": [
-    1.0223,
-    1.0046,
-    0.9649
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.675,
-   "strain_only_mm": 0.1006,
-   "rotation_axis_cos_depth": 0.579,
-   "along_depth_mm": 0.9872,
-   "in_plane_mm": 0.5814,
    "by_depth_third_mm": [
     1.2692,
     1.0953,
     1.1447
    ],
    "mean_L_mm": 1.0853,
-   "rotation_L_deg": 9.733,
    "by_depth_third_L_mm": [
     1.2465,
     0.9812,
@@ -12235,8 +8693,8 @@
     1.0
    ]
   ],
-  "code": "7c83d529d87c",
-  "seconds": 37.2
+  "code": "4ae83d585bf3",
+  "seconds": 41.9
  },
  {
   "crop": "flip1_C3_k1",
@@ -12247,35 +8705,13 @@
   "p95_mm": 0.7202,
   "max_mm": 1.1211,
   "rotation_deg": 3.92,
-  "rotation_axis": [
-   0.245,
-   0.955,
-   0.168
-  ],
-  "centroid_mm": 0.169,
-  "scales": [
-   1.0073,
-   0.9854,
-   1.01
-  ],
-  "singular_values": [
-   1.0665,
-   0.9948,
-   0.9677
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2916,
-  "strain_only_mm": 0.1823,
-  "rotation_axis_cos_depth": 0.839,
-  "along_depth_mm": 0.1225,
-  "in_plane_mm": 0.3273,
   "by_depth_third_mm": [
    0.334,
    0.322,
    0.484
   ],
   "mean_L_mm": 0.3569,
-  "rotation_L_deg": 3.789,
   "by_depth_third_L_mm": [
    0.3632,
    0.3383,
@@ -12316,35 +8752,13 @@
    "p95_mm": 1.7877,
    "max_mm": 2.4105,
    "rotation_deg": 10.308,
-   "rotation_axis": [
-    0.309,
-    0.361,
-    0.88
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0399,
-    0.9861,
-    0.9447
-   ],
-   "singular_values": [
-    1.0221,
-    1.0061,
-    0.9648
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.6322,
-   "strain_only_mm": 0.1012,
-   "rotation_axis_cos_depth": 0.124,
-   "along_depth_mm": 0.5833,
-   "in_plane_mm": 0.9032,
    "by_depth_third_mm": [
     1.4954,
     0.9603,
     0.6794
    ],
    "mean_L_mm": 1.1397,
-   "rotation_L_deg": 9.748,
    "by_depth_third_L_mm": [
     1.4824,
     0.9799,
@@ -12381,8 +8795,8 @@
     1.0
    ]
   ],
-  "code": "7c83d529d87c",
-  "seconds": 32.7
+  "code": "4ae83d585bf3",
+  "seconds": 37.5
  },
  {
   "crop": "flip1_C3_k2",
@@ -12393,35 +8807,13 @@
   "p95_mm": 0.6895,
   "max_mm": 1.0837,
   "rotation_deg": 3.906,
-  "rotation_axis": [
-   0.248,
-   0.945,
-   0.212
-  ],
-  "centroid_mm": 0.1497,
-  "scales": [
-   1.0077,
-   0.9842,
-   1.0118
-  ],
-  "singular_values": [
-   1.0676,
-   0.9942,
-   0.9682
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2891,
-  "strain_only_mm": 0.183,
-  "rotation_axis_cos_depth": 0.821,
-  "along_depth_mm": 0.1278,
-  "in_plane_mm": 0.316,
   "by_depth_third_mm": [
    0.3404,
    0.3099,
    0.4598
   ],
   "mean_L_mm": 0.359,
-  "rotation_L_deg": 3.751,
   "by_depth_third_L_mm": [
    0.3699,
    0.3394,
@@ -12462,35 +8854,13 @@
    "p95_mm": 1.9164,
    "max_mm": 2.3898,
    "rotation_deg": 9.953,
-   "rotation_axis": [
-    0.502,
-    -0.836,
-    -0.222
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0391,
-    0.9783,
-    0.9538
-   ],
-   "singular_values": [
-    1.0245,
-    1.0024,
-    0.967
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7165,
-   "strain_only_mm": 0.0994,
-   "rotation_axis_cos_depth": 0.865,
-   "along_depth_mm": 0.7926,
-   "in_plane_mm": 0.8608,
    "by_depth_third_mm": [
     1.1865,
     1.1996,
     1.1678
    ],
    "mean_L_mm": 1.2454,
-   "rotation_L_deg": 10.202,
    "by_depth_third_L_mm": [
     1.2018,
     1.2705,
@@ -12527,8 +8897,8 @@
     1.0
    ]
   ],
-  "code": "7c83d529d87c",
-  "seconds": 32.0
+  "code": "4ae83d585bf3",
+  "seconds": 38.3
  },
  {
   "crop": "flip1_C3_k3",
@@ -12539,35 +8909,13 @@
   "p95_mm": 0.6893,
   "max_mm": 1.0834,
   "rotation_deg": 3.904,
-  "rotation_axis": [
-   0.248,
-   0.945,
-   0.212
-  ],
-  "centroid_mm": 0.1497,
-  "scales": [
-   1.0077,
-   0.9843,
-   1.0117
-  ],
-  "singular_values": [
-   1.0676,
-   0.9942,
-   0.9682
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2889,
-  "strain_only_mm": 0.1829,
-  "rotation_axis_cos_depth": 0.821,
-  "along_depth_mm": 0.1278,
-  "in_plane_mm": 0.3159,
   "by_depth_third_mm": [
    0.3403,
    0.3098,
    0.4596
   ],
   "mean_L_mm": 0.3589,
-  "rotation_L_deg": 3.749,
   "by_depth_third_L_mm": [
    0.3699,
    0.3394,
@@ -12608,35 +8956,13 @@
    "p95_mm": 1.5732,
    "max_mm": 2.0855,
    "rotation_deg": 9.881,
-   "rotation_axis": [
-    0.873,
-    -0.038,
-    -0.487
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0408,
-    0.9736,
-    0.9542
-   ],
-   "singular_values": [
-    1.0244,
-    1.0014,
-    0.9655
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.626,
-   "strain_only_mm": 0.1014,
-   "rotation_axis_cos_depth": 0.124,
-   "along_depth_mm": 0.473,
-   "in_plane_mm": 1.0637,
    "by_depth_third_mm": [
     1.3047,
     1.1214,
     1.1219
    ],
    "mean_L_mm": 1.264,
-   "rotation_L_deg": 10.196,
    "by_depth_third_L_mm": [
     1.3017,
     1.2174,
@@ -12673,8 +8999,8 @@
     1.0
    ]
   ],
-  "code": "7c83d529d87c",
-  "seconds": 32.8
+  "code": "4ae83d585bf3",
+  "seconds": 38.6
  },
  {
   "crop": "flip1_C3_k4",
@@ -12685,35 +9011,13 @@
   "p95_mm": 0.692,
   "max_mm": 1.0867,
   "rotation_deg": 3.919,
-  "rotation_axis": [
-   0.242,
-   0.948,
-   0.205
-  ],
-  "centroid_mm": 0.1514,
-  "scales": [
-   1.0079,
-   0.9842,
-   1.0115
-  ],
-  "singular_values": [
-   1.0675,
-   0.994,
-   0.9684
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2904,
-  "strain_only_mm": 0.1826,
-  "rotation_axis_cos_depth": 0.826,
-  "along_depth_mm": 0.1271,
-  "in_plane_mm": 0.3184,
   "by_depth_third_mm": [
    0.3417,
    0.3119,
    0.4612
   ],
   "mean_L_mm": 0.3601,
-  "rotation_L_deg": 3.767,
   "by_depth_third_L_mm": [
    0.3712,
    0.3407,
@@ -12754,35 +9058,13 @@
    "p95_mm": 1.8793,
    "max_mm": 2.3772,
    "rotation_deg": 9.685,
-   "rotation_axis": [
-    -0.059,
-    0.846,
-    -0.529
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.034,
-    0.9784,
-    0.9538
-   ],
-   "singular_values": [
-    1.0235,
-    0.9995,
-    0.9661
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7022,
-   "strain_only_mm": 0.0992,
-   "rotation_axis_cos_depth": 0.923,
-   "along_depth_mm": 0.2236,
-   "in_plane_mm": 1.1542,
    "by_depth_third_mm": [
     1.0783,
     1.2319,
     1.3797
    ],
    "mean_L_mm": 1.1913,
-   "rotation_L_deg": 9.914,
    "by_depth_third_L_mm": [
     1.0721,
     1.2421,
@@ -12819,8 +9101,8 @@
     1.0
    ]
   ],
-  "code": "7c83d529d87c",
-  "seconds": 32.5
+  "code": "4ae83d585bf3",
+  "seconds": 38.9
  },
  {
   "crop": "flip1_C3_k5",
@@ -12831,35 +9113,13 @@
   "p95_mm": 0.7355,
   "max_mm": 1.1396,
   "rotation_deg": 3.946,
-  "rotation_axis": [
-   0.246,
-   0.956,
-   0.158
-  ],
-  "centroid_mm": 0.1778,
-  "scales": [
-   1.0072,
-   0.9858,
-   1.0096
-  ],
-  "singular_values": [
-   1.0664,
-   0.995,
-   0.9675
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2938,
-  "strain_only_mm": 0.1824,
-  "rotation_axis_cos_depth": 0.842,
-  "along_depth_mm": 0.1224,
-  "in_plane_mm": 0.3325,
   "by_depth_third_mm": [
    0.3335,
    0.3282,
    0.4952
   ],
   "mean_L_mm": 0.358,
-  "rotation_L_deg": 3.82,
   "by_depth_third_L_mm": [
    0.3625,
    0.3395,
@@ -12900,35 +9160,13 @@
    "p95_mm": 2.0354,
    "max_mm": 2.4523,
    "rotation_deg": 9.924,
-   "rotation_axis": [
-    0.002,
-    -0.993,
-    0.114
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0362,
-    0.9827,
-    0.9532
-   ],
-   "singular_values": [
-    1.0248,
-    1.0026,
-    0.9677
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7524,
-   "strain_only_mm": 0.099,
-   "rotation_axis_cos_depth": 0.977,
-   "along_depth_mm": 0.2809,
-   "in_plane_mm": 1.1254,
    "by_depth_third_mm": [
     1.2363,
     1.0944,
     1.1306
    ],
    "mean_L_mm": 1.2282,
-   "rotation_L_deg": 9.987,
    "by_depth_third_L_mm": [
     1.2329,
     1.1825,
@@ -12965,8 +9203,8 @@
     1.0
    ]
   ],
-  "code": "7c83d529d87c",
-  "seconds": 32.7
+  "code": "4ae83d585bf3",
+  "seconds": 38.8
  },
  {
   "crop": "flip1_C3_k6",
@@ -12977,35 +9215,13 @@
   "p95_mm": 0.7196,
   "max_mm": 1.1198,
   "rotation_deg": 3.915,
-  "rotation_axis": [
-   0.243,
-   0.955,
-   0.168
-  ],
-  "centroid_mm": 0.1695,
-  "scales": [
-   1.0074,
-   0.9853,
-   1.0099
-  ],
-  "singular_values": [
-   1.0664,
-   0.9948,
-   0.9678
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2913,
-  "strain_only_mm": 0.182,
-  "rotation_axis_cos_depth": 0.839,
-  "along_depth_mm": 0.1222,
-  "in_plane_mm": 0.3273,
   "by_depth_third_mm": [
    0.3338,
    0.3219,
    0.4837
   ],
   "mean_L_mm": 0.3567,
-  "rotation_L_deg": 3.784,
   "by_depth_third_L_mm": [
    0.363,
    0.3381,
@@ -13046,35 +9262,13 @@
    "p95_mm": 1.7335,
    "max_mm": 2.2088,
    "rotation_deg": 10.341,
-   "rotation_axis": [
-    0.307,
-    0.142,
-    0.941
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0406,
-    0.9861,
-    0.9445
-   ],
-   "singular_values": [
-    1.0222,
-    1.0065,
-    0.9648
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.6227,
-   "strain_only_mm": 0.1016,
-   "rotation_axis_cos_depth": 0.097,
-   "along_depth_mm": 0.7383,
-   "in_plane_mm": 0.8184,
    "by_depth_third_mm": [
     0.9897,
     1.1733,
     1.5108
    ],
    "mean_L_mm": 1.1973,
-   "rotation_L_deg": 9.769,
    "by_depth_third_L_mm": [
     1.0158,
     1.2299,
@@ -13111,8 +9305,8 @@
     1.0
    ]
   ],
-  "code": "7c83d529d87c",
-  "seconds": 33.0
+  "code": "4ae83d585bf3",
+  "seconds": 35.1
  },
  {
   "crop": "flip1_C3_k7",
@@ -13123,35 +9317,13 @@
   "p95_mm": 0.7321,
   "max_mm": 1.1362,
   "rotation_deg": 3.95,
-  "rotation_axis": [
-   0.246,
-   0.956,
-   0.159
-  ],
-  "centroid_mm": 0.175,
-  "scales": [
-   1.0071,
-   0.9858,
-   1.0097
-  ],
-  "singular_values": [
-   1.0663,
-   0.9951,
-   0.9675
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2941,
-  "strain_only_mm": 0.1824,
-  "rotation_axis_cos_depth": 0.842,
-  "along_depth_mm": 0.1225,
-  "in_plane_mm": 0.3317,
   "by_depth_third_mm": [
    0.3346,
    0.327,
    0.4921
   ],
   "mean_L_mm": 0.3586,
-  "rotation_L_deg": 3.823,
   "by_depth_third_L_mm": [
    0.3637,
    0.3401,
@@ -13192,35 +9364,13 @@
    "p95_mm": 1.6614,
    "max_mm": 2.3184,
    "rotation_deg": 10.353,
-   "rotation_axis": [
-    0.309,
-    -0.006,
-    0.951
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0409,
-    0.9859,
-    0.9446
-   ],
-   "singular_values": [
-    1.0223,
-    1.0067,
-    0.9649
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.6243,
-   "strain_only_mm": 0.1017,
-   "rotation_axis_cos_depth": 0.242,
-   "along_depth_mm": 0.4257,
-   "in_plane_mm": 1.0637,
    "by_depth_third_mm": [
     1.3159,
     1.0602,
     1.0731
    ],
    "mean_L_mm": 1.1591,
-   "rotation_L_deg": 9.792,
    "by_depth_third_L_mm": [
     1.3081,
     1.0537,
@@ -13257,8 +9407,8 @@
     1.0
    ]
   ],
-  "code": "7c83d529d87c",
-  "seconds": 31.9
+  "code": "4ae83d585bf3",
+  "seconds": 35.7
  },
  {
   "crop": "flip1_C3_k8",
@@ -13269,35 +9419,13 @@
   "p95_mm": 0.7217,
   "max_mm": 1.1214,
   "rotation_deg": 3.908,
-  "rotation_axis": [
-   0.242,
-   0.956,
-   0.163
-  ],
-  "centroid_mm": 0.1711,
-  "scales": [
-   1.0074,
-   0.9853,
-   1.0096
-  ],
-  "singular_values": [
-   1.0662,
-   0.9947,
-   0.9677
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2909,
-  "strain_only_mm": 0.1817,
-  "rotation_axis_cos_depth": 0.841,
-  "along_depth_mm": 0.1214,
-  "in_plane_mm": 0.3278,
   "by_depth_third_mm": [
    0.3318,
    0.3226,
    0.4859
   ],
   "mean_L_mm": 0.3551,
-  "rotation_L_deg": 3.779,
   "by_depth_third_L_mm": [
    0.3608,
    0.3367,
@@ -13338,35 +9466,13 @@
    "p95_mm": 1.956,
    "max_mm": 2.4911,
    "rotation_deg": 10.124,
-   "rotation_axis": [
-    -0.206,
-    0.836,
-    0.509
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0352,
-    0.987,
-    0.9463
-   ],
-   "singular_values": [
-    1.0225,
-    1.0036,
-    0.9651
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7042,
-   "strain_only_mm": 0.1002,
-   "rotation_axis_cos_depth": 0.753,
-   "along_depth_mm": 0.2333,
-   "in_plane_mm": 1.13,
    "by_depth_third_mm": [
     1.4077,
     1.0693,
     0.8054
    ],
    "mean_L_mm": 1.2305,
-   "rotation_L_deg": 9.733,
    "by_depth_third_L_mm": [
     1.3999,
     1.1627,
@@ -13403,8 +9509,8 @@
     1.0
    ]
   ],
-  "code": "7c83d529d87c",
-  "seconds": 33.0
+  "code": "4ae83d585bf3",
+  "seconds": 36.1
  },
  {
   "crop": "flip1_C3_k9",
@@ -13415,35 +9521,13 @@
   "p95_mm": 0.7347,
   "max_mm": 1.1379,
   "rotation_deg": 3.94,
-  "rotation_axis": [
-   0.244,
-   0.957,
-   0.158
-  ],
-  "centroid_mm": 0.1783,
-  "scales": [
-   1.0072,
-   0.9858,
-   1.0094
-  ],
-  "singular_values": [
-   1.0662,
-   0.995,
-   0.9676
-  ],
   "tier": "<= 1 mm",
-  "rotation_only_mm": 0.2934,
-  "strain_only_mm": 0.182,
-  "rotation_axis_cos_depth": 0.842,
-  "along_depth_mm": 0.1218,
-  "in_plane_mm": 0.3324,
   "by_depth_third_mm": [
    0.3332,
    0.328,
    0.4947
   ],
   "mean_L_mm": 0.3577,
-  "rotation_L_deg": 3.814,
   "by_depth_third_L_mm": [
    0.3622,
    0.3394,
@@ -13484,35 +9568,13 @@
    "p95_mm": 1.9232,
    "max_mm": 2.3506,
    "rotation_deg": 9.773,
-   "rotation_axis": [
-    -0.448,
-    0.887,
-    -0.114
-   ],
-   "centroid_mm": 1.0,
-   "scales": [
-    1.0324,
-    0.9834,
-    0.951
-   ],
-   "singular_values": [
-    1.0231,
-    1.0006,
-    0.9659
-   ],
    "tier": "beyond",
-   "rotation_only_mm": 0.7269,
-   "strain_only_mm": 0.0993,
-   "rotation_axis_cos_depth": 0.964,
-   "along_depth_mm": 0.2421,
-   "in_plane_mm": 1.1573,
    "by_depth_third_mm": [
     1.1549,
     1.1704,
     1.3279
    ],
    "mean_L_mm": 1.1851,
-   "rotation_L_deg": 9.751,
    "by_depth_third_L_mm": [
     1.1615,
     1.1628,
@@ -13549,7 +9611,7 @@
     1.0
    ]
   ],
-  "code": "7c83d529d87c",
-  "seconds": 30.3
+  "code": "4ae83d585bf3",
+  "seconds": 35.8
  }
 ]

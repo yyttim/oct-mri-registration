@@ -1200,7 +1200,7 @@
   "box_centre_shift_mm": 1.5781490007219772,
   "correlation": null,
   "support_dice": null,
-  "wall_s": 604.1143729686737,
+  "wall_s": 1046.1046786308289,
   "hardware": "GPU"
  }
 }

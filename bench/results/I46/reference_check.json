@@ -1450,7 +1450,7 @@
     }
    }
   ],
-  "seconds": 131
+  "seconds": 112
  },
  "labels": {
   "reference": {
@@ -1706,7 +1706,7 @@
     576
    ]
   ],
-  "seconds": 522
+  "seconds": 379
  },
  "search": {
   "rotations": 20000,
@@ -1749,7 +1749,7 @@
   "best_other_handedness": {
    "E_S9": 1.4823
   },
-  "seconds": 4209,
+  "seconds": 3220,
   "refined": [
    {
     "candidate": 0,
@@ -2429,6 +2429,6 @@
     }
    }
   },
-  "seconds": 49
+  "seconds": 52
  }
 }

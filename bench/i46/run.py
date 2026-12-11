@@ -85,6 +85,7 @@ def run(only):
         if done(out):
             continue
         (out / "code.txt").unlink(missing_ok=True)
+        code = code_id()
         cmd = [sys.executable, "-m", "octreg", "register", str(OCT), str(crop_file(crop))]
         cmd += ["--oct-mask", str(MASK)] if masked else []
         t0 = time.time()
@@ -95,8 +96,8 @@ def run(only):
             ok = rc == 0 and "seconds" in json.loads((out / "result.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             ok = False
-        if ok:
-            (out / "code.txt").write_text(code_id() + "\n", encoding="utf-8")
+        if ok and code_id() == code:                # octreg not edited while it ran
+            (out / "code.txt").write_text(code + "\n", encoding="utf-8")
         else:
             failed.append(name)
     if failed:
@@ -108,7 +109,8 @@ def run(only):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("step", nargs="?", choices=["run", "collect"], default="run")
-    ap.add_argument("--only", nargs="+", help="run: only these names (and no collect)")
+    ap.add_argument("--only", nargs="+", choices=[n for n, _, _ in jobs()], metavar="NAME",
+                    help="run: only these names (and no collect)")
     ap.add_argument("--runs", type=Path, default=RUNS, help="collect: the folder of runs "
                                                                "(default <project root>/bench_runs/I46/runs)")
     ap.add_argument("-o", "--out", type=Path, default=RESULTS / "octreg.json", help="collect: the JSON file to write")

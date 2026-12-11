@@ -17,6 +17,7 @@ CELL = 4                                    # OCT voxels per cell and axis
 CLOSING = 14                                # cells
 MARGIN = 0.15                               # mm inside the footprint for an MRI label to count
 NEAR = 2.0                                  # mm around the label box for the OCT partners of the labels
+TOO_FEW = 9.0                               # E when too few labels or points overlap; a real E is below 2
 SCALE_BOUNDS = (np.log(0.75), np.log(1.40))  # S9 scale per OCT axis, relative to the test's OCT spacing
 C_START = (1.2, 0.8, 0.5, 0.3, 0.2, 0.15)   # Geman-McClure c (mm) from a search candidate
 C_LOCAL = (0.6, 0.4, 0.25, 0.15)            # c from a close start
@@ -93,7 +94,8 @@ def cell_affine(spacing, n=CELL):
 class Problem:
     """E(T): mean Geman-McClure rho of the MRI labels to the T-mapped OCT points, plus the same in reverse.
 
-    O: OCT points (mm). foot, box: footprint and MRI label box (bool), with their index -> world affines. cell: mm.
+    O: OCT points (mm). foot, box: footprint and MRI label box (bool), with their index -> world affines. cell: the OCT
+    cell size per axis (mm).
     """
 
     def __init__(self, O, foot, foot_aff, box, box_aff, cell):
@@ -115,6 +117,11 @@ class Problem:
         self.olab = ndimage.label(g, structure=np.ones((3, 3, 3)))[0][tuple(c.T)]
 
     def sets(self, T, idxM=None, idxO=None):
+        """The point sets that energy and pairs use at T.
+
+        Min: the MRI labels MARGIN inside the footprint. TOA, OA: the OCT points T maps within NEAR of the label box,
+        mapped and not. OB, TOB, qe: those it maps into the box, not mapped, mapped and as box indices.
+        """
         M = self.M if idxM is None else self.M[idxM]
         O = self.O if idxO is None else self.O[idxO]
         TO = apply(T, O)
@@ -128,7 +135,7 @@ class Problem:
     def energy(self, T, c, idxM=None, idxO=None, detail=False):
         Min, TOA, OA, OB, TOB, qe = self.sets(T, idxM, idxO)
         if len(Min) < 20 or len(OB) < 100 or len(TOA) < 100:
-            return (9.0, {}) if detail else 9.0
+            return (TOO_FEW, {}) if detail else TOO_FEW
         dA = cKDTree(TOA).query(Min)[0]
         dB = ndimage.map_coordinates(self.edt, qe.T, order=1)
         E = float((dA ** 2 / (dA ** 2 + c ** 2)).mean() + (dB ** 2 / (dB ** 2 + c ** 2)).mean())
@@ -196,7 +203,7 @@ def fit(P, T0, model, cs=C_LOCAL, iters=25, tol=1e-4, idxM=None, idxO=None):
         for _ in range(iters):
             pr = P.pairs(T, c, idxM, idxO)
             if pr is None:
-                return T, {"E": 9.0, "plausible": False}
+                return T, {"E": TOO_FEW, "plausible": False}
             if model == "A12":
                 Tn = solve_affine(*pr)
             else:
@@ -221,11 +228,11 @@ def super_fibonacci(n):
 
 
 def template_cells(foot, spacing, n=COARSE):
-    """Centres (OCT world) of the n x n x n footprint cells at least half covered, and the volume of one (mm^3)."""
+    """Centres (OCT world) of the n x n x n footprint cells at least half covered."""
     s = np.array(foot.shape) // n * n
     f = foot[:s[0], :s[1], :s[2]].reshape(s[0] // n, n, s[1] // n, n, s[2] // n, n).mean((1, 3, 5)) >= 0.5
     m = n * CELL
-    return (np.argwhere(f) * m + (m - 1) / 2) * np.asarray(spacing), float(np.prod(m * np.asarray(spacing)))
+    return (np.argwhere(f) * m + (m - 1) / 2) * np.asarray(spacing)
 
 
 class Search:
@@ -253,7 +260,7 @@ class Search:
         o = self.B - 1
         return c[o:self.sI[0], o:self.sI[1], o:self.sI[2]]
 
-    def run(self, O, F, L, cen, fcell, fthr=0.5):
+    def run(self, O, F, L, cen):
         """NCC over all shifts for the linear map L about cen, and the template origin tlo.
 
         Index s + pad puts template cell 0 at label cell s.
@@ -266,7 +273,7 @@ class Search:
         iff = iff[np.all((iff >= 0) & (iff < B), 1)]
         T = np.bincount(np.ravel_multi_index(io.T, (B, B, B)), minlength=B ** 3).reshape(B, B, B).astype(np.float32)
         M = np.bincount(np.ravel_multi_index(iff.T, (B, B, B)), minlength=B ** 3).reshape(B, B, B).astype(np.float32)
-        Ms = (M >= fthr * fcell).astype(np.float32)
+        Ms = (M > 0).astype(np.float32)             # search cells that hold a footprint cell
         Tb = ndimage.gaussian_filter(T, self.sigma / g)
         nM = Ms.sum()
         Tz = (Tb - (Tb * Ms).sum() / nM) * Ms

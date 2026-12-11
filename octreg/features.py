@@ -68,7 +68,7 @@ class OCTTemplate:
         sel[::2, ::2, ::2] = True
         idx = torch.as_tensor(np.argwhere(np.asarray(points, bool) & sel), device=device)
         if len(idx) < MIN_POINTS:
-            raise ValueError("OCT template has too few points")
+            raise ValueError(f"the OCT template has {len(idx)} points, fewer than {MIN_POINTS}")
         g = gradient_field(arr, mask, affine, sigma_mm, device)
         self.eps = median_norm(g, mask)
         self.g = g[(slice(None),) + tuple(idx.T)]
@@ -82,7 +82,10 @@ def correlation(a, b):
 
 
 def score(T, tpl: OCTTemplate, mri: MRITensors):
-    """F of the pose T (torch 4x4)."""
+    """F of the pose T (torch 4x4).
+
+    The OCT gradients go through A^-T, A the linear part of T, as gradients of a moved image do.
+    """
     return correlation(tensors(torch.linalg.inv(T[:3, :3]).T @ tpl.g, tpl.eps), mri.at(G.apply_affine(T, tpl.pts)))
 
 

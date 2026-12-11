@@ -31,6 +31,7 @@ class Layout:
         self.W, self.H, self.rows, self.cols = W, H, rows, cols
         self.n = rows * cols
         self.exists = exists or {}            # slab -> ids of the tiles present in its mosaic
+        # (j, i) -> (x, y) offset of tile (i, j)'s centre from tile (0, 0)'s; compose inverts it
         self._A = np.array([[PX, SX], [SY, PY]])
         self._cellmap = {}
 
@@ -82,10 +83,11 @@ def present_tiles(lay, masks):
                 x0, y0 = lay.corner(i, j)
                 xa, xb = int(round(x0 + lay.W / 2 - lay.PX / 2)), int(round(x0 + lay.W / 2 + lay.PX / 2))
                 ya, yb = int(round(y0 + lay.H / 2 - lay.PY / 2)), int(round(y0 + lay.H / 2 + lay.PY / 2))
-                xa, ya = max(xa, 0), max(ya, 0)
-                sub = m[ya:yb, xa:xb]
+                sub = m[max(ya, 0):max(yb, 0), max(xa, 0):max(xb, 0)]      # clipped at 0: a negative end would wrap
                 if sub.size and sub.mean() > 0.9:
                     ok.append(i * lay.cols + j)
+        if not ok:
+            raise ValueError(f"slab {s}: no tile has over 90 % of its central box in the slab's coverage; check the lattice")
         lay.exists[s] = ok
     return lay
 
@@ -138,6 +140,8 @@ def layout(spec=None):
     if spec or not os.path.exists(path):
         if spec:
             f = data.FACTOR[2]                     # in-plane factor of the working grid, the same on x and y
+            # working pixel j averages file pixels f j to f j + f - 1: a position v maps to (v - (f - 1) / 2) / f,
+            # a length to v / f
             spec = {k: (v - (f - 1) / 2) / f if k in ("X0", "Y0") else v / f if k in ("PX", "PY", "SX", "SY", "W", "H") else v
                     for k, v in spec.items()}
         masks = {s: data.geometry(s)[1] for s in data.SLABS}

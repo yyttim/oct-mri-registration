@@ -24,7 +24,7 @@ class Searcher:
     """Score maps of one orientation at a time against the zero-padded MRI grid."""
 
     def __init__(self, mri, mri_mask, mri_affine, oct_, oct_w, oct_measured, oct_affine, sigma_mm, erode_mm, device="cuda"):
-        """mri and mri_mask lie on the isotropic grid mri_affine, and oct_, oct_w and oct_measured on oct_affine.
+        """mri and mri_mask lie on the grid mri_affine, and oct_, oct_w and oct_measured on oct_affine, both isotropic.
 
         mri_mask is the MRI foreground fraction M, oct_w the specimen-mask fraction w and oct_measured the measured
         fraction q.
@@ -37,14 +37,15 @@ class Searcher:
         self.to_world = torch.as_tensor(np.linalg.inv(A_M[:3, :3]).T, dtype=torch.float32, device=device)
         h_o = float(np.linalg.norm(A_O[:3, :3], axis=0).mean())
         inner = torch.as_tensor(eroded(oct_w > 0.5, erode_mm, h_o), dtype=torch.float32, device=device)
-        if int(inner.sum()) < MIN_POINTS or int((M > 0.5).sum()) < MIN_POINTS:
-            raise ValueError(f"fewer than {MIN_POINTS} OCT points ({erode_mm} mm inside the specimen mask) or MRI foreground "
-                             "voxels on the search grid")
+        n_oct, n_mri = int(inner.sum()), int((M > 0.5).sum())
+        if min(n_oct, n_mri) < MIN_POINTS:
+            raise ValueError(f"the search grid has {n_oct} OCT points ({erode_mm} mm inside the specimen mask) and {n_mri} "
+                             f"MRI foreground voxels, and needs {MIN_POINTS} of each")
         TM = MRITensors(I, M > 0.5, A_M, sigma_mm, device).field
         # gradients inside the erosion, unlike §2: at this scale medium inside the mask adds an edge reaching the points
         self.eps_O = median_norm(gradient_field(o, inner, A_O, sigma_mm, device), inner)
         self.c_o, radius = G.box(A_O, w.shape)
-        self.n = n = math.ceil(2 * radius / h) + 3
+        self.n = n = math.ceil(2 * radius / h) + 3   # template side: the OCT bounding sphere and a voxel more each side
         pad = n // 2 + 1                                               # so a block over the edge of the crop is still scored
         self.A_M = A_M.copy()
         self.A_M[:3, 3] -= A_M[:3, :3] @ np.full(3, float(pad))
@@ -80,13 +81,15 @@ class Searcher:
         """F and O maps [D', H', W'] of the orientation R (numpy 3x3), O None without the outline.
 
         Index u stands for x_mri = R (x_oct - c_o) + t_u. Both maps are masked FFT correlations (Padfield, IEEE Trans.
-        Image Process. 21:2706, 2012). O weights the OCT voxels by q (1 - (1 - w) E), see docs/METHOD.md §2.
+        Image Process. 21:2706, 2012). O weights the OCT voxels by q (1 - (1 - w) E), with E = M inside the MRI crop and
+        1 outside.
         """
         n = self.n
         pts = self.c_t + self.tgrid @ torch.as_tensor(np.asarray(R), dtype=torch.float32, device=self.dev)   # x_o = c_o + R^T y
         v, w, q, inner = G.sample_world(self.src, self.A_src, pts).reshape(4, n, n, n)
         wt = (inner > 0.5).float()                                    # the OCT points, also the support of their gradients
         g = torch.einsum("ij,jklm->iklm", self.to_world, G.nc_gradient(v * wt, wt, self.sig))
+        # T: the OCT template tensors, I: the MRI tensors (self.FT is their FFT), S..: sums over the template
         T = tensors(g, self.eps_O)
         N = wt.sum() + EPS
         Fw, FwT = self._ft(wt), self._ft(wt[None] * T)
@@ -126,20 +129,20 @@ def search(mri, mri_mask, mri_affine, oct_, oct_w, oct_measured, oct_affine, par
     P = params
     s = Searcher(mri, mri_mask, mri_affine, oct_, oct_w, oct_measured, oct_affine, P.search_sigma_mm, P.erode_mm, device)
     Rs = G.rotations(P.n_rot)
-    lists = ([], []) if outline else ([],)
+    by_S, by_F = [], []
     for i, R in enumerate(Rs):
         Fm, Om = s.score(R, outline)
-        for found, X in zip(lists, (((Fm + Om) / 2) if outline else Fm, Fm)):
+        for found, X in ((by_S, (Fm + Om) / 2), (by_F, Fm)) if outline else ((by_F, Fm),):
             j = int(torch.argmax(X.masked_fill(~s.inside, float("-inf"))))
             o = None if Om is None else float(Om.reshape(-1)[j])
             found.append((float(X.reshape(-1)[j]), i, j, float(Fm.reshape(-1)[j]), o))
     kept = []
-    for found, n in zip(lists, (P.topk // 2, P.topk) if outline else (P.topk,)):
+    for found, cap in ((by_S, P.topk // 2), (by_F, P.topk)):          # by_S stays empty without the outline
         for x, i, j, f, o in sorted(found, key=lambda e: -e[0]):
-            if len(kept) >= n:
+            if len(kept) >= cap:
                 break
             T = s.pose(Rs[i], j)
             centre = G.apply_affine(T, s.c_o)
-            if not any(np.linalg.norm(centre - c) < P.nms_mm and angle_deg(Rs[i], R) < P.nms_deg for _, c, R in kept):
+            if not any(np.linalg.norm(centre - c) < P.nms_mm and angle_deg(Rs[i], Rk) < P.nms_deg for _, c, Rk in kept):
                 kept.append((dict(T=T, F=f, O=o), centre, Rs[i]))
     return [k[0] for k in kept]

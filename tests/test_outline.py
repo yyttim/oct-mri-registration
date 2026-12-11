@@ -16,5 +16,4 @@ def test_outline_needs_an_outside_in_both_images():
     assert use and out["oct"] > 0.5 and out["mri"] > 0.3                              # embedded block, MRI with medium
     assert not outline_used(tissue, tissue, mri_fg, Params())[0]                      # OCT measured on the tissue only
     assert not outline_used(tissue, measured, np.ones((48,) * 3, bool), Params())[0]  # MRI crop that is all tissue
-    shell = tissue | (_ball(40, 13) & ~tissue)  # a one-voxel shell from resampling is no outside
-    assert not outline_used(tissue, shell, mri_fg, Params())[0]
+    assert not outline_used(tissue, _ball(40, 13), mri_fg, Params())[0]               # measured: tissue and a one-voxel shell

@@ -5,6 +5,7 @@ Cut surfaces and depth limits are on the working grid, like the placement, and c
 import numpy as np
 import torch
 import torch.nn.functional as Fnn
+from scipy.ndimage import distance_transform_edt
 
 from . import data
 from .solve import Spline, displacement
@@ -51,7 +52,8 @@ def inverse_map(sol, lay, s, ny, nx, scale):
     GY, GX = np.meshgrid(gy, gx, indexing="ij")
     spl = Spline(sol["G"])
     idx, w = spl.weights(GY.ravel(), GX.ravel())
-    Fd = torch.tensor(np.stack([(sol["field"][k, i][idx] * w).sum(1).reshape(GY.shape) for i in range(2)]), dtype=torch.float32, device=dev)
+    Fd = torch.tensor(np.stack([(sol["field"][k, i][idx] * w).sum(1).reshape(GY.shape) for i in range(2)]),
+                      dtype=torch.float32, device=dev)
 
     def field(px, py):
         g = torch.stack([px / (gx[-1]) * 2 - 1, py / (gy[-1]) * 2 - 1], -1)[None]
@@ -61,6 +63,9 @@ def inverse_map(sol, lay, s, ny, nx, scale):
         c = torch.stack([p[0] - lay.X0 - lay.W / 2, p[1] - lay.Y0 - lay.H / 2])
         ji = torch.einsum("ab,bhw->ahw", Li, c)
         return ji[1], ji[0]
+    # Tile n places slab point p at X = p + shift + e[n] + field(p), inverted here by fixed-point iteration: first
+    # without e[n] to find the lattice cell, then with the tile of each of the 3 x 3 cells around it. A tile counts
+    # where Layout.cell gives it at the point found; the one farthest from its sides shared with a present tile wins.
     q = torch.stack([X - t0[0], Y - t0[1]])
     p0 = q
     for _ in range(3):
@@ -91,7 +96,6 @@ def inverse_map(sol, lay, s, ny, nx, scale):
             take = margin > best
             best = torch.where(take, margin, best); cell = torch.where(take, kc, cell)
             px = torch.where(take, p[0], px); py = torch.where(take, p[1], py)
-    cell = torch.where(best > -1e8, cell, torch.full_like(cell, -1))
     zo = a[2] + E[torch.clamp(cell, min=0), 2]
     c = torch.tensor(sol["field"][k, 2].reshape(spl.gy, spl.gx), dtype=torch.float32, device=dev)
     zo = zo + _spline(c, py, px, sol["G"])
@@ -107,28 +111,27 @@ def compose(sol, lay, out_path):
     slabs = sol["slabs"]
     fz, fy, fx = data.FACTOR
     nz_r, ny_r, nx_r = data.SHAPE
-    reach = 0.0
+    yy, xx = (v.ravel().astype(float) for v in np.mgrid[0:data.NY:16, 0:data.NX:16])   # the placement on a 16 px grid
+    reach, lo, hi = 0.0, np.inf, -np.inf
     for s in slabs:
-        yy, xx = (v.ravel().astype(float) for v in np.mgrid[0:data.NY:16, 0:data.NX:16])
-        u, v, _ = displacement(sol, lay, s, xx, yy)
+        surf, valid = data.geometry(s)
+        u, v, w = displacement(sol, lay, s, xx, yy)
         reach = max(reach, float(np.abs(u).max()), float(np.abs(v).max()))
+        w = w[valid[::16, ::16].ravel()]
+        lo = min(lo, float(w.min()) + float(surf.min()) - 4)      # planes to spare between the 16 px samples
+        hi = max(hi, float(w.max()) + data.NP + 3)
     if reach >= data.PAD:
         raise RuntimeError(f"a slab moves {reach * data.VOX:.2f} mm in x or y, more than the volume's in-plane margin of "
                            f"{data.PAD * data.VOX:g} mm")
     ny, nx = ny_r + 2 * data.PAD * fy, nx_r + 2 * data.PAD * fx
-    lo, hi = np.inf, -np.inf
-    for s in slabs:                                  # depth range of the volume, from the placement on a 16 px grid
-        surf, valid = data.geometry(s)
-        yy, xx = (v[valid[::16, ::16]].astype(float) for v in np.mgrid[0:data.NY:16, 0:data.NX:16])
-        w = displacement(sol, lay, s, xx, yy)[2]
-        lo = min(lo, float(w.min()) + float(surf.min()) - 4)
-        hi = max(hi, float(w.max()) + data.NP + 3)
     z0 = int(np.floor(lo)); NZ = int(np.ceil(hi)) - z0                 # working planes
     vol = np.lib.format.open_memmap(out_path, "w+", np.float32, (NZ * fz, ny, nx))
     src = np.full((NZ * fz, ny, nx), -1, np.int16)
     for s in slabs:                                                  # newer slabs overwrite older ones
         Mt = torch.from_numpy(data.load(s)).to(dev)
-        St = torch.from_numpy(np.ascontiguousarray(data.geometry(s)[0])).float().to(dev)
+        surf, valid = data.geometry(s)
+        iy, ix = distance_transform_edt(~valid, return_distances=False, return_indices=True)
+        St = torch.from_numpy(surf[iy, ix]).float().to(dev)     # outside the coverage mask, the nearest covered surface
         Vt = (Mt[nz_r // 2] > 0).float()                                # coverage mask
         y, x, cell, zo = inverse_map(sol, lay, s, ny, nx, 1 / fy)      # unplaced points in working pixels
         g2 = torch.stack([x / (data.NX - 1) * 2 - 1, y / (data.NY - 1) * 2 - 1], -1)[None]
@@ -139,8 +142,9 @@ def compose(sol, lay, out_path):
                                  padding_mode="zeros")[0, 0] > 0.99) & (cell >= 0)
         Zlo = int(np.floor(float((zo + surf_s)[val_s].min()))) if val_s.any() else z0
         Zhi = int(np.ceil(float(zo[val_s].max()))) + data.DEEP_A + 2 if val_s.any() else z0
-        for i0 in range((max(Zlo, z0) - z0) * fz, (min(Zhi, z0 + NZ) - z0) * fz, 16):
-            i = torch.arange(i0, min(i0 + 16, (min(Zhi, z0 + NZ) - z0) * fz), device=dev).float()
+        end = (min(Zhi, z0 + NZ) - z0) * fz
+        for i0 in range((max(Zlo, z0) - z0) * fz, end, 16):
+            i = torch.arange(i0, min(i0 + 16, end), device=dev).float()
             rz = (z0 + (i + 0.5) / fz - 0.5)[:, None, None] - zo[None]   # unplaced working plane of every output plane
             gz = (rz * fz + (fz - 1) / 2) / (nz_r - 1) * 2 - 1
             g3 = torch.stack([gx[None].expand_as(rz), gy[None].expand_as(rz), gz], -1)[None]

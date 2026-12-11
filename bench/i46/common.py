@@ -34,10 +34,10 @@ TIERS = (0.30, 1.0)                         # mm, mean distance from R
 TIER_NAMES = ("<= 0.30 mm", "<= 1 mm", "beyond")
 
 SLAB = 33                                   # OCT planes per 500 um slab
-SPACING = np.array([0.012, 0.012, 500 / SLAB / 1000])   # mm
+SPACING = np.array([0.012, 0.012, 500 / SLAB / 1000])   # mm along (x, y, plane)
 OCT_AFFINE = np.diag([*SPACING, 1.0])
 VESSEL_PLANES = 561
-TIFF_SHAPE = (627, 1271, 1230)
+TIFF_SHAPE = (627, 1271, 1230)                          # (plane, y, x)
 CHOSEN = {"depth_sign": 1, "slab08": 0, "swap": True, "sign_y": -1, "sign_x": -1}   # the authors' OCT header
 
 WORK = BENCH_RUNS / "I46"
@@ -86,6 +86,7 @@ def oct_header(depth_sign, slab08, swap, sign_y, sign_x):
     ey, ex = (ax[:, 1], ax[:, 0]) if swap else (ax[:, 0], ax[:, 1])
     M = np.eye(4)
     # planes 12 um apart as in the authors' frame: their affine A sets the depth scale
+    # depth_sign 1: planes advance along -ax[:, 2], as the lattice centres do with i (reference_check.py lattice)
     M[:3, 0], M[:3, 1], M[:3, 2] = -depth_sign * ax[:, 2] * 0.012, sign_y * ey * 0.012, sign_x * ex * 0.012
     plane = np.mean([SLAB * (slab08 + depth_sign * (i - 8)) + (SLAB - 1) / 2 for i in range(8, 24)])
     M[:3, 3] = centres.mean(0) - M[:3, :3] @ np.array([plane, (TIFF_SHAPE[1] - 1) / 2, (TIFF_SHAPE[2] - 1) / 2])
@@ -145,21 +146,14 @@ def homogeneous():
 
 
 def polar(M):
-    """The rotation Q and the stretch P of M = Q P."""
-    U, s, Vt = np.linalg.svd(M)
-    return U @ Vt, (Vt.T * s) @ Vt
+    """The rotation Q of M = Q P, P the stretch; Q is a reflection when det M < 0."""
+    U, _, Vt = np.linalg.svd(M)
+    return U @ Vt
 
 
-def axis_angle(Q):
-    """Angle (deg) and unit axis of the rotation Q."""
-    ax = np.array([Q[2, 1] - Q[1, 2], Q[0, 2] - Q[2, 0], Q[1, 0] - Q[0, 1]])
-    n = np.linalg.norm(ax)
-    return float(np.degrees(np.arccos(np.clip((np.trace(Q) - 1) / 2, -1, 1)))), (ax / n if n > 1e-12 else ax)
-
-
-def rotation(T, R):
-    """Angle (deg) and unit axis (MRI world) of the polar rotation of T R^-1."""
-    return axis_angle(polar((T @ np.linalg.inv(R))[:3, :3])[0])
+def angle(Q):
+    """Angle (deg) of the rotation Q."""
+    return float(np.degrees(np.arccos(np.clip((np.trace(Q) - 1) / 2, -1, 1))))
 
 
 def by_thirds(T, R):
@@ -176,38 +170,21 @@ def tier(mean):
 
 
 def error(T, R=None):
-    """Distances (mm) and rotation (deg) of T from R over the tissue points, and from L once it exists.
-
-    T R^-1 about the tissue centroid is split into its polar rotation, its stretch and the centroid shift, and the
-    displacement into its parts along the OCT depth axis placed by R and in the plane.
-    """
+    """Distances (mm) and rotation (deg) of T from R over the tissue points, and the distances from L once it exists."""
     R = reference() if R is None else R
     T = np.asarray(T, float)
     X = homogeneous()
-    d = (T @ X - R @ X)[:3]
-    e = np.linalg.norm(d, axis=0)
-    Q, P = polar((T @ np.linalg.inv(R))[:3, :3])
-    ang, ax = axis_angle(Q)
+    e = np.linalg.norm((T @ X - R @ X)[:3], axis=0)
+    Q = polar((T @ np.linalg.inv(R))[:3, :3])
     mean = float(e.mean())
-    c = np.r_[tissue().mean(0), 1]
-    Y = (R @ X)[:3] - (R @ c)[:3, None]
-    u = R[:3, 2] / np.linalg.norm(R[:3, 2])
-    along = u @ d
     out = {"mean_mm": round(mean, 4), "median_mm": round(float(np.median(e)), 4),
-           "p95_mm": round(float(np.percentile(e, 95)), 4), "max_mm": round(float(e.max()), 4), "rotation_deg": round(ang, 3),
-           "rotation_axis": ax.round(3).tolist(), "centroid_mm": round(float(np.linalg.norm((T @ c - R @ c)[:3])), 4),
-           "scales": np.linalg.norm(T[:3, :3], axis=0).round(4).tolist(),
-           "singular_values": np.linalg.svd(T[:3, :3] @ np.linalg.inv(R[:3, :3]))[1].round(4).tolist(), "tier": tier(mean),
-           "rotation_only_mm": round(float(np.linalg.norm(Q @ Y - Y, axis=0).mean()), 4),
-           "strain_only_mm": round(float(np.linalg.norm(P @ Y - Y, axis=0).mean()), 4),
-           "rotation_axis_cos_depth": round(float(abs(ax @ u)), 3),
-           "along_depth_mm": round(float(np.abs(along).mean()), 4),
-           "in_plane_mm": round(float(np.linalg.norm(d - np.outer(u, along), axis=0).mean()), 4),
-           "by_depth_third_mm": by_thirds(T, R)}
+           "p95_mm": round(float(np.percentile(e, 95)), 4), "max_mm": round(float(e.max()), 4),
+           "rotation_deg": round(angle(Q), 3), "tier": tier(mean), "by_depth_third_mm": by_thirds(T, R)}
+    if np.linalg.det(Q) < 0:
+        out["mirrored"] = True
     L = label_fit()
     if L is not None:
         out["mean_L_mm"] = round(float(np.linalg.norm((T @ X - L @ X)[:3], axis=0).mean()), 4)
-        out["rotation_L_deg"] = round(rotation(T, L)[0], 3)
         out["by_depth_third_L_mm"] = by_thirds(T, L)
     return out
 
@@ -231,7 +208,8 @@ def _vessels():
     if ves.shape != (VESSEL_PLANES,) + TIFF_SHAPE[1:]:
         raise ValueError(f"{VESSELS_TIFF}: shape {ves.shape}, expected {(VESSEL_PLANES,) + TIFF_SHAPE[1:]}")
     n = [x - x % 2 for x in ves.shape]
-    vb = (ves[:n[0], :n[1], :n[2]] > 0).reshape(n[0] // 2, 2, n[1] // 2, 2, n[2] // 2, 2).any(axis=(1, 3, 5)).transpose(2, 1, 0)
+    vb = (ves[:n[0], :n[1], :n[2]] > 0).reshape(n[0] // 2, 2, n[1] // 2, 2, n[2] // 2, 2).any(axis=(1, 3, 5))
+    vb = vb.transpose(2, 1, 0)                      # (plane, y, x) -> (x, y, plane) of the mask grid
     del ves
     sp = 2 * SPACING
     dist = ndimage.distance_transform_edt(~vb, sampling=sp).astype(np.float32)
@@ -241,18 +219,24 @@ def _vessels():
     return mri_pts, dist, sp, vb.shape, inner
 
 
+def vessel_labels(T):
+    """The MRI vessel labels T^-1 places on the mask grid, and which of them lie in the inner tissue 2 cells inside it."""
+    x, _, sp, shp, inner = _vessels()
+    q = (np.linalg.inv(T) @ np.c_[x, np.ones(len(x))].T).T[:, :3] / sp - 0.25    # mask voxel b covers OCT voxels 2b, 2b + 1
+    keep = np.all((q >= 2) & (q <= np.array(shp) - 3), 1)
+    qi = np.round(q[keep]).astype(int)
+    keep[keep] = inner[qi[:, 0], qi[:, 1], qi[:, 2]]
+    return q, keep
+
+
 def vessel_score(T):
     """Mean and median distance (mm) from the MRI vessel labels T^-1 places in the tissue to the nearest OCT vessel.
 
     Both are None below 50 labels.
     """
     from scipy import ndimage
-    x, dist, sp, shp, inner = _vessels()
-    q = (np.linalg.inv(T) @ np.c_[x, np.ones(len(x))].T).T[:, :3] / sp - 0.25    # mask voxel b covers OCT voxels 2b, 2b + 1
-    inside = np.all((q >= 2) & (q <= np.array(shp) - 3), 1)
-    qi = np.round(q[inside]).astype(int)
-    inside[np.flatnonzero(inside)[~inner[qi[:, 0], qi[:, 1], qi[:, 2]]]] = False
-    d = ndimage.map_coordinates(dist, q[inside].T, order=1).astype(float)
+    q, inside = vessel_labels(T)
+    d = ndimage.map_coordinates(_vessels()[1], q[inside].T, order=1).astype(float)
     if len(d) < 50:
         return {"vessel_n": len(d), "vessel_mean_mm": None, "vessel_median_mm": None}
     return {"vessel_n": len(d), "vessel_mean_mm": round(float(d.mean()), 4), "vessel_median_mm": round(float(np.median(d)), 4)}

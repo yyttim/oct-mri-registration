@@ -72,7 +72,7 @@ def _iso(planes, shape, affine, level_mm):
     if N.min() < 2:
         raise ValueError(f"volume {tuple(shape)} with spacing {sp} mm has fewer than 2 voxels per axis at {level_mm} mm")
     A_out = A.copy()
-    A_out[:3, 3] += A[:3, :3] @ ((k - 1) / 2.0)
+    A_out[:3, 3] += A[:3, :3] @ ((k - 1) / 2.0)                                # first sample at the first block centre
     A_out[:3, :3] = A[:3, :3] / sp * level_mm
     taps = []
     for a in range(3):
@@ -115,6 +115,7 @@ def sample_world(field, affine, pts):
     Ainv = torch.as_tensor(np.linalg.inv(np.asarray(affine, float)), dtype=pts.dtype, device=pts.device)
     ijk = pts @ Ainv[:3, :3].T + Ainv[:3, 3]
     size = torch.tensor([D - 1, H - 1, W - 1], dtype=pts.dtype, device=pts.device)
+    # grid_sample takes (x, y, z) = (W, H, D)
     grid = (ijk / size * 2 - 1)[..., [2, 1, 0]].reshape(1, 1, 1, -1, 3).to(field.dtype)
     out = F.grid_sample(field[None], grid, mode="bilinear", padding_mode="zeros", align_corners=True)
     return out.reshape(C, *pts.shape[:-1])
@@ -158,7 +159,7 @@ def filter_sep(vol, sigma_vox, orders):
         shape = [1, 1, 1, 1, 1]
         shape[2 + ax] = len(k)
         pad = [0, 0, 0, 0, 0, 0]
-        pad[2 * (2 - ax)] = pad[2 * (2 - ax) + 1] = len(k) // 2
+        pad[2 * (2 - ax)] = pad[2 * (2 - ax) + 1] = len(k) // 2        # F.pad lists the last axis first
         out = F.conv3d(F.pad(out, pad), k.reshape(shape))
     return out[0, 0]
 

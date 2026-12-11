@@ -47,19 +47,22 @@ def load_volume(path, spacing_um=None) -> Volume:
     """Open a 3-D image without reading its voxels, or raise ValueError for a file octreg cannot use.
 
     The world is the NIfTI sform, else the qform, else diag(pixdim), and diag(spacing) for TIFF and NPY. spacing_um,
-    (z, y, x) in um along (k, j, i), replaces the file's spacing, keeping the directions and origin of a NIfTI, and
-    NPY or TIFF without OME spacing needs it.
+    (z, y, x) in um along (k, j, i), replaces the file's spacing and keeps the directions and origin of a NIfTI. An NPY,
+    or a TIFF without OME spacing, needs it.
     """
     p = Path(path)
     if not p.is_file():
         raise ValueError(f"{p}: no such file")
     kind = _kind(p)
-    cli = None if spacing_um is None else np.asarray(spacing_um, float).ravel()[::-1] / 1000.0      # along (i, j, k)
-    if cli is not None and (cli.shape != (3,) or not np.all(cli > 0)):
+    given_mm = None if spacing_um is None else np.asarray(spacing_um, float).ravel()[::-1] / 1000.0      # along (i, j, k)
+    if given_mm is not None and (given_mm.shape != (3,) or not np.all(given_mm > 0)):
         raise ValueError(f"{p}: spacing_um must be three positive numbers (um, Z,Y,X), got {spacing_um}")
     if kind == "nii":
         import nibabel as nib
-        hdr = nib.load(str(p)).header
+        try:
+            hdr = nib.load(str(p)).header
+        except nib.filebasedimages.ImageFileError as e:
+            raise ValueError(f"{p}: {e}") from None
         shape = _shape3(p, hdr.get_data_shape(), True)
         unit = UNIT_MM.get(hdr.get_xyzt_units()[0], 1.0)
         (S, scode), (Q, qcode) = hdr.get_sform(coded=True), hdr.get_qform(coded=True)
@@ -68,8 +71,8 @@ def load_volume(path, spacing_um=None) -> Volume:
             A[:3] *= unit
         else:
             A, frame = np.diag([*(np.asarray(hdr.get_zooms()[:3], float) * unit), 1.0]), "array"
-        if cli is not None:
-            A[:3, :3] *= cli / np.linalg.norm(A[:3, :3], axis=0)
+        if given_mm is not None:
+            A[:3, :3] *= given_mm / np.linalg.norm(A[:3, :3], axis=0)
     else:
         letters, ome = "zyx", None
         if kind == "npy":
@@ -82,14 +85,17 @@ def load_volume(path, spacing_um=None) -> Volume:
                 if set(axes) & set("cs"):
                     raise ValueError(f"{p}: TIFF axes {s.axes} have channels or samples, but octreg needs one 3-D volume")
                 letters = axes if sorted(axes) == ["x", "y", "z"] else letters
-                ome = _ome_spacing(tif.ome_metadata) if tif.is_ome else None
-        if cli is None and ome is None:
-            raise ValueError(f"{p}: no voxel spacing (no OME PhysicalSize X / Y / Z), pass spacing_um (--oct-spacing-um Z,Y,X)")
-        A, frame = np.diag([*(cli if cli is not None else [ome[a] for a in letters[::-1]]), 1.0]), "array"
+                ome = _ome_spacing(tif.ome_metadata) if tif.is_ome and given_mm is None else None
+        if given_mm is None and ome is None:
+            raise ValueError(f"{p}: no voxel spacing (no usable OME PhysicalSize X / Y / Z), for the OCT pass spacing_um "
+                             "(--oct-spacing-um Z,Y,X)")
+        # the storage axes are the numpy axes reversed, so the OME sizes go in reversed letter order
+        A, frame = np.diag([*(given_mm if given_mm is not None else [ome[a] for a in letters[::-1]]), 1.0]), "array"
     A[3] = (0.0, 0.0, 0.0, 1.0)
     sp = np.linalg.norm(A[:3, :3], axis=0)
     if not (np.all(np.isfinite(A)) and np.all(sp > 0) and abs(np.linalg.det(A[:3, :3])) > 1e-9 * np.prod(sp)):
-        raise ValueError(f"{p}: singular or missing voxel spacing in affine\n{A}\nfix the header, or for the OCT pass spacing_um (--oct-spacing-um Z,Y,X)")
+        raise ValueError(f"{p}: singular or missing voxel spacing in affine\n{A}\nfix the header, or for the OCT pass "
+                         "spacing_um (--oct-spacing-um Z,Y,X)")
     return Volume(str(p), tuple(shape), A, sp, frame)
 
 
@@ -98,10 +104,15 @@ def _ome_spacing(xml):
     px = next((e for e in ET.fromstring(xml).iter() if e.tag.split("}")[-1] == "Pixels"), None)
     out = {}
     for a in "xyz":
-        v, u = (None, None) if px is None else (px.get(f"PhysicalSize{a.upper()}"), px.get(f"PhysicalSize{a.upper()}Unit", "µm"))
-        if v is None or u not in UNIT_MM or not float(v) > 0:
+        v, u = (None, None) if px is None else (px.get(f"PhysicalSize{a.upper()}"),
+                                                px.get(f"PhysicalSize{a.upper()}Unit", "µm"))
+        try:
+            mm = float(v) * UNIT_MM[u]
+        except (TypeError, ValueError, KeyError):
             return None
-        out[a] = float(v) * UNIT_MM[u]
+        if not mm > 0:
+            return None
+        out[a] = mm
     return out
 
 
@@ -114,7 +125,8 @@ def iter_planes(vol: Volume):
     if kind == "nii":
         import nibabel as nib
         img = nib.load(vol.path)
-        dt, off, slope, inter = img.header.get_data_dtype(), int(img.dataobj.offset), float(img.dataobj.slope), float(img.dataobj.inter)
+        dt, off = img.header.get_data_dtype(), int(img.dataobj.offset)
+        slope, inter = float(img.dataobj.slope), float(img.dataobj.inter)
         nbytes = ni * nj * dt.itemsize
         with (gzip.open if vol.path.lower().endswith(".gz") else open)(vol.path, "rb") as f:
             f.read(off)  # a loaded nibabel header has vox_offset 0, dataobj.offset is the file's
@@ -148,7 +160,7 @@ def _finish(plane, slope, inter):
 
 
 def save_nifti(arr, affine, path) -> None:
-    """Write arr, in (i, j, k) order, as NIfTI-1 with sform = qform = affine (code 1, unit mm)."""
+    """Write arr, in (i, j, k) order, as NIfTI-1 with sform = qform = affine (code 1, unit mm), or MGH for .mgz / .mgh."""
     import nibabel as nib
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     A = np.asarray(affine, float)
@@ -178,7 +190,8 @@ def _vol_info(vol: Volume) -> str:
     D, c = A[:3, :3] / vs, A[:3, :3] @ (np.array(vol.shape, float) / 2.0) + A[:3, 3]
     f = lambda v: " ".join(f"{x:.15e}" for x in v)
     return (f"valid = 1  # volume info valid\nfilename = {Path(vol.path).resolve()}\nvolume = {vol.shape[0]} {vol.shape[1]} "
-            f"{vol.shape[2]}\nvoxelsize = {f(vs)}\nxras   = {f(D[:, 0])}\nyras   = {f(D[:, 1])}\nzras   = {f(D[:, 2])}\ncras   = {f(c)}\n")
+            f"{vol.shape[2]}\nvoxelsize = {f(vs)}\nxras   = {f(D[:, 0])}\nyras   = {f(D[:, 1])}\n"
+            f"zras   = {f(D[:, 2])}\ncras   = {f(c)}\n")
 
 
 def write_lta(T, src: Volume, dst: Volume, path) -> None:

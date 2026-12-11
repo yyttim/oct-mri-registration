@@ -19,7 +19,7 @@ PEAK = 0.12                                           # smallest correlation pea
 MIN_BLOCKS = 8                                        # kept coarse matches that must agree on the pair's plane offset
 AGREE = 0.04 / data.VOX                               # planes within which they agree
 TRIPLES = 500                                         # samples of three coarse matches tried for the pair's plane
-TILT = 0.005                                          # tilt of that plane that weighs as much as one match at AGREE
+TILT = 0.005                                          # tilt of that plane, mm per mm, that weighs as much as one match at AGREE
 
 
 class NoOverlap(Exception):
@@ -27,6 +27,7 @@ class NoOverlap(Exception):
 
 
 def _parabola(a, b, c):
+    """Vertex offset of the parabola through (-1, a), (0, b), (1, c), 0 where it has no maximum."""
     den = a - 2.0 * b + c
     safe = torch.where(den < 0, den, torch.full_like(den, -1.0))
     return torch.where(den < 0, 0.5 * (a - c) / safe, torch.zeros_like(den))
@@ -55,7 +56,7 @@ def _upsampled(Rs, iy, ix, b, up, half):
     t = torch.arange(-half, half + 1e-6, 1.0 / up, device=dev)
     ky = torch.fft.fftfreq(b, device=dev) * b
     kx = torch.arange(b // 2 + 1, device=dev).float()
-    wx = torch.where((kx == 0) | (kx == b // 2), 1.0, 2.0)
+    wx = torch.where((kx == 0) | (kx == b / 2), 1.0, 2.0)          # columns without a conjugate: 0, and b / 2 for an even b
     Ey = torch.exp(2j * np.pi * (iy[:, None, None] + t[None, :, None]) * ky[None, None, :] / b)
     Ex = wx[None, :, None] * torch.exp(2j * np.pi * kx[None, :, None] * (ix[:, None, None] + t[None, None, :]) / b)
     return (Ey @ Rs @ Ex).real / (b * b * 3), t
@@ -64,9 +65,9 @@ def _upsampled(Rs, iy, ix, b, up, half):
 def correlate(LA, LB, zB, yB, xB, cand, yA, xA, b, chunk=512):
     """Phase correlation of B stacks with first planes zB and corners yB, xB against A stacks with corners yA, xA.
 
-    cand (N, P) holds the first planes of the candidate A stacks, -1 where invalid. Returns (N, 5): the fractional index
-    of the best candidate, the in-plane peak (dy, dx) relative to the A corner offset, the peak height and whether the
-    best candidate is interior.
+    cand (N, P) holds consecutive first planes of the candidate A stacks, -1 where invalid. Returns (N, 5): the
+    fractional index of the best candidate, (dy, dx) such that the tissue at B's patch centre lies at A's patch centre
+    plus (dy, dx), the peak height and whether the best candidate is interior.
     """
     win = torch.hann_window(b, device=dev)
     win = win[:, None] * win[None, :]
@@ -90,18 +91,22 @@ def correlate(LA, LB, zB, yB, xB, cand, yA, xA, b, chunk=512):
         ar = torch.arange(n, device=dev)
         iyl, ixl = idx[ar, best] // b, idx[ar, best] % b
         iy, ix = iyl.float(), ixl.float()
-        C, t = _upsampled(Rs[ar, best], iy, ix, b, 20, 1.2)
+        up = 20                                                      # in-plane peak refined on a grid of 1/up pixel
+        C, t = _upsampled(Rs[ar, best], iy, ix, b, up, 1.2)
         m = len(t)
         k = C.flatten(1).argmax(1); ky, kx = k // m, k % m
         kyc, kxc = ky.clamp(1, m - 2), kx.clamp(1, m - 2)
-        fy = iy + t[ky] + torch.where(ky == kyc, _parabola(C[ar, kyc - 1, kx], C[ar, kyc, kx], C[ar, kyc + 1, kx]), torch.zeros_like(iy)) / 20
-        fx = ix + t[kx] + torch.where(kx == kxc, _parabola(C[ar, ky, kxc - 1], C[ar, ky, kxc], C[ar, ky, kxc + 1]), torch.zeros_like(ix)) / 20
+        fy = iy + t[ky] + torch.where(ky == kyc, _parabola(C[ar, kyc - 1, kx], C[ar, kyc, kx], C[ar, kyc + 1, kx]),
+                                      torch.zeros_like(iy)) / up
+        fx = ix + t[kx] + torch.where(kx == kxc, _parabola(C[ar, ky, kxc - 1], C[ar, ky, kxc], C[ar, ky, kxc + 1]),
+                                      torch.zeros_like(ix)) / up
         fy = torch.where(fy > b / 2, fy - b, fy); fx = torch.where(fx > b / 2, fx - b, fx)
         lo = torch.clamp(best - 1, min=0); hi = torch.clamp(best + 1, max=P - 1)
         inner = (best > 0) & (best < P - 1) & ok[ar, lo] & ok[ar, hi]
         # sub-plane depth: adjacent planes are nearly uncorrelated, so over whole planes the correlation is a narrow
         # triangle no three-point fit follows. Over linearly interpolated A stacks it peaks at the true fraction
-        offs = torch.arange(-3, 4, device=dev).float() / 4
+        dz = 0.25                                                    # sub-plane grid of the interpolated A stacks
+        offs = dz * torch.arange(-3, 4, device=dev).float()
         z0f = c[ar, best].float()[:, None] + offs[None]
         zf = torch.clamp(z0f.floor().long(), 0, LA.shape[0] - 4)
         a = (z0f - zf.float()).clamp(0, 1)[..., None, None, None]
@@ -110,9 +115,10 @@ def correlate(LA, LB, zB, yB, xB, cand, yA, xA, b, chunk=512):
         Rf = torch.fft.rfft2(Af * win) * FB[:, None]
         Rsf = (Rf / (Rf.abs() + 1e-6)).sum(2)
         del Af, Rf
-        h = torch.stack([_upsampled(Rsf[:, j], iy, ix, b, 10, 0.6)[0].flatten(1).max(1).values for j in range(7)], 1)
-        jb = h.argmax(1); jc = jb.clamp(1, 5)
-        dq = offs[jb] + torch.where(jb == jc, _gauss(h[ar, jc - 1], h[ar, jc], h[ar, jc + 1]), torch.zeros_like(fy)) / 4
+        h = torch.stack([_upsampled(Rsf[:, j], iy, ix, b, 10, 0.6)[0].flatten(1).max(1).values
+                         for j in range(len(offs))], 1)
+        jb = h.argmax(1); jc = jb.clamp(1, len(offs) - 2)
+        dq = offs[jb] + torch.where(jb == jc, _gauss(h[ar, jc - 1], h[ar, jc], h[ar, jc + 1]), torch.zeros_like(fy)) * dz
         fp = best + torch.where(inner, dq, torch.zeros_like(fy))
         del Rsf
         out.append(torch.stack([fp, fy, fx, pk[ar, best], inner.float()], 1).cpu())
@@ -121,6 +127,10 @@ def correlate(LA, LB, zB, yB, xB, cand, yA, xA, b, chunk=512):
 
 
 def _block_grid(vA, vB, b, step, pre=(0, 0)):
+    """Corners (y, x) of the b x b patches of B on a lattice of step pixels.
+
+    The patches lie over 98 % in B's coverage and, shifted by pre, in A's.
+    """
     ny, nx = vB.shape
     py, px = pre
     ys, xs = [], []
@@ -160,8 +170,8 @@ def good(m, peak=PEAK):
 
 
 def keep(c, g):
-    """The correspondence set c reduced to the matches g, its other entries kept."""
-    return {q: (v[g] if np.ndim(v) and len(v) == len(g) else v) for q, v in c.items()}
+    """The correspondence set c reduced to the matches g, its pair entries (s, t, rplane, pre, block) kept."""
+    return {q: v if q in ("s", "t", "rplane", "pre", "block") else v[g] for q, v in c.items()}
 
 
 def match_pair(s, t, LA=None, LB=None, out=None):
@@ -175,14 +185,15 @@ def match_pair(s, t, LA=None, LB=None, out=None):
     LB = torch.from_numpy(data.load_log(t)).to(dev) if LB is None else LB
     nz = LA.shape[0]
     sA, vA = data.geometry(s); sB, vB = data.geometry(t)
-    # coarse pass: B's two shallowest depths, still in the overlap after an over-cut, against every deeper plane of A
+    # coarse pass: B's two shallowest depths, still in the overlap after an over-cut, against A's planes under its cut
+    # surface, from 2 DEPTHS[0] above B's patch down to DEEP_A
     bc = COARSE
     y1, x1 = _block_grid(vA, vB, bc, bc * 3 // 4)
     ys, xs = np.r_[y1, y1], np.r_[x1, x1]
     q = np.array([int(round(np.median(sB[y:y + bc, x:x + bc]))) for y, x in zip(ys, xs)]) + np.repeat(DEPTHS[:2], len(y1))
     keep_ = q + 2 <= data.DEEP
     ys, xs, q = ys[keep_], xs[keep_], q[keep_]
-    P = nz - 2
+    P = nz - 2                                                    # first planes of A's three-plane stacks
     cand = np.tile(np.arange(P), (len(q), 1))
     lowA = np.array([np.median(sA[y:y + bc, x:x + bc]) for y, x in zip(ys, xs)]) + data.MARGIN
     cand = np.where((cand >= q[:, None] - 2 * DEPTHS[0]) & (cand >= lowA[:, None]) & (cand + 2 <= data.DEEP_A), cand, -1)
@@ -200,14 +211,15 @@ def match_pair(s, t, LA=None, LB=None, out=None):
     # dense pass
     b = BLOCK
     ys, xs = _block_grid(vA, vB, b, b // 2, pre)
+    xc, yc = xs + b / 2, ys + b / 2
+    r0 = rplane[0] + rplane[1] * (xc - data.XC) / 1000 + rplane[2] * (yc - data.YC) / 1000
+    surfB = np.array([int(round(np.median(sB[y:y + b, x:x + b]))) for y, x in zip(ys, xs)])
+    lowA = np.array([np.median(sA[y + pre[0]:y + pre[0] + b, x + pre[1]:x + pre[1] + b]) for y, x in zip(ys, xs)])
     rows = []
     for d in DEPTHS:
-        q = np.array([int(round(np.median(sB[y:y + b, x:x + b]))) + d for y, x in zip(ys, xs)])
-        xc, yc = xs + b / 2, ys + b / 2
-        r0 = rplane[0] + rplane[1] * (xc - data.XC) / 1000 + rplane[2] * (yc - data.YC) / 1000
+        q = surfB + d
         base = np.rint(q + r0).astype(int) - SEARCH
         cand = base[:, None] + np.arange(2 * SEARCH + 1)[None]
-        lowA = np.array([np.median(sA[y + pre[0]:y + pre[0] + b, x + pre[1]:x + pre[1] + b]) for y, x in zip(ys, xs)])
         ok = (cand >= lowA[:, None] + data.MARGIN) & (cand + 2 <= data.DEEP_A)
         cand = np.where(ok, cand, -1)
         use = (q + 2 <= data.DEEP) & (ok.sum(1) >= 3)
@@ -215,12 +227,12 @@ def match_pair(s, t, LA=None, LB=None, out=None):
             continue
         u = np.nonzero(use)[0]
         rr = correlate(LA, LB, T(q[u]), T(ys[u]), T(xs[u]), T(cand[u]), T(ys[u] + pre[0]), T(xs[u] + pre[1]), b)
-        zA = base[u] + rr[:, 0] + 1
+        zA = base[u] + rr[:, 0] + 1                                  # + 1: the middle of the three planes, as zB = q + 1
         rows.append(np.c_[q[u] + 1, yc[u], xc[u], zA, yc[u] + pre[0] + rr[:, 1], xc[u] + pre[1] + rr[:, 2],
                           rr[:, 3], np.full(len(u), d), rr[:, 4]])
     a = np.concatenate(rows) if rows else np.zeros((0, 9))
     res = dict(zB=a[:, 0], yB=a[:, 1], xB=a[:, 2], zA=a[:, 3], yA=a[:, 4], xA=a[:, 5], peak=a[:, 6], d=a[:, 7],
                interior=a[:, 8], s=np.array(s), t=np.array(t), rplane=rplane, pre=np.array(pre), block=np.array(b))
     if out:
-        np.savez_compressed(out, **res)
+        data.write_cache(out, np.savez_compressed, **res)
     return res
