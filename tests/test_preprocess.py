@@ -117,12 +117,13 @@ def test_foreground_keeps_a_dark_tissue_class_in_medium():
     assert 60 < info["threshold"] < 250 and _dice(m, ball) > 0.98, info
 
 
-def _embedded_block(seed, medium=1.0, n=96):
+def _embedded_block(seed, medium=1.0):
     """A tissue slab with isotropic texture in a medium of mean `medium` x tissue, and a black tile column.
 
     Apart from noise, bright medium has only the anisotropic section offsets along axis 2 and tile seams along axis 0,
     and dark medium is speckle. Returns the volume and the specimen mask.
     """
+    n = 96
     rng = np.random.default_rng(seed)
     z, y = np.mgrid[:n, :n]
     slab = np.broadcast_to((((z - 48) / 36) ** 4 + ((y - 46) / 38) ** 4 <= 1)[:, :, None], (n,) * 3)

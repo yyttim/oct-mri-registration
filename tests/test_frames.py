@@ -139,10 +139,18 @@ def test_tiff_npy_axes_spacing_and_refusals(tmp_path):
     np.save(tmp_path / "flat.npy", np.zeros((5, 6), np.float32))
     with pytest.raises(ValueError, match="3-D"):
         io.load_volume(tmp_path / "flat.npy", spacing_um=(1, 1, 1))
-    with pytest.raises(ValueError, match="spacing_um"):
+    with pytest.raises(ValueError, match="three positive numbers"):
         io.load_volume(tmp_path / "n.npy", spacing_um=(12, 0, 12))
     (tmp_path / "x.mgz").write_bytes(b"0")
-    for bad, msg in (("x.mgz", "unsupported"), ("missing.nii.gz", "no such file")):
+    for name in ("text.tif", "text.npy"):
+        (tmp_path / name).write_bytes(b"not an image")
+    (tmp_path / "trunc.npy").write_bytes((tmp_path / "n.npy").read_bytes()[:-40])
+    io.save_nifti(np.zeros((4, 4, 4), np.float32), np.eye(4), tmp_path / "dtype.nii")
+    raw = bytearray((tmp_path / "dtype.nii").read_bytes())
+    raw[70:72] = np.int16(1234).tobytes()                                           # the NIfTI-1 datatype code
+    (tmp_path / "dtype.nii").write_bytes(bytes(raw))
+    for bad, msg in (("x.mgz", "unsupported"), ("missing.nii.gz", "no such file"), ("text.tif", "text.tif: "),
+                     ("text.npy", "text.npy: "), ("trunc.npy", "trunc.npy: "), ("dtype.nii", "dtype.nii: data code 1234")):
         with pytest.raises(ValueError, match=msg):
             io.load_volume(tmp_path / bad)
 
@@ -253,7 +261,7 @@ def test_transform_txt_lta_itk_roundtrip(tmp_path):
     assert np.array_equal(np.loadtxt(tmp_path / "T.txt"), T)
     io.write_lta(T, src, dst, tmp_path / "x.lta")
     assert b"\r" not in (tmp_path / "x.lta").read_bytes() + (tmp_path / "T.txt").read_bytes()
-    text = (tmp_path / "x.lta").read_text()
+    text = (tmp_path / "x.lta").read_text(encoding="utf-8")
     rows = text.split("1 4 4\n")[1].splitlines()[:4]
     assert "LINEAR_RAS_TO_RAS" in text and np.allclose(np.array([r.split() for r in rows], float), T, rtol=1e-14, atol=1e-14)
     for block, vol in ((text.split("src volume info")[1].split("dst volume info")[0], src),

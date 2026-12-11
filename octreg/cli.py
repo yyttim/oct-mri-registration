@@ -31,7 +31,7 @@ def main(argv=None) -> int:
     r.add_argument("--oct-mask", help="OCT specimen mask file (voxels > 0, in the OCT world) instead of octreg's own")
     r.add_argument("--mri-mask", help="MRI foreground mask file (voxels > 0, in the MRI world) instead of octreg's own")
     r.add_argument("--device", choices=("cuda", "cpu"), default="cuda", help="cuda (default) or cpu")
-    r.add_argument("--params", type=Path, metavar="F",
+    r.add_argument("--params", type=Path, metavar="FILE",
                    help="JSON file with Params overrides, e.g. the params block of a result.json")
     a = sub.add_parser("apply", help="resample a volume through a registration")
     a.add_argument("--run", required=True, help="output directory of octreg register")
@@ -55,7 +55,7 @@ def main(argv=None) -> int:
                 raise ValueError(f"{args.params}: {e}") from None
             params = Params.from_dict(over)
             res = register(args.oct, args.mri, args.out, args.oct_spacing_um, args.oct_mask, args.mri_mask, params, args.device)
-            print(f"octreg: {pose_label(res['pose'])} -> {args.out}")
+            print(f"octreg: wrote {args.out}. {pose_label(res['pose'])}")
         else:
             print(f"octreg: wrote {apply(args.run, args.moving, args.reference, args.out, args.inverse, args.oct_spacing_um)}")
     except ValueError as e:
