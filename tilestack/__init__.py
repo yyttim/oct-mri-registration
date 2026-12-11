@@ -1,5 +1,5 @@
 """tilestack: registration of the slabs of a serial-sectioning OCT block to each other (docs/TILESTACK.md).
 
-Command line: python -m tilestack BLOCK_JSON OUT_DIR [--layout LATTICE_JSON]. On import, the modules read the block JSON
-named by the environment variable TILESTACK_BLOCK (tilestack/data.py).
+Python: `from tilestack.run import run`. Command line: python -m tilestack BLOCK_JSON OUT_DIR [--layout LATTICE_JSON]
+[--device cuda|cpu].
 """
