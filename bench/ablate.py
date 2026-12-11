@@ -286,6 +286,8 @@ def main():
         ap.error(f"unknown variants {unknown}")
     if a.start and a.turn:
         ap.error("--start and --turn exclude each other")
+    if a.oct_mask and "signal_only" in names:
+        ap.error("signal_only changes octreg's own specimen mask, which --oct-mask replaces")
     if a.turn and set(names) & set(SPACING):
         ap.error("--turn excludes the spacing variants")
     if a.oct_mask and set(names) & set(SPACING) and (io.load_volume(a.oct_mask, a.oct_spacing_um).shape

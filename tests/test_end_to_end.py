@@ -261,7 +261,7 @@ def test_array_frame(data, tmp_path):
 
 
 def test_apply_moved_npy(data, tmp_path):
-    """octreg apply gives a copy of the run's NPY elsewhere the run's spacing, so the result is the same."""
+    """A copy of the run's NPY at another path gets the run's spacing in octreg apply, so the result is the same."""
     stack = np.asarray(nib.load(str(data[0])).dataobj, np.float32).transpose(2, 1, 0)       # numpy (z, y, x)
     np.save(tmp_path / "oct.npy", stack)
     (tmp_path / "moved").mkdir()
@@ -277,7 +277,7 @@ def test_apply_moved_npy(data, tmp_path):
 
 
 def test_apply_on_niftis_of_the_oct_shape(data, tmp_path):
-    """A copy and a label map of a NIfTI OCT get the run's --oct-spacing-um in apply, not the spacing of their header."""
+    """A copy and a label map of a NIfTI OCT get the run's --oct-spacing-um in apply, and an NPY of that shape does not."""
     img = nib.load(str(data[0]))
     A = img.affine.copy()
     A[:3, :3] /= 2                                                                 # the header says 0.04 mm, the run 0.08 mm
@@ -293,6 +293,8 @@ def test_apply_on_niftis_of_the_oct_shape(data, tmp_path):
     for name, given in (("labels_run.nii.gz", []), ("labels_given.nii.gz", ["--oct-spacing-um", "80,80,80"])):
         assert main(cmd + [str(tmp_path / "labels.nii.gz"), "-o", str(tmp_path / name)] + given) == 0
     np.testing.assert_array_equal(nii(tmp_path / "labels_run.nii.gz"), nii(tmp_path / "labels_given.nii.gz"))
+    np.save(tmp_path / "labels.npy", (arr > 1200).astype(np.uint8).transpose(2, 1, 0))         # an array frame
+    assert main(cmd + [str(tmp_path / "labels.npy"), "-o", str(tmp_path / "npy.nii.gz")]) == 2
 
 
 def test_register_command(data, tmp_path, capsys):

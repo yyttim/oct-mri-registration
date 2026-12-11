@@ -153,11 +153,11 @@ def apply(run_dir, moving, reference, out, inverse=False, oct_spacing_um=None) -
 
     moving is averaged over blocks of whole voxels up to the smallest spacing of reference and then interpolated
     linearly. The output is float32 and 0 outside moving. oct_spacing_um is the spacing (z, y, x) in um of the file in
-    the OCT frame. Without it, a file of the OCT's array shape gets the run's spacing. Raises ValueError for a refused
-    input.
+    the OCT frame. Without it, a file with the array shape and frame type (header or array) of the run's OCT gets the
+    run's spacing. Raises ValueError for a refused input.
     """
-    if not str(out).lower().endswith((".nii", ".nii.gz")):
-        raise ValueError(f"{out}: the output must be .nii or .nii.gz")
+    if not str(out).lower().endswith((".nii", ".nii.gz", ".mgz", ".mgh")):
+        raise ValueError(f"{out}: the output must be .nii, .nii.gz, .mgz or .mgh")
     run = Path(run_dir)
     for f in (run / "T_oct2mri.txt", run / "result.json"):
         if not f.is_file():
@@ -169,7 +169,8 @@ def apply(run_dir, moving, reference, out, inverse=False, oct_spacing_um=None) -
         if oct_frame and oct_spacing_um is not None:
             return io.load_volume(f, oct_spacing_um)
         v = io.load_volume(f, inp["oct_spacing_um"] if oct_frame else None)
-        return v if not oct_frame or list(v.shape) == inp["oct"]["shape"] else io.load_volume(f)
+        same = list(v.shape) == inp["oct"]["shape"] and v.frame == inp["oct"]["frame"]
+        return v if not oct_frame or same else io.load_volume(f)
 
     mv, rf = load(moving, not inverse), load(reference, inverse)
     arr, A = G.resample_iso(mv, max(G.mm6(rf.spacing_mm.min()), G.mm6(mv.spacing_mm.min())))

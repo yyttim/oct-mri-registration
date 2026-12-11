@@ -36,11 +36,11 @@ def main(argv=None) -> int:
     a.add_argument("--run", required=True, help="output directory of octreg register")
     a.add_argument("--moving", required=True, help="volume in the OCT frame (MRI frame with --inverse)")
     a.add_argument("--reference", required=True, help="volume whose grid the output takes")
-    a.add_argument("-o", "--out", required=True, help="output NIfTI")
+    a.add_argument("-o", "--out", required=True, help="output volume: .nii, .nii.gz, .mgz or .mgh")
     a.add_argument("--inverse", action="store_true", help="MRI -> OCT through the inverse affine")
     a.add_argument("--oct-spacing-um", type=_zyx, metavar="Z,Y,X",
-                   help="as for register, for the file in the OCT frame (default: the run's, for a file of the OCT's "
-                   "array shape)")
+                   help="as for register, for the file in the OCT frame (default: the run's, for a file with the array "
+                   "shape and frame type of the run's OCT)")
     args = ap.parse_args(argv)
     from .params import Params
     from .register import apply, pose_label, register
