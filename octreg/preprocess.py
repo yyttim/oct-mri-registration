@@ -115,7 +115,7 @@ def _hist(chunks, nbins=256):
 
 
 def signal_threshold(fine):
-    """Signal threshold of the OCT: `threshold` of the log of its positive voxels."""
+    """Signal threshold of the OCT: exp of `threshold` of the log of its positive voxels."""
     def logs():
         for z in range(0, fine.shape[0], _CHUNK):
             x = np.asarray(fine[z:z + _CHUNK], np.float32)
@@ -143,7 +143,8 @@ def specimen_mask(fine, voxel_mm, params: Params = Params()):
             a, z1 = max(0, z0 - pad), min(D, z0 + step)
             x = np.asarray(fine[a:min(D, z1 + pad)], np.float32)
             m = (x > ts).astype(np.float32)
-            x = np.divide(ndimage.gaussian_filter(x * m, sig), ndimage.gaussian_filter(m, sig), out=np.zeros_like(x), where=m > 0)
+            x = np.divide(ndimage.gaussian_filter(x * m, sig), ndimage.gaussian_filter(m, sig), out=np.zeros_like(x),
+                          where=m > 0)
             # C: the least coefficient of variation over the array axes, low for stripes and seams that vary along one axis
             C = np.full(x.shape, np.inf, np.float32)
             for ax in range(3):

@@ -52,7 +52,8 @@ def inverse_map(sol, lay, s, ny, nx, scale):
     GY, GX = np.meshgrid(gy, gx, indexing="ij")
     spl = Spline(sol["G"])
     idx, w = spl.weights(GY.ravel(), GX.ravel())
-    Fd = torch.tensor(np.stack([(sol["field"][k, i][idx] * w).sum(1).reshape(GY.shape) for i in range(2)]), dtype=torch.float32, device=dev)
+    Fd = torch.tensor(np.stack([(sol["field"][k, i][idx] * w).sum(1).reshape(GY.shape) for i in range(2)]),
+                      dtype=torch.float32, device=dev)
 
     def field(px, py):
         g = torch.stack([px / (gx[-1]) * 2 - 1, py / (gy[-1]) * 2 - 1], -1)[None]

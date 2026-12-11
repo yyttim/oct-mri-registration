@@ -31,7 +31,8 @@ def main(argv=None) -> int:
     r.add_argument("--oct-mask", help="OCT specimen mask file (voxels > 0, in the OCT world) instead of octreg's own")
     r.add_argument("--mri-mask", help="MRI foreground mask file (voxels > 0, in the MRI world) instead of octreg's own")
     r.add_argument("--device", choices=("cuda", "cpu"), default="cuda", help="cuda (default) or cpu")
-    r.add_argument("--params", type=Path, metavar="F", help="JSON file with Params overrides, e.g. the params block of a result.json")
+    r.add_argument("--params", type=Path, metavar="F",
+                   help="JSON file with Params overrides, e.g. the params block of a result.json")
     a = sub.add_parser("apply", help="resample a volume through a registration")
     a.add_argument("--run", required=True, help="output directory of octreg register")
     a.add_argument("--moving", required=True, help="volume in the OCT frame (MRI frame with --inverse)")
@@ -40,7 +41,7 @@ def main(argv=None) -> int:
     a.add_argument("--inverse", action="store_true", help="MRI -> OCT through the inverse affine")
     a.add_argument("--oct-spacing-um", type=_zyx, metavar="Z,Y,X",
                    help="as for register, for the file in the OCT frame (default: the run's, for a file with the array "
-                   "shape and frame type of the run's OCT)")
+                   "shape of the run's OCT and the same frame type, header or array)")
     args = ap.parse_args(argv)
     from .params import Params
     from .register import apply, pose_label, register

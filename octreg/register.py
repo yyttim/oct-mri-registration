@@ -81,10 +81,11 @@ def register(oct_path, mri_path, out_dir, oct_spacing_um=None, oct_mask=None, mr
             "outline_used": outline, "T_search": found["T"], "F": best["F"],
             "scale_per_oct_axis": np.linalg.norm(T[:3, :3] @ (vo.affine[:3, :3] / vo.spacing_mm), axis=0).tolist()}
     inputs = {"oct": {**vars(vo), "path": _abs(vo.path)}, "mri": {**vars(vm), "path": _abs(vm.path)},
-              "oct_spacing_um": oct_spacing_um, "oct_mask": oct_mask and _abs(oct_mask), "mri_mask": mri_mask and _abs(mri_mask), "device": str(device)}
-    result = {"octreg_version": __version__, "inputs": inputs, "params": P.to_dict(), "T_oct2mri": T, "pose": pose, "candidates": [
-                  {"search_rank": c["search_rank"], "search_F": candidates[c["search_rank"]]["F"],
-                   "search_O": candidates[c["search_rank"]]["O"], "L": c["L"]} for c in poses],
+              "oct_spacing_um": oct_spacing_um, "oct_mask": oct_mask and _abs(oct_mask),
+              "mri_mask": mri_mask and _abs(mri_mask), "device": str(device)}
+    result = {"octreg_version": __version__, "inputs": inputs, "params": P.to_dict(), "T_oct2mri": T, "pose": pose,
+              "candidates": [{"search_rank": c["search_rank"], "search_F": candidates[c["search_rank"]]["F"],
+                              "search_O": candidates[c["search_rank"]]["O"], "L": c["L"]} for c in poses],
               "foreground": {"oct": {**fg_o, "outside_fraction": outside["oct"]},
                              "mri": {**fg_m, "outside_fraction": outside["mri"]}}}
     io.write_json(result, out / "result.json")                  # before the overlays, so a failing overlay loses no result
@@ -249,7 +250,8 @@ def qc_figures(prefix, oct_grid, mri_grid, T, oct_file_affine, label):
             fig.text(0.2 / W, (y + QC_CELL_IN / 2) / H, f"axis {a} at {origin[a] + c * h:.2f} mm", rotation=90, ha="center",
                      va="center", fontsize=8)
             for j, img in enumerate((po, pm, np.where(board, po, pm) * ((pw > 0.5) | (pf > 0.5)), po)):
-                ax = fig.add_axes(((0.34 + j * QC_CELL_IN) / W, (y + 0.04) / H, (QC_CELL_IN - 0.08) / W, (QC_CELL_IN - 0.08) / H))
+                ax = fig.add_axes(((0.34 + j * QC_CELL_IN) / W, (y + 0.04) / H,
+                                   (QC_CELL_IN - 0.08) / W, (QC_CELL_IN - 0.08) / H))
                 ax.imshow(img, cmap="gray", vmin=0, vmax=1, origin="lower")
                 ax.set_axis_off()
                 if r == 0:

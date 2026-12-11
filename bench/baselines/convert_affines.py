@@ -84,7 +84,7 @@ def elastix_run_to_mov2fix_ras(d):
 
     The affine stage names the rigid one by the absolute path elastix saw, which is gone once the folder moves.
     """
-    rigid = elastix_tp_fixed2moving_lps(d / "TransformParameters.0.txt")   # first, so that a run stopped there names it
+    rigid = elastix_tp_fixed2moving_lps(d / "TransformParameters.0.txt")  # first, so a run stopped here fails on this file
     affine = elastix_tp_fixed2moving_lps(d / "TransformParameters.1.txt", initial=False)
     return np.linalg.inv(lps_to_ras_matrix(affine @ rigid))
 

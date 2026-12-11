@@ -87,13 +87,15 @@ def load_volume(path, spacing_um=None) -> Volume:
                 letters = axes if sorted(axes) == ["x", "y", "z"] else letters
                 ome = _ome_spacing(tif.ome_metadata) if tif.is_ome and given_mm is None else None
         if given_mm is None and ome is None:
-            raise ValueError(f"{p}: no voxel spacing (no OME PhysicalSize X / Y / Z), pass spacing_um (--oct-spacing-um Z,Y,X)")
+            raise ValueError(f"{p}: no voxel spacing (no usable OME PhysicalSize X / Y / Z), for the OCT pass spacing_um "
+                             "(--oct-spacing-um Z,Y,X)")
         # the storage axes are the numpy axes reversed, so the OME sizes go in reversed letter order
         A, frame = np.diag([*(given_mm if given_mm is not None else [ome[a] for a in letters[::-1]]), 1.0]), "array"
     A[3] = (0.0, 0.0, 0.0, 1.0)
     sp = np.linalg.norm(A[:3, :3], axis=0)
     if not (np.all(np.isfinite(A)) and np.all(sp > 0) and abs(np.linalg.det(A[:3, :3])) > 1e-9 * np.prod(sp)):
-        raise ValueError(f"{p}: singular or missing voxel spacing in affine\n{A}\nfix the header, or for the OCT pass spacing_um (--oct-spacing-um Z,Y,X)")
+        raise ValueError(f"{p}: singular or missing voxel spacing in affine\n{A}\nfix the header, or for the OCT pass "
+                         "spacing_um (--oct-spacing-um Z,Y,X)")
     return Volume(str(p), tuple(shape), A, sp, frame)
 
 
@@ -102,7 +104,8 @@ def _ome_spacing(xml):
     px = next((e for e in ET.fromstring(xml).iter() if e.tag.split("}")[-1] == "Pixels"), None)
     out = {}
     for a in "xyz":
-        v, u = (None, None) if px is None else (px.get(f"PhysicalSize{a.upper()}"), px.get(f"PhysicalSize{a.upper()}Unit", "µm"))
+        v, u = (None, None) if px is None else (px.get(f"PhysicalSize{a.upper()}"),
+                                                px.get(f"PhysicalSize{a.upper()}Unit", "µm"))
         try:
             mm = float(v) * UNIT_MM[u]
         except (TypeError, ValueError, KeyError):
@@ -122,7 +125,8 @@ def iter_planes(vol: Volume):
     if kind == "nii":
         import nibabel as nib
         img = nib.load(vol.path)
-        dt, off, slope, inter = img.header.get_data_dtype(), int(img.dataobj.offset), float(img.dataobj.slope), float(img.dataobj.inter)
+        dt, off = img.header.get_data_dtype(), int(img.dataobj.offset)
+        slope, inter = float(img.dataobj.slope), float(img.dataobj.inter)
         nbytes = ni * nj * dt.itemsize
         with (gzip.open if vol.path.lower().endswith(".gz") else open)(vol.path, "rb") as f:
             f.read(off)  # a loaded nibabel header has vox_offset 0, dataobj.offset is the file's
@@ -156,7 +160,7 @@ def _finish(plane, slope, inter):
 
 
 def save_nifti(arr, affine, path) -> None:
-    """Write arr, in (i, j, k) order, as NIfTI-1 with sform = qform = affine (code 1, unit mm)."""
+    """Write arr, in (i, j, k) order, as NIfTI-1 with sform = qform = affine (code 1, unit mm), or MGH for .mgz / .mgh."""
     import nibabel as nib
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     A = np.asarray(affine, float)
@@ -186,7 +190,8 @@ def _vol_info(vol: Volume) -> str:
     D, c = A[:3, :3] / vs, A[:3, :3] @ (np.array(vol.shape, float) / 2.0) + A[:3, 3]
     f = lambda v: " ".join(f"{x:.15e}" for x in v)
     return (f"valid = 1  # volume info valid\nfilename = {Path(vol.path).resolve()}\nvolume = {vol.shape[0]} {vol.shape[1]} "
-            f"{vol.shape[2]}\nvoxelsize = {f(vs)}\nxras   = {f(D[:, 0])}\nyras   = {f(D[:, 1])}\nzras   = {f(D[:, 2])}\ncras   = {f(c)}\n")
+            f"{vol.shape[2]}\nvoxelsize = {f(vs)}\nxras   = {f(D[:, 0])}\nyras   = {f(D[:, 1])}\n"
+            f"zras   = {f(D[:, 2])}\ncras   = {f(c)}\n")
 
 
 def write_lta(T, src: Volume, dst: Volume, path) -> None:

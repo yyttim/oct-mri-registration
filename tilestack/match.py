@@ -16,7 +16,6 @@ COARSE = int(round(2.56 / data.VOX))                  # coarse pass: patch side,
 DEPTHS = tuple(int(round(d / data.VOX)) for d in data.MATCH_MM)     # B's depths under its cut surface, planes
 SEARCH = int(round(0.10 / data.VOX))                  # planes either side of the predicted plane
 PEAK = 0.12                                           # smallest correlation peak kept
-UP = 20                                               # in-plane peak refined on a grid of 1/UP pixel
 MIN_BLOCKS = 8                                        # kept coarse matches that must agree on the pair's plane offset
 AGREE = 0.04 / data.VOX                               # planes within which they agree
 TRIPLES = 500                                         # samples of three coarse matches tried for the pair's plane
@@ -92,12 +91,15 @@ def correlate(LA, LB, zB, yB, xB, cand, yA, xA, b, chunk=512):
         ar = torch.arange(n, device=dev)
         iyl, ixl = idx[ar, best] // b, idx[ar, best] % b
         iy, ix = iyl.float(), ixl.float()
-        C, t = _upsampled(Rs[ar, best], iy, ix, b, UP, 1.2)
+        up = 20                                                      # in-plane peak refined on a grid of 1/up pixel
+        C, t = _upsampled(Rs[ar, best], iy, ix, b, up, 1.2)
         m = len(t)
         k = C.flatten(1).argmax(1); ky, kx = k // m, k % m
         kyc, kxc = ky.clamp(1, m - 2), kx.clamp(1, m - 2)
-        fy = iy + t[ky] + torch.where(ky == kyc, _parabola(C[ar, kyc - 1, kx], C[ar, kyc, kx], C[ar, kyc + 1, kx]), torch.zeros_like(iy)) / UP
-        fx = ix + t[kx] + torch.where(kx == kxc, _parabola(C[ar, ky, kxc - 1], C[ar, ky, kxc], C[ar, ky, kxc + 1]), torch.zeros_like(ix)) / UP
+        fy = iy + t[ky] + torch.where(ky == kyc, _parabola(C[ar, kyc - 1, kx], C[ar, kyc, kx], C[ar, kyc + 1, kx]),
+                                      torch.zeros_like(iy)) / up
+        fx = ix + t[kx] + torch.where(kx == kxc, _parabola(C[ar, ky, kxc - 1], C[ar, ky, kxc], C[ar, ky, kxc + 1]),
+                                      torch.zeros_like(ix)) / up
         fy = torch.where(fy > b / 2, fy - b, fy); fx = torch.where(fx > b / 2, fx - b, fx)
         lo = torch.clamp(best - 1, min=0); hi = torch.clamp(best + 1, max=P - 1)
         inner = (best > 0) & (best < P - 1) & ok[ar, lo] & ok[ar, hi]

@@ -65,7 +65,8 @@ def direct_F(s, mri, R, index):
     Mb = (M > 0.5).float()
     g = torch.einsum("ij,jklm->iklm", s.to_world, G.nc_gradient(I * Mb, Mb, s.sig))
     TM = F.pad(orientation_tensor(g / torch.sqrt((g * g).sum(0) + g.norm(dim=0)[Mb > 0].median() ** 2))[None], [pad] * 6)[0]
-    v, _, _, inner = G.sample_world(s.src, s.A_src, s.c_t + s.tgrid @ torch.as_tensor(R, dtype=torch.float32)).reshape(4, n, n, n)
+    v, _, _, inner = G.sample_world(s.src, s.A_src,
+                                    s.c_t + s.tgrid @ torch.as_tensor(R, dtype=torch.float32)).reshape(4, n, n, n)
     wt = (inner > 0.5).float()
     g = torch.einsum("ij,jklm->iklm", s.to_world, G.nc_gradient(v * wt, wt, s.sig))
     a = orientation_tensor(g / torch.sqrt((g * g).sum(0) + s.eps_O ** 2))
@@ -177,7 +178,7 @@ def test_oblique_mri_axes_and_eps_over_the_erosion():
     """The search recovers the pose on oblique MRI axes, and eps_O is taken over the erosion of the specimen mask."""
     from octreg.features import eroded, gradient_field, median_norm
     (mri0, _, A_M), oct_, T = phantom(5)
-    mid = (np.array(mri0.shape) - 1) / 2                                  # centre voxel of the MRI crop
+    mid = (np.array(mri0.shape) - 1) / 2                                  # centre of the MRI crop, in voxels
     A2 = np.eye(4)
     A2[:3, :3] = G.rotations(1000)[37] @ np.diag([H, H, H])              # the same crop on turned axes about its centre
     A2[:3, 3] = G.apply_affine(A_M, mid) - A2[:3, :3] @ mid

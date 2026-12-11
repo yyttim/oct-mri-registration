@@ -178,8 +178,8 @@ def error(T, R=None):
     Q = polar((T @ np.linalg.inv(R))[:3, :3])
     mean = float(e.mean())
     out = {"mean_mm": round(mean, 4), "median_mm": round(float(np.median(e)), 4),
-           "p95_mm": round(float(np.percentile(e, 95)), 4), "max_mm": round(float(e.max()), 4), "rotation_deg": round(angle(Q), 3),
-           "tier": tier(mean), "by_depth_third_mm": by_thirds(T, R)}
+           "p95_mm": round(float(np.percentile(e, 95)), 4), "max_mm": round(float(e.max()), 4),
+           "rotation_deg": round(angle(Q), 3), "tier": tier(mean), "by_depth_third_mm": by_thirds(T, R)}
     if np.linalg.det(Q) < 0:
         out["mirrored"] = True
     L = label_fit()

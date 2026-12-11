@@ -81,7 +81,7 @@ def test_block_and_placement_refusals(tmp_path):
     """deep_a_mm in the last two planes of the window, and a slab moved past the volume's margin, stop with their limits."""
     block = _block(tmp_path, [20, 20, 20])
     b = json.loads(block.read_text())
-    block.write_text(json.dumps(dict(b, deep_a_mm=1.28)))
+    block.write_text(json.dumps(dict(b, deep_a_mm=1.24)))
     r = _python(block, "from tilestack import data", check=False)
     assert r.returncode != 0 and "at most 1.22 mm" in r.stderr
     block.write_text(json.dumps(b))
@@ -95,7 +95,7 @@ sol = dict(slabs=[1], shift=np.array([[data.PAD + 1.0, 0.0, 0.0]]), tiles=np.zer
            field=np.zeros((1, 3, solve.Spline(4).n)))
 compose.compose(sol, lay, data.WORK + "/v.npy")
 """, check=False)
-    assert r.returncode != 0 and "more than the volume's in-plane margin" in r.stderr
+    assert r.returncode != 0 and "more than the volume's in-plane margin of 0.64 mm" in r.stderr
 
 
 @pytest.mark.parametrize("um,name", [([20, 20, 20], "registered_20um"), ([10, 10, 10], "registered_10um"),
@@ -225,7 +225,8 @@ def test_pair_without_a_kept_dense_match_joins_no_slabs(tmp_path):
     block = _block(tmp_path, [20, 20, 20])
     os.makedirs(tmp_path / "work" / "corr")
     z = np.zeros(4)                                      # cached dense matches of pair 1-2, none with a clear peak
-    np.savez(tmp_path / "work" / "corr" / "m64_001_002.npz", zB=z, yB=z, xB=z, zA=z, yA=z, xA=z, peak=z, interior=z + 1, s=1, t=2)
+    np.savez(tmp_path / "work" / "corr" / "m64_001_002.npz", zB=z, yB=z, xB=z, zA=z, yA=z, xA=z, peak=z, interior=z + 1,
+             s=1, t=2)
     r = _python(block, "from tilestack import run; run.correspondences()", check=False)
     assert r.returncode != 0 and "pair 1-2: no dense match kept" in r.stderr
 
@@ -250,7 +251,8 @@ for penalties in ({}, dict(lam_tile=0, lam_fuse=0, lam_field=1e-6)):
     u, v, w = solve.displacement(dict(slabs=[1, 2], shift=a, tiles=e, G=solve.FIELD, field=f), lay, 2, xB, yB)
     c = dict(xB=xB, yB=yB, zB=zB, xA=xB + u - a[0, 0], yA=yB + v - a[0, 1], zA=zB + w - a[0, 2], s=1, t=2)
     sol = solve.solve([c], lay, [1, 2], **penalties)
-    out.append([float(np.abs(sol["shift"] - (a - a.mean(0))).max()), float(np.abs(np.stack(solve.residuals(sol, lay, c))).max())])
+    out.append([float(np.abs(sol["shift"] - (a - a.mean(0))).max()),
+                float(np.abs(np.stack(solve.residuals(sol, lay, c))).max())])
 print(json.dumps(out))
 """)
     (shift, res), (_, exact) = out
@@ -282,9 +284,10 @@ print(json.dumps(dict(n=int(k.sum()), tile=bool((lay.cell(x[k], y[k], 1) == cell
     assert out["n"] > 1000 and out["tile"] and out["inplane"] < 0.1 and out["depth"] < 1e-5
 
 
+# at 5 um, 13 empty columns end slab 2's data on a working-pixel edge, past which compose fills in the cut surface
 @pytest.mark.parametrize("um,factor,empty", [([5, 5, 5], [4, 4, 4], 13), ([10, 10, 5], [4, 2, 2], 12)])
 def test_volume_samples_the_files_at_the_placed_points(tmp_path, um, factor, empty):
-    """compose writes the trilinear samples of the newest slab, from files whose sizes are not multiples of the factors.
+    """compose writes the trilinear samples of the slabs, from files whose sizes are not multiples of the factors.
 
     Nothing is written within the margin under a cut surface, nor from slab 2 where its file holds no data.
     """
@@ -316,8 +319,9 @@ print(json.dumps(dict(err=err, n=n, outside=outside, factor=data.FACTOR, last=la
     assert out["under"] >= out["margin"] - 1e-4
 
 
-@pytest.mark.parametrize("um,tiles2,field", [([20, 20, 20], False, False), ([5, 5, 5], False, False), ([20, 20, 20], True, False),
-                                             ([5, 5, 5], True, False), ([20, 20, 20], True, True), ([10, 10, 5], True, True)])
+@pytest.mark.parametrize("um,tiles2,field", [([20, 20, 20], False, False), ([5, 5, 5], False, False),
+                                             ([20, 20, 20], True, False), ([5, 5, 5], True, False),
+                                             ([20, 20, 20], True, True), ([10, 10, 5], True, True)])
 def test_warps_resample_the_slabs_as_composed(tmp_path, um, tiles2, field):
     """SimpleITK resamples a slab in the world of export.slab_affine through its warp as compose placed it.
 
