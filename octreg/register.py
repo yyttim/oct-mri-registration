@@ -46,7 +46,8 @@ def register(oct_path, mri_path, out_dir, oct_spacing_um=None, oct_mask=None, mr
                              "OME-TIFF with PhysicalSize X / Y / Z, or a NIfTI without sform or qform), since --oct-spacing-um "
                              "applies only to a mask of the OCT's shape") from None
     out.mkdir(parents=True, exist_ok=True)
-    (out / "result.json").unlink(missing_ok=True)               # left by an earlier run in this directory
+    for f in OUTPUTS:
+        (out / f).unlink(missing_ok=True)                       # left by an earlier run in this directory
 
     def lap(name):
         sec[name] = time.time() - t0 - sum(sec.values())
@@ -64,8 +65,8 @@ def register(oct_path, mri_path, out_dir, oct_spacing_um=None, oct_mask=None, mr
     outline, outside = outline_used(mask_o, measured_o, mask_m, P)
     pool = lambda x, A: G.pool_iso(np.asarray(x, np.float32), A, P.search_mm)
     (ms, A_ms), (os_, A_os) = pool(mri_h, A_m), pool(oct_h, A_o)
-    candidates = search(ms, pool(mask_m, A_m)[0], A_ms, os_, pool(mask_o, A_o)[0], pool(measured_o, A_o)[0], A_os, P,
-                        device, outline)
+    candidates = search(ms, mri_mask=pool(mask_m, A_m)[0], mri_affine=A_ms, oct_=os_, oct_w=pool(mask_o, A_o)[0],
+                        oct_measured=pool(measured_o, A_o)[0], oct_affine=A_os, params=P, device=device, outline=outline)
     lap("search")
     poses = refine([c["T"] for c in candidates], mri_b, oct_b, P, device)
     best = poses[0]
@@ -140,7 +141,7 @@ def outline_used(mask_o, measured_o, mask_m, params: Params = Params()):
 
     The fractions are of the measured OCT and of the MRI crop. Returns (bool, {'oct': fraction, 'mri': fraction}).
     """
-    # the erosion removes the resampling shell of a mask
+    # the erosion removes the resampling shell of a mask, and the layer on the array border
     out_o = float(ndimage.binary_erosion(np.asarray(measured_o, bool) & ~np.asarray(mask_o, bool)).sum()
                   / max(np.sum(measured_o), 1))
     out_m = float(ndimage.binary_erosion(~np.asarray(mask_m, bool)).sum() / np.asarray(mask_m).size)
@@ -150,22 +151,29 @@ def outline_used(mask_o, measured_o, mask_m, params: Params = Params()):
 def apply(run_dir, moving, reference, out, inverse=False, oct_spacing_um=None) -> Path:
     """Resample `moving` onto the grid of `reference` through the run's T, or T^-1 with inverse, and write it to out.
 
-    oct_spacing_um is the spacing (z, y, x) in um of the file in the OCT frame. Without it, the run's own OCT file at
-    its recorded path gets the run's spacing. Raises ValueError for a refused input.
+    moving is averaged over blocks of whole voxels up to the smallest spacing of reference and then interpolated
+    linearly. The output is float32 and 0 outside moving. oct_spacing_um is the spacing (z, y, x) in um of the file in
+    the OCT frame. Without it, a file of the OCT's array shape gets the run's spacing. Raises ValueError for a refused
+    input.
     """
+    if not str(out).lower().endswith((".nii", ".nii.gz")):
+        raise ValueError(f"{out}: the output must be .nii or .nii.gz")
     run = Path(run_dir)
     for f in (run / "T_oct2mri.txt", run / "result.json"):
         if not f.is_file():
             raise ValueError(f"{f}: no such file")
     T = np.loadtxt(run / "T_oct2mri.txt")
-    T = np.linalg.inv(T) if inverse else T
     inp = json.loads((run / "result.json").read_text())["inputs"]
-    oct_i = int(bool(inverse))                                  # the file in the OCT frame: moving, reference with inverse
-    mv, rf = (io.load_volume(f, oct_spacing_um if oct_spacing_um is not None and i == oct_i else
-                             inp["oct_spacing_um"] if _abs(f) == inp["oct"]["path"] else None)
-              for i, f in enumerate((moving, reference)))
+
+    def load(f, oct_frame):
+        if oct_frame and oct_spacing_um is not None:
+            return io.load_volume(f, oct_spacing_um)
+        v = io.load_volume(f, inp["oct_spacing_um"] if oct_frame else None)
+        return v if not oct_frame or list(v.shape) == inp["oct"]["shape"] else io.load_volume(f)
+
+    mv, rf = load(moving, not inverse), load(reference, inverse)
     arr, A = G.resample_iso(mv, max(G.mm6(rf.spacing_mm.min()), G.mm6(mv.spacing_mm.min())))
-    io.save_nifti(G.resample_to(arr, A, rf.shape, rf.affine, np.linalg.inv(T)), rf.affine, out)
+    io.save_nifti(G.resample_to(arr, A, rf.shape, rf.affine, T if inverse else np.linalg.inv(T)), rf.affine, out)
     return Path(out)
 
 
@@ -213,11 +221,12 @@ def qc_figures(prefix, oct_grid, mri_grid, T, oct_file_affine, label):
     inside = mask & tissue
     polarity = -1 if inside.sum() >= 10 and np.corrcoef(arr[inside], mri[inside])[0, 1] < 0 else 1
     both = inside if inside.any() else mask
+    # grey levels p1-p99: the OCT in its mask, the MRI where both masks meet
     o, m = (np.clip((x - lo) / max(hi - lo, 1e-12), 0, 1)
             for x, w in ((arr, mask), (mri, both)) for lo, hi in [np.percentile(x[w], [1, 99])])
     m = np.where(tissue, 1 - m, m) if polarity < 0 else m
     m = np.where(tissue, _match(m, o, inside), m)
-    origin = (np.linalg.inv(oct_file_affine) @ A_o)[:3, 3] * sp
+    origin = (np.linalg.inv(oct_file_affine) @ A_o)[:3, 3] * sp       # mm from the first OCT file voxel along each axis
     centre = np.rint(ndimage.center_of_mass(mask)).astype(int)
     span = [np.flatnonzero(mask.any(axis=tuple({0, 1, 2} - {a})))[[0, -1]] for a in range(3)]
     views = {"": [(a, centre[a]) for a in range(3)],
@@ -232,6 +241,7 @@ def qc_figures(prefix, oct_grid, mri_grid, T, oct_file_affine, label):
         fig = Figure(figsize=(W, H), dpi=QC_DPI)
         fig.suptitle(label, y=1 - 0.06 / H, va="top", fontsize=9)
         for r, (a, c) in enumerate(planes):
+            # the lower remaining axis runs right, the higher one up
             po, pm, pf, pw = (np.take(x, c, a).T.astype(np.float32) for x in (o, m, fg, mask))
             board = (np.arange(po.shape[0])[:, None] // tile + np.arange(po.shape[1]) // tile) % 2 == 0
             y = H - QC_HEAD_IN - (r + 1) * QC_CELL_IN
@@ -247,9 +257,10 @@ def qc_figures(prefix, oct_grid, mri_grid, T, oct_file_affine, label):
                     bar = max([b for b in (0.5, 1, 2, 5, 10, 20) if b <= po.shape[1] * h / 4], default=0.5)
                     ax.add_artist(AnchoredSizeBar(ax.transData, bar / h, f"{bar:g} mm", "lower left", color="w", frameon=False,
                                                   size_vertical=max(1, po.shape[0] / 100), fontproperties={"size": 7}))
-            for x, colour in zip((pf, pw), QC_COLOURS):
-                if x.min() < 0.5 < x.max():
-                    ax.contour(x, [0.5], colors=colour, linewidths=1.2)
+                if j == 3:                                              # the outline panel
+                    for x, colour in zip((pf, pw), QC_COLOURS):
+                        if x.min() < 0.5 < x.max():
+                            ax.contour(x, [0.5], colors=colour, linewidths=1.2)
         canvas = FigureCanvasAgg(fig)
         canvas.draw()
         Image.fromarray(np.asarray(canvas.buffer_rgba())[..., :3]).quantize(palette=palette, dither=0).save(

@@ -22,7 +22,7 @@ class Params:
     texture_smooth_mm: float = 1.2            # Gaussian sigma of the log texture before the threshold
     # similarity (§2)
     erode_mm: float = 0.8                     # depth of the OCT points of F inside the specimen mask
-    outline_min_outside: float = 0.01         # measured share outside the tissue both images need for the outline
+    outline_min_outside: float = 0.01         # share of medium the outline needs in the measured OCT and the MRI crop
     # orientation search (§3)
     search_sigma_mm: float = 1.2              # Gaussian sigma of the search gradients
     n_rot: int = 8000                         # Super-Fibonacci rotations

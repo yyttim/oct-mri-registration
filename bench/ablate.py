@@ -9,8 +9,8 @@ F, O, S and the § numbers refer to docs/METHOD.md.
 {variants}
 
 OUT/<variant>/ holds the outputs of octreg register, variant.json (the change, the Params, the turn, the start and the
-voxel size given) and code.txt (the code_id of the octreg code that made it). A variant finished by the same code is
-skipped.
+voxel size given) and code.txt (the code_id of the octreg code that made it). A variant finished by the same code with the
+same turn, start, voxel size and Params is skipped, and one made with others stops the script.
 
 --turn starts every run from the OCT and its mask turned about the OCT image box centre. The spacing variants scale the
 OCT voxel size of the file or of --oct-spacing-um, and an --oct-mask must then have the OCT's array shape, since a mask
@@ -66,9 +66,12 @@ VARIANTS = {
     "mirrored": "the OCT array mirrored along its first axis: a mirror image of the block, which no rotation aligns",
 }
 __doc__ = __doc__.replace("{variants}", "\n".join(f"  {k:<18} {v}" for k, v in VARIANTS.items()))
+# octreg's originals: the stand-ins below call these, since the module attributes are the stand-ins while a variant runs
 REFINE, TENSOR, PREPARE_OCT, PREPARE_MRI = Rf.refine, Fe.orientation_tensor, Reg.prepare_oct, Reg.prepare_mri
 COMPOSE, PLANES = Rf.compose, io.iter_planes
 SPACING = {"spacing_p5": 1.05, "spacing_m5": 0.95}
+VARIANT_PARAMS = {"no_outline": {"outline_min_outside": 2.0},             # a share above 1: never met
+                  "no_prior": {"lam": 0.0}, "prior_0.5": {"lam": 0.5}, "prior_8": {"lam": 8.0}}
 FLAT_MM = 5.0
 
 
@@ -124,8 +127,7 @@ def flatfield_mri(vol, params=Params(), mask=None):
 
 def signal_only_mask(fine, voxel_mm, params=Params()):
     """preprocess.specimen_mask from the signal threshold alone, with the components and holes of §1."""
-    chunks = lambda: (np.asarray(fine[z:z + pp._CHUNK], np.float32) for z in range(0, fine.shape[0], pp._CHUNK))
-    ts = float(np.exp(pp.threshold(*pp._hist(lambda: (np.log(x[x > 0]) for x in chunks())))))
+    ts = pp.signal_threshold(fine)
     out = pp._fill_planes(pp._components(np.asarray(fine) > ts, params.min_component))
     out &= np.asarray(fine) > 0
     return out, {"signal_threshold": ts, "texture_threshold": None, "volume_cm3": float(out.sum()) * voxel_mm ** 3 / 1e3}
@@ -206,20 +208,27 @@ def turned(oct_paths, rotvec_deg, spacing_um=None):
 
 
 @contextlib.contextmanager
-def variant(name, oct_path, mri_path, oct_spacing_um=None, start=None, oct_mask=None):
-    """Context with the change of variant `name` in force, yielding the Params of the run.
+def variant(name, oct_path, mri_path, oct_spacing_um=None, start=None, oct_mask=None, load=None):
+    """Context with the patches of variant `name` in force (VARIANT_PARAMS holds the variants that only change Params).
 
-    no_search starts from `start` if given, else from header_start. The spacing variants get their voxel size from main.
+    load, if given, replaces io.load_volume. no_search starts from `start` if given, else from header_start. The spacing
+    variants get their voxel size from main. On exit it raises RuntimeError if octreg never called one of the stand-ins,
+    since the change then never took effect.
     """
-    P = Params()
+    unused = set()
     with contextlib.ExitStack() as st:
-        patch = lambda obj, attr, new: st.enter_context(mock.patch.object(obj, attr, new))
-        if name in SPACING or name == "base":
+        def patch(obj, attr, new):
+            def counted(*args, **kwargs):
+                unused.discard(attr)
+                return new(*args, **kwargs)
+            unused.add(attr)
+            st.enter_context(mock.patch.object(obj, attr, counted))
+        if load is not None:
+            patch(io, "load_volume", load)
+        if name in SPACING or name in VARIANT_PARAMS or name == "base":
             pass
-        elif name == "no_outline":
-            P = dataclasses.replace(P, outline_min_outside=2.0)        # a share above 1: never met
         elif name == "outline_decides":
-            patch(Reg, "search", patched(Se.search, ("(P.topk // 2, P.topk) if outline", "(P.topk, P.topk) if outline")))
+            patch(Reg, "search", patched(Se.search, ("(by_S, P.topk // 2)", "(by_S, P.topk)")))
         elif name == "no_search":
             if start is None:
                 vo, vm = io.load_volume(oct_path, oct_spacing_um), io.load_volume(mri_path)
@@ -229,10 +238,6 @@ def variant(name, oct_path, mri_path, oct_spacing_um=None, start=None, oct_mask=
             patch(Reg, "refine", no_refine)
         elif name == "first_choice":
             patch(Reg, "refine", first_choice)
-        elif name == "no_prior":
-            P = dataclasses.replace(P, lam=0.0)
-        elif name in ("prior_0.5", "prior_8"):
-            P = dataclasses.replace(P, lam=float(name.split("_")[1]))
         elif name == "rigid":
             patch(Rf, "compose", rigid_compose)
         elif name == "uncentred":
@@ -256,7 +261,9 @@ def variant(name, oct_path, mri_path, oct_spacing_um=None, start=None, oct_mask=
             patch(pp, "specimen_mask", signal_only_mask)
         else:
             raise ValueError(f"unknown variant {name}")
-        yield P
+        yield
+        if unused:
+            raise RuntimeError(f"variant {name}: octreg never called the replaced {sorted(unused)}")
 
 
 def main():
@@ -290,20 +297,22 @@ def main():
     code = code_id()
     for name in names:
         out = a.out / name
+        P = Params.from_dict({**VARIANT_PARAMS.get(name, {}), **over})
+        spacing, to_run = a.oct_spacing_um, turn                  # voxel size given, 4x4 OCT world -> world of the run
+        if name in SPACING:
+            spacing, to_run = spacing_change(a.oct, a.oct_spacing_um, SPACING[name])
+        given = json.loads(json.dumps({"turn_deg": a.turn, "spacing_um": spacing,
+                                       "start": None if start is None else start.tolist(), "params": P.to_dict()}))
         if made_by(out) == code:
+            v = json.loads((out / "variant.json").read_text(encoding="utf-8"))
+            if any(v.get(k) != x for k, x in given.items()):
+                sys.exit(f"{out}: made with another --turn, --start, voxel size or --params, use another -o")
             print(f"{name}: done", flush=True)
             continue
         if made_by(out):
             print(f"{name}: made by octreg code {made_by(out)}, run again with {code}", flush=True)
             (out / "code.txt").unlink()
-        spacing, to_run = a.oct_spacing_um, turn                  # voxel size given, 4x4 OCT world -> world of the run
-        if name in SPACING:
-            spacing, to_run = spacing_change(a.oct, a.oct_spacing_um, SPACING[name])
-        with contextlib.ExitStack() as st:
-            if load is not None:
-                st.enter_context(mock.patch.object(io, "load_volume", load))
-            P = Params.from_dict({**st.enter_context(variant(name, a.oct, a.mri, a.oct_spacing_um, start,
-                                                             a.oct_mask)).to_dict(), **over})
+        with variant(name, a.oct, a.mri, a.oct_spacing_um, start, a.oct_mask, load):
             res = Reg.register(a.oct, a.mri, out, spacing, a.oct_mask, None, P, a.device)
         if to_run is not None:
             saved = json.loads((out / "result.json").read_text(encoding="utf-8"))
@@ -364,8 +373,8 @@ def code_id():
         toks, skip = [], False
         for t in _tokens(src):
             if t.type == tokenize.STRING and (t.start[0], len(t.line[:t.start[1]].encode())) in docs:   # ast counts bytes
-                skip = True
-            elif not (t.type in (tokenize.COMMENT, tokenize.NL) or skip and t.type == tokenize.NEWLINE):
+                skip = True             # the docstring and the NEWLINE ending it are left out, so adding one keeps the id
+            elif not (t.type in (tokenize.COMMENT, tokenize.NL) or (skip and t.type == tokenize.NEWLINE)):
                 toks.append(t.string)
                 skip = False
         h.update(f.name.encode() + b"\0" + "\x1f".join(toks).encode() + b"\0")

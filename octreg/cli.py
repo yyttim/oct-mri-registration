@@ -39,8 +39,8 @@ def main(argv=None) -> int:
     a.add_argument("-o", "--out", required=True, help="output NIfTI")
     a.add_argument("--inverse", action="store_true", help="MRI -> OCT through the inverse affine")
     a.add_argument("--oct-spacing-um", type=_zyx, metavar="Z,Y,X",
-                   help="as for register, for the file in the OCT frame (default: the run's, for its own OCT file "
-                   "at its original path)")
+                   help="as for register, for the file in the OCT frame (default: the run's, for a file of the OCT's "
+                   "array shape)")
     args = ap.parse_args(argv)
     from .params import Params
     from .register import apply, pose_label, register
@@ -48,7 +48,11 @@ def main(argv=None) -> int:
         if args.command == "register":
             if args.params is not None and not args.params.is_file():
                 raise ValueError(f"{args.params}: no such file")
-            params = Params.from_dict(json.loads(args.params.read_text())) if args.params else Params()
+            try:
+                over = json.loads(args.params.read_text(encoding="utf-8-sig")) if args.params else {}
+            except ValueError as e:
+                raise ValueError(f"{args.params}: {e}") from None
+            params = Params.from_dict(over)
             res = register(args.oct, args.mri, args.out, args.oct_spacing_um, args.oct_mask, args.mri_mask, params, args.device)
             print(f"octreg: {pose_label(res['pose'])} -> {args.out}")
         else:

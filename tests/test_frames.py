@@ -104,11 +104,12 @@ def test_streamed_planes_equal_nibabel(tmp_path, suffix):
     img.header.set_slope_inter(0.5, 3.0)
     nib.save(img, str(tmp_path / f"i{suffix}"))
     f = rng.random((9, 11, 13)).astype(np.float32)
-    f[1, 2, 3], f[4, 5, 6] = np.nan, np.inf
+    f[1, 2, 3], f[4, 5, 6], f[7, 8, 9] = np.nan, np.inf, -np.inf
     nib.save(nib.Nifti1Image(f, None), str(tmp_path / f"f{suffix}"))                     # no sform or qform: array frame
     for name in ("i", "f"):
         v = io.load_volume(tmp_path / f"{name}{suffix}")
-        ref = np.nan_to_num(np.asarray(nib.load(str(tmp_path / f"{name}{suffix}")).get_fdata(), np.float32), posinf=0.0)
+        ref = np.nan_to_num(np.asarray(nib.load(str(tmp_path / f"{name}{suffix}")).get_fdata(), np.float32), posinf=0.0,
+                            neginf=0.0)
         assert v.shape == (9, 11, 13) and np.array_equal(stack(v), ref.reshape(v.shape))
     assert io.load_volume(tmp_path / f"f{suffix}").frame == "array"
     with pytest.raises(ValueError, match="3-D"):
@@ -252,10 +253,10 @@ def test_transform_txt_lta_itk_roundtrip(tmp_path):
     rows = text.split("1 4 4\n")[1].splitlines()[:4]
     assert "LINEAR_RAS_TO_RAS" in text and np.allclose(np.array([r.split() for r in rows], float), T, rtol=1e-14, atol=1e-14)
     for block, vol in ((text.split("src volume info")[1].split("dst volume info")[0], src), (text.split("dst volume info")[1], dst)):
-        info = {k.strip(): val.split("#")[0].split() for k, val in (ln.split("=", 1) for ln in block.splitlines() if "=" in ln)}
-        num = lambda key: np.array(info[key], float)
+        info = {k.strip(): val.strip() for k, val in (ln.split("=", 1) for ln in block.splitlines() if "=" in ln)}
+        num = lambda key: np.array(info[key].split(), float)
         hdr = nib.MGHImage(np.zeros(vol.shape, np.float32), vol.affine).header               # FreeSurfer's own geometry
-        assert [int(s) for s in info["volume"]] == list(vol.shape) and info["filename"] == [str(Path(vol.path).resolve())]
+        assert [int(s) for s in info["volume"].split()] == list(vol.shape) and info["filename"] == str(Path(vol.path).resolve())
         assert np.allclose(num("cras"), hdr["Pxyz_c"], atol=1e-5) and np.allclose(num("voxelsize"), hdr["delta"], atol=1e-6)
         assert np.allclose(np.stack([num("xras"), num("yras"), num("zras")]), hdr["Mdc"], atol=1e-6)
     io.write_json({"T": T, "p": Params().to_dict(), "nan": float("nan"), "f": np.float32(1.5)}, tmp_path / "r.json")

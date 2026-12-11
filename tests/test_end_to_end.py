@@ -9,7 +9,7 @@ import torch
 from PIL import Image
 from scipy import ndimage
 
-from octreg import geometry as G, io, preprocess as pp
+from octreg import geometry as G, io
 from octreg.cli import main
 from octreg.params import Params
 from octreg.refine import TIE
@@ -124,10 +124,9 @@ def test_register_and_apply(data, tmp_path):
 
     assert saved["inputs"]["oct_mask"] is None and saved["inputs"]["mri_mask"] is None
     assert saved["foreground"]["mri"]["threshold"] > 0
-    # the OCT histogram has no valley, so the texture finds the specimen
-    oct_img = nib.load(str(oct_path))
-    raw_h = G.pool_iso(np.asarray(oct_img.dataobj, np.float32), oct_img.affine, 0.15)[0]
-    assert pp.foreground(raw_h, 0.15, Params())[1]["threshold"] == 0
+    # the signal threshold alone keeps the agarose, so the texture finds the specimen (the OCT is at fine_mm already)
+    raw = np.asarray(nib.load(str(oct_path)).dataobj)
+    assert (raw > saved["foreground"]["oct"]["signal_threshold"])[raw > 0].mean() > 0.9
     assert 0.9 < saved["foreground"]["oct"]["volume_cm3"] / (len(pts) * 0.08 ** 3 / 1e3) < 1.3
 
     ref = nib.load(str(out / "oct_in_mri.nii.gz"))
@@ -261,8 +260,8 @@ def test_array_frame(data, tmp_path):
     np.testing.assert_allclose(nii(tmp_path / "again.nii.gz"), nii(out / "oct_in_mri.nii.gz"), rtol=1e-5, atol=1e-3)
 
 
-def test_apply_moved_npy_with_spacing(data, tmp_path):
-    """octreg apply needs --oct-spacing-um for a copy of the run's NPY elsewhere, and then gives the same result."""
+def test_apply_moved_npy(data, tmp_path):
+    """octreg apply gives a copy of the run's NPY elsewhere the run's spacing, so the result is the same."""
     stack = np.asarray(nib.load(str(data[0])).dataobj, np.float32).transpose(2, 1, 0)       # numpy (z, y, x)
     np.save(tmp_path / "oct.npy", stack)
     (tmp_path / "moved").mkdir()
@@ -272,11 +271,28 @@ def test_apply_moved_npy_with_spacing(data, tmp_path):
     assert main(["apply", "--run", str(out), "--moving", str(tmp_path / "oct.npy"), "--reference", str(data[1]), "-o",
                  str(tmp_path / "here.nii.gz")]) == 0
     np.testing.assert_allclose(nii(tmp_path / "here.nii.gz"), nii(out / "oct_in_mri.nii.gz"), rtol=1e-5, atol=1e-3)
-    run = ["apply", "--run", str(out), "--moving", str(tmp_path / "moved" / "oct.npy"), "--reference", str(data[1]), "-o",
-           str(tmp_path / "moved.nii.gz")]
-    assert main(run) == 2
-    assert main(run + ["--oct-spacing-um", "80,80,80"]) == 0
+    assert main(["apply", "--run", str(out), "--moving", str(tmp_path / "moved" / "oct.npy"), "--reference", str(data[1]),
+                 "-o", str(tmp_path / "moved.nii.gz")]) == 0
     np.testing.assert_array_equal(nii(tmp_path / "moved.nii.gz"), nii(tmp_path / "here.nii.gz"))
+
+
+def test_apply_on_niftis_of_the_oct_shape(data, tmp_path):
+    """A copy and a label map of a NIfTI OCT get the run's --oct-spacing-um in apply, not the spacing of their header."""
+    img = nib.load(str(data[0]))
+    A = img.affine.copy()
+    A[:3, :3] /= 2                                                                 # the header says 0.04 mm, the run 0.08 mm
+    arr = np.asarray(img.dataobj, np.float32)
+    (tmp_path / "copy").mkdir()
+    for f, x in (("oct.nii.gz", arr), ("copy/oct.nii.gz", arr), ("labels.nii.gz", (arr > 1200).astype(np.uint8))):
+        io.save_nifti(x, A, tmp_path / f)
+    out = tmp_path / "run"
+    register(tmp_path / "oct.nii.gz", data[1], out, (80, 80, 80), params=Params.from_dict(TINY), device="cpu")
+    cmd = ["apply", "--run", str(out), "--reference", str(data[1]), "--moving"]
+    assert main(cmd + [str(tmp_path / "copy" / "oct.nii.gz"), "-o", str(tmp_path / "copy.nii.gz")]) == 0
+    np.testing.assert_allclose(nii(tmp_path / "copy.nii.gz"), nii(out / "oct_in_mri.nii.gz"), rtol=1e-5, atol=1e-3)
+    for name, given in (("labels_run.nii.gz", []), ("labels_given.nii.gz", ["--oct-spacing-um", "80,80,80"])):
+        assert main(cmd + [str(tmp_path / "labels.nii.gz"), "-o", str(tmp_path / name)] + given) == 0
+    np.testing.assert_array_equal(nii(tmp_path / "labels_run.nii.gz"), nii(tmp_path / "labels_given.nii.gz"))
 
 
 def test_register_command(data, tmp_path, capsys):

@@ -61,8 +61,9 @@ def foreground(arr, voxel_mm, params: Params = Params()):
     # clip hot voxels, smooth the empty bins of integer images, pad so that find_peaks sees a peak in an end bin
     h, e = np.histogram(s[s <= np.percentile(s, 99.5)], bins=256)
     c, h = 0.5 * (e[1:] + e[:-1]), ndimage.uniform_filter1d(h.astype(float), 5)
+    # peaks of the square-root counts, so that a tall medium peak cannot hide the tissue peak
     pk = find_peaks(np.sqrt(np.pad(h, 1)), prominence=0.05 * np.sqrt(h.max()), distance=5)[0] - 1
-    vals = [lo + int(np.argmin(h[lo:hi + 1])) for lo, hi in zip(pk[:-1], pk[1:])]
+    vals = [lo + int(np.argmin(h[lo:hi + 1])) for lo, hi in zip(pk[:-1], pk[1:])]           # valley bins
     for i in range(len(vals) - 1, -1, -1):
         val = vals[i]
         if h[val] < params.valley_ratio * min(h[pk[i]], h[pk[i + 1]]):
@@ -96,6 +97,7 @@ def threshold(counts, centres):
     h = np.asarray(counts, np.float64)
     p, lo = int(np.argmax(h)), int(np.flatnonzero(h)[0])
     w = p - lo
+    # triangle foot: the bin farthest below the line from (lo, 0) to the peak (p, h[p])
     foot = centres[lo + int(np.argmax(h[p] * np.arange(w) - w * h[lo:p]))] if w else centres[lo]
     return min(float(threshold_otsu(hist=(h, centres))), float(foot))
 
@@ -112,6 +114,15 @@ def _hist(chunks, nbins=256):
     return counts, 0.5 * (e[1:] + e[:-1])
 
 
+def signal_threshold(fine):
+    """Signal threshold of the OCT: `threshold` of the log of its positive voxels."""
+    def logs():
+        for z in range(0, fine.shape[0], _CHUNK):
+            x = np.asarray(fine[z:z + _CHUNK], np.float32)
+            yield np.log(x[x > 0])
+    return float(np.exp(threshold(*_hist(logs))))
+
+
 def specimen_mask(fine, voxel_mm, params: Params = Params()):
     """OCT specimen mask of fine, as (bool [D, H, W], {signal_threshold, texture_threshold, volume_cm3}).
 
@@ -119,11 +130,11 @@ def specimen_mask(fine, voxel_mm, params: Params = Params()):
     filled. fine is the OCT on an isotropic grid of voxel_mm, and its voxels <= 0 are missing data.
     """
     P, D = params, fine.shape[0]
-    logs = lambda: (np.log(x[x > 0]) for x in (np.asarray(fine[z:z + _CHUNK], np.float32) for z in range(0, D, _CHUNK)))
-    ts = float(np.exp(threshold(*_hist(logs))))
+    ts = signal_threshold(fine)
     sig = P.texture_bandpass_mm / voxel_mm
     win = int(round(P.texture_window_mm / voxel_mm)) // 2 * 2 + 1
     k = max(1, int(round(P.texture_grid_mm / voxel_mm)))
+    # chunk halo: the radius of gaussian_filter (truncate 4) and half the window; chunks of whole cells
     pad, step = int(4 * sig + 0.5) + win // 2, max(1, _CHUNK // k) * k
     num = np.zeros([-(-s // k) for s in fine.shape])
     cnt = np.zeros_like(num)
@@ -140,16 +151,17 @@ def specimen_mask(fine, voxel_mm, params: Params = Params()):
                 mu = ndimage.uniform_filter1d(x, win, axis=ax) / n
                 cv = ndimage.uniform_filter1d(x * x, win, axis=ax) / n - mu * mu
                 cv = np.sqrt(np.maximum(cv, 0)) / mu
-                np.minimum(C, np.where(n >= 0.5, cv, np.inf), out=C)
+                np.minimum(C, np.where(n >= 0.5, cv, np.inf), out=C)          # half the window is signal
                 del n, mu, cv
             ok = (m > 0) & np.isfinite(C)
             core = slice(z0 - a, z1 - a)
             pc, pn = _pool(np.where(ok, C, 0)[core], k), _pool(ok[core].astype(np.float32), k)
             num[z0 // k:z0 // k + len(pc)], cnt[z0 // k:z0 // k + len(pn)] = pc, pn
             del x, m, C, ok
+        # image voxels per cell, fewer in the last cell along an axis
         real = np.einsum("i,j,k->ijk", *[np.minimum(k, s - k * np.arange(-(-s // k))) for s in fine.shape])
         C = num / cnt
-    valid = (cnt >= 0.5 * real) & (C > 0)
+    valid = (cnt >= 0.5 * real) & (C > 0)                       # a C on at least half of a cell's voxels
     w, s = valid.astype(np.float64), P.texture_smooth_mm / (k * voxel_mm)
     L = np.divide(ndimage.gaussian_filter(np.log(np.where(valid, C, 1.0)) * w, s), ndimage.gaussian_filter(w, s),
                   out=np.zeros_like(w), where=valid)

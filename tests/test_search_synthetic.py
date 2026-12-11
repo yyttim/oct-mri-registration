@@ -118,7 +118,10 @@ def test_maps_are_the_direct_sums():
         _, Om = s.score(np.eye(3), True)
         out = Outline(m[1], m[2], o[1], o[2], o[3], "cpu")
         tissue = G.apply_affine(o[3], np.argwhere(o[1] > 0.5).astype(float))
-        beyond = lambda P: np.mean(np.any(np.abs(G.apply_affine(np.linalg.inv(m[2]) @ P, tissue) - 17.5) > 17.5, axis=1))
+
+        def beyond(P):  # share of the OCT tissue that P puts outside the MRI crop
+            ijk = G.apply_affine(np.linalg.inv(m[2]) @ P, tissue)
+            return np.mean(((ijk < 0) | (ijk > np.array(m[0].shape) - 1)).any(1))
         t = np.array(np.unravel_index(index_of(s, T), s.shape))
         for u in (t, t + (2, -1, 0), t + (-1, 1, 3), t + (-11, 0, 0)):        # (-11, 0, 0): OCT tissue beyond the crop
             idx = int(np.ravel_multi_index(tuple(u), s.shape))
@@ -166,21 +169,20 @@ def test_thin_specimen():
     assert all(np.isfinite(c["F"]) for c in cands)
     w = np.zeros_like(oct_[1])
     w[w.shape[0] // 2] = 1                                                  # one plane: nothing 0.8 mm inside
-    with pytest.raises(ValueError, match="fewer than 10 OCT points"):
+    with pytest.raises(ValueError, match="has 0 OCT points"):
         search(*mri, oct_[0], w, oct_[2], oct_[3], FAST, "cpu", False)
 
 
 def test_oblique_mri_axes_and_eps_over_the_erosion():
     """The search recovers the pose on oblique MRI axes, and eps_O is taken over the erosion of the specimen mask."""
     from octreg.features import eroded, gradient_field, median_norm
-    (_, _, A_M), oct_, T = phantom(5)
-    Rq = G.rotations(1000)[37]
-    c = G.apply_affine(A_M, np.full(3, 17.5))
+    (mri0, _, A_M), oct_, T = phantom(5)
+    mid = (np.array(mri0.shape) - 1) / 2                                  # centre voxel of the MRI crop
     A2 = np.eye(4)
-    A2[:3, :3] = Rq @ np.diag([H, H, H])
-    A2[:3, 3] = c - A2[:3, :3] @ np.full(3, 17.5)
-    xm = G.apply_affine(A2, np.indices((36, 36, 36)).reshape(3, -1).T.astype(float))
-    M = (((xm / SEMI) ** 2).sum(-1) <= 1).reshape(36, 36, 36)
+    A2[:3, :3] = G.rotations(1000)[37] @ np.diag([H, H, H])              # the same crop on turned axes about its centre
+    A2[:3, 3] = G.apply_affine(A_M, mid) - A2[:3, :3] @ mid
+    xm = G.apply_affine(A2, np.indices(mri0.shape).reshape(3, -1).T.astype(float))
+    M = (((xm / SEMI) ** 2).sum(-1) <= 1).reshape(mri0.shape)
     mri = (np.where(M, 1.0 + 0.3 * structure(xm).reshape(M.shape), 0.1).astype(np.float32), M.astype(np.float32), A2)
     cands = search(*mri, *oct_, FAST, "cpu", False)
     assert angle_deg(cands[0]["T"][:3, :3], T[:3, :3]) < 1e-3, angle_deg(cands[0]["T"][:3, :3], T[:3, :3])
