@@ -75,8 +75,11 @@ def freeview_window(path):
 
 
 def view(img, plane, point):
-    """freeview options and view size (W, H) for `plane` of img through `point` (RAS mm), one screen pixel per voxel of
-    a grid along the world axes with cubic voxels, as the I58 MRI crop."""
+    """freeview options and view size (W, H) for `plane` of img through `point` (RAS mm), one screen pixel per voxel.
+
+    That holds for a grid along the world axes whose voxels are square in the plane and of that size along its longest
+    axis, as the I58 MRI crop and the I46 OCT in axial planes.
+    """
     A, shape = img.affine, img.shape[:3]
     ax = [int(np.argmax(np.abs(A[w, :3]))) for w in range(3)]      # array axis along each world axis
     centre, size = list(point), [0, 0]

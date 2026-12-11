@@ -57,8 +57,10 @@ def _elastix_param(txt, name):
 
 
 def elastix_tp_fixed2moving_lps(path, initial=True):
-    """An affine or Euler elastix TransformParameters file, fixed -> moving in LPS mm, after its initial transforms
-    unless initial is False."""
+    """An affine or Euler elastix TransformParameters file, fixed -> moving in LPS mm, after its initial transforms.
+
+    initial=False leaves them out.
+    """
     txt = open(path).read()
     kind = _elastix_param(txt, "Transform")[0]
     p = np.array(_elastix_param(txt, "TransformParameters"), float)
@@ -78,8 +80,10 @@ def elastix_tp_fixed2moving_lps(path, initial=True):
 
 
 def elastix_run_to_mov2fix_ras(d):
-    """T of the elastix run in folder d, its affine stage after its rigid stage, both read from d: the affine stage
-    names the rigid one by the absolute path elastix saw, which is gone once the folder moves."""
+    """T of the elastix run in folder d, its affine stage after its rigid stage, both read from d.
+
+    The affine stage names the rigid one by the absolute path elastix saw, which is gone once the folder moves.
+    """
     rigid = elastix_tp_fixed2moving_lps(d / "TransformParameters.0.txt")   # first, so that a run stopped there names it
     affine = elastix_tp_fixed2moving_lps(d / "TransformParameters.1.txt", initial=False)
     return np.linalg.inv(lps_to_ras_matrix(affine @ rigid))
