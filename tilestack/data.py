@@ -12,7 +12,7 @@ BLOCK = json.load(open(os.environ["TILESTACK_BLOCK"]))
 SLAB_FILE, WORK, SLABS = BLOCK["slab_file"], BLOCK["work"], [int(s) for s in BLOCK["slabs"]]
 NEIGHBOURS = int(BLOCK["neighbours"])
 if len(SLABS) < 2 or len(set(SLABS)) < len(SLABS):
-    raise ValueError(f"slabs must list two or more different slab numbers: {SLABS}")
+    raise ValueError(f"slabs must list two or more slab numbers, each once: {SLABS}")
 GRID_MM = 0.02                                 # working voxel: the whole number of in-plane slab voxels nearest 0.02 mm
 os.makedirs(WORK, exist_ok=True)
 
