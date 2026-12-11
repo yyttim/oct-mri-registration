@@ -141,5 +141,5 @@ control values keeps small any deformation the matches leave free, such as one s
 Each voxel takes the trilinearly interpolated mu_s of the newest slab that covers it, the one that images it closest
 under its cut surface. A slab covers a voxel inside its coverage mask, from `margin_mm` under its cut surface down to
 `deep_a_mm`. Where tiles overlap after placement, a voxel comes from the tile whose seams are farthest from it. Seams are
-not blended, and voxels that no slab covers stay 0. The volume's in-plane margin around the slab files is 0.64 mm, and
+not blended, and voxels that no slab covers stay 0. The volume's in-plane padding around the slab files is 0.64 mm, and
 tilestack stops when a slab moves that far in x or y.

@@ -66,11 +66,19 @@ def test_voxel_without_working_grid_is_refused(tmp_path, um):
         data.load_block(_block(tmp_path, um))
 
 
+@pytest.mark.parametrize("um", [[20, 20, 0], [10, 10, -5]])
+def test_voxel_not_positive_is_refused(tmp_path, um):
+    with pytest.raises(ValueError, match="three positive values"):
+        data.load_block(_block(tmp_path, um))
+
+
 @pytest.mark.parametrize("change,message", [(dict(deep_a_mm=1.24), r"at most 1\.22 mm"),
                                             (dict(neighbours=0), "neighbours must be 1 or more"),
                                             (dict(slab_file="slab.mat"), "each slab its own file"),
                                             (dict(slabs=[1, 3]), r"slab 3: .*s003\.mat: no such file"),
-                                            (dict(margin_mm=None), "the block JSON lacks margin_mm")])
+                                            (dict(margin_mm=None), "the block JSON lacks margin_mm"),
+                                            (dict(slabs=40), "slabs of the wrong type"),
+                                            (dict(neighbours=2.5), "neighbours of the wrong type")])
 def test_block_json_refusals(tmp_path, change, message):
     """A block JSON tilestack cannot use stops with a message that names the problem (None: the key left out)."""
     path = _block(tmp_path, [20, 20, 20])
@@ -80,13 +88,13 @@ def test_block_json_refusals(tmp_path, change, message):
         data.load_block(path)
 
 
-def test_slab_moved_past_the_margin_is_refused(tmp_path):
+def test_slab_moved_past_the_padding_is_refused(tmp_path):
     block = data.load_block(_block(tmp_path, [20, 20, 20]))
     lay = tiles.Layout(X0=0.0, Y0=0.0, PX=float(block.nx), PY=float(block.ny), SX=0.0, SY=0.0, W=float(block.nx),
                        H=float(block.ny), rows=1, cols=1, exists={1: [0]})
     sol = dict(slabs=[1], shift=np.array([[block.pad + 1.0, 0.0, 0.0]]), tiles=np.zeros((1, 1, 3)), G=4,
                field=np.zeros((1, 3, solve.Spline(4, block.ny, block.nx).n)))
-    with pytest.raises(ValueError, match="more than the volume's in-plane margin of 0.64 mm"):
+    with pytest.raises(ValueError, match="more than the volume's in-plane padding of 0.64 mm"):
         compose.compose(block, sol, lay, str(tmp_path / "v.npy"), "cpu")
 
 
@@ -395,6 +403,12 @@ def test_command_line_refusals(tmp_path, capsys, monkeypatch):
     lattice.write_text("null")                           # a --layout file without a lattice
     assert main([str(block), str(tmp_path / "out"), "--layout", str(lattice), "--device", "cpu"]) == 2
     assert capsys.readouterr().err == f"tilestack: error: {lattice}: not a JSON object\n"
+    (tmp_path / "work").mkdir(exist_ok=True)
+    cached = tmp_path / "work" / "layout.json"               # the lattice saved where the run caches its own
+    cached.write_text(json.dumps(dict(X0=0.0, Y0=0.0, PX=40.0, PY=48.0, SX=0.0, SY=0.0, W=40.0, H=48.0, rows=1, cols=1)))
+    text = cached.read_text()
+    assert main([str(block), str(tmp_path / "out"), "--layout", str(cached), "--device", "cpu"]) == 2
+    assert "is an input of this run" in capsys.readouterr().err and cached.read_text() == text
     monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
     assert main([str(missing), str(tmp_path / "out")]) == 2
     assert capsys.readouterr().err.startswith("tilestack: error: CUDA is not available")

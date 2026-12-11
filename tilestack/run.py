@@ -82,6 +82,10 @@ def run(block_json, out, layout=None, device="cuda"):
         raise ValueError("CUDA is not available: use --device cpu (device='cpu' in Python)")
     block = data.load_block(block_json)
     spec = data.read_json(layout) if layout else None
+    written = (f"{out}/run.json", f"{block.work}/settings.json", f"{block.work}/layout.json")
+    taken = [w for w in written for p in (block_json, layout) if p and os.path.isfile(w) and os.path.samefile(w, p)]
+    if taken:
+        raise ValueError(f"{taken[0]} is an input of this run: use another output or work folder")
     os.makedirs(out, exist_ok=True)
     data.check_work(block, settings(block, device))
     lay = tiles.layout(block, spec)

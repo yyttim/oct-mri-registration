@@ -118,7 +118,7 @@ def compose(block, sol, lay, out_path, device):
         lo = min(lo, float(w.min()) + float(surf.min()) - 4)
         hi = max(hi, float(w.max()) + block.nz + 3)
     if reach >= block.pad:
-        raise ValueError(f"a slab moves {reach * block.vox:.2f} mm in x or y, more than the volume's in-plane margin of "
+        raise ValueError(f"a slab moves {reach * block.vox:.2f} mm in x or y, more than the volume's in-plane padding of "
                          f"{block.pad * block.vox:g} mm")
     ny, nx = ny_r + 2 * block.pad * fy, nx_r + 2 * block.pad * fx
     z0 = int(np.floor(lo))

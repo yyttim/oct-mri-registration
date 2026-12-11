@@ -2,7 +2,7 @@
 """Ablation of octreg on one pair: each variant changes one thing in the method or its input, two for signed_neg.
 
     python bench/ablate.py OCT MRI -o OUT [--oct-mask MASK] [--oct-spacing-um Z,Y,X] [--only A,B] [--turn RX,RY,RZ]
-                           [--start FILE] [--params F] [--device cuda]
+                           [--start FILE] [--params JSON] [--device cuda]
 
 F, O, S and the § numbers refer to docs/METHOD.md.
 
@@ -273,8 +273,8 @@ def main():
     ap.add_argument("--turn", type=lambda s: [float(x) for x in s.split(",")], help="rotation vector of the start, degrees")
     ap.add_argument("--start", type=Path, help="no_search: its start pose, OCT world -> MRI world, the key H of a JSON file "
                                                 "or a text matrix")
-    ap.add_argument("--params", metavar="F", help="Params overrides of every run, a JSON file or text, other than the "
-                                                  "parameters the variants change")
+    ap.add_argument("--params", metavar="JSON", help="Params overrides of every run, a JSON file or text, other than the "
+                                                     "parameters the variants change")
     ap.add_argument("--device", default="cuda")
     a = ap.parse_args()
     names = a.only.split(",") if a.only else list(VARIANTS)
@@ -299,8 +299,10 @@ def main():
         except ValueError as e:
             why = e if is_file else "no such file, and not JSON text"
             ap.error(f"--params {a.params}: {why}")
-        if not isinstance(over, dict):
-            ap.error(f"--params {a.params}: not a JSON object")
+        try:
+            Params.from_dict(over)
+        except ValueError as e:
+            ap.error(f"--params {a.params}: {e}")
     clash = [n for n in names if set(over) & set(VARIANT_PARAMS.get(n, {}))]
     if clash:
         ap.error(f"--params overrides the change of the variants {clash}")

@@ -7,9 +7,11 @@ import h5py
 import numpy as np
 from scipy.ndimage import distance_transform_edt, median_filter
 
-KEYS = ("slab_file", "work", "slabs", "neighbours", "margin_mm", "deep_mm", "deep_a_mm")    # of the block JSON
+# the keys of the block JSON and the types of their values
+KEYS = {"slab_file": str, "work": str, "slabs": list, "neighbours": int, "margin_mm": (int, float),
+        "deep_mm": (int, float), "deep_a_mm": (int, float)}
 GRID_MM = 0.02                     # working voxel: the whole number of in-plane slab voxels nearest 0.02 mm
-PAD_MM = 0.64                      # in-plane margin of the output grid around the slab files
+PAD_MM = 0.64                      # in-plane padding of the output grid around the slab files
 SURFACE_TOL_MM = 0.06              # how far a surface pixel may lie off the median of its 3 x 3 neighbourhood
 # mu_s floors before log10, um^-1: low for the cut surface, so that faint water over the cut keeps its step to the
 # tissue; higher for the matcher, so that the voxels without data a patch may hold (up to 2 %) lie nearer the tissue
@@ -66,11 +68,11 @@ def _slabs(slab_file, slabs):
         except OSError as e:
             raise ValueError(f"slab {s}: {path}: {e}") from None
         with f:
-            if "M" not in f:
-                raise ValueError(f"slab {s}: {path} holds no M")
+            if "M" not in f or f["M"].ndim != 3:
+                raise ValueError(f"slab {s}: {path} holds no 3-D volume M")
             um = np.ravel(f["res_um"]).astype(float) if "res_um" in f else np.zeros(0)
-            if um.size != 3:
-                raise ValueError(f"slab {s}: res_um must hold the voxel (x, y, depth) in um, three values")
+            if um.size != 3 or not (um > 0).all():
+                raise ValueError(f"slab {s}: {path}: res_um must hold the voxel (x, y, depth) in um, three positive values")
             found[s] = (f["M"].shape, tuple(float(v) / 1000 for v in um[::-1]))
     if len(set(found.values())) > 1:
         raise ValueError(f"the slabs differ in shape or voxel: {found}")
@@ -86,7 +88,11 @@ def load_block(path):
     missing = [k for k in KEYS if k not in raw]
     if missing:
         raise ValueError(f"{path}: the block JSON lacks {', '.join(missing)}")
-    slab_file, slabs, neighbours = raw["slab_file"], [int(s) for s in raw["slabs"]], int(raw["neighbours"])
+    wrong = [k for k, kind in KEYS.items() if isinstance(raw[k], bool) or not isinstance(raw[k], kind)]
+    if wrong or not all(type(s) is int for s in raw["slabs"]):
+        raise ValueError(f"{path}: {', '.join(wrong) or 'slabs'} of the wrong type: slab_file and work are paths, slabs a "
+                         "list of slab numbers, neighbours a whole number and the _mm keys numbers")
+    slab_file, slabs, neighbours = raw["slab_file"], raw["slabs"], raw["neighbours"]
     if len(slabs) < 2 or len(set(slabs)) < len(slabs):
         raise ValueError(f"slabs must list two or more slab numbers, each once: {slabs}")
     if len({slab_file.format(s) for s in slabs}) < len(slabs):
@@ -101,7 +107,7 @@ def load_block(path):
         raise ValueError(f"the voxel {[v * 1000 for v in res_mm[::-1]]} um (x, y, depth) has no working grid: x and y must be "
                          f"equal and the depth voxel must divide {vox * 1000:g} um")
     nz, ny, nx = (n // f for n, f in zip(shape, factor))
-    margin, deep, deep_a = (int(round(float(raw[k]) / vox)) for k in ("margin_mm", "deep_mm", "deep_a_mm"))
+    margin, deep, deep_a = (int(round(raw[k] / vox)) for k in ("margin_mm", "deep_mm", "deep_a_mm"))
     if deep_a + 2 >= nz:
         raise ValueError(f"deep_a_mm ({raw['deep_a_mm']}) must lie above the last two planes of the window, at most "
                          f"{(nz - 3) * vox:g} mm")

@@ -26,6 +26,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import (CONDITIONS, FLIPS, MASK, OCT, PRIMARY, REPO, RESULTS, RUNS, SEEDS, crop_file, crop_name,  # noqa: E402
                     error, vessel_score)
+from bench.code_id import code_id, made_by  # noqa: E402
 
 
 def jobs():
@@ -38,7 +39,6 @@ def jobs():
 
 def done(run):
     """Whether the run was finished by the checkout's octreg code."""
-    from bench.code_id import code_id, made_by
     return made_by(run) == code_id()
 
 
@@ -74,7 +74,6 @@ def collect(runs, out):
 
 
 def run(only):
-    from bench.code_id import code_id
     env = {**os.environ, "PYTHONPATH": str(REPO)}
     RUNS.mkdir(parents=True, exist_ok=True)
     failed = []

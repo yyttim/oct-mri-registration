@@ -19,17 +19,19 @@ in freeview.
 
 ## Installation
 
+Both tools need Python 3.10 or newer and PyTorch. For a GPU, install a CUDA build of PyTorch from
+[pytorch.org](https://pytorch.org/get-started/locally/) before `pip install -e .`; on Windows, the PyTorch that pip takes
+from PyPI has no CUDA.
+
 ```
 git clone https://github.com/yyttim/oct-mri-registration
 cd oct-mri-registration
 pip install -e .
 ```
 
-Both tools need Python 3.10 or newer and PyTorch. For a GPU, install a CUDA build of PyTorch from
-[pytorch.org](https://pytorch.org/get-started/locally/) before `pip install -e .`; on Windows, the PyTorch that pip takes
-from PyPI has no CUDA. Both tools run on a CUDA GPU or, with `--device cpu`, on the CPU. A GPU is recommended for full-size
-volumes. tilestack needs the `tilestack` extra, which adds h5py (`pip install -e ".[tilestack]"`). `pip install -e ".[test]"`
-adds the test dependencies, and `pytest` runs the tests on synthetic data on the CPU.
+octreg and tilestack run on a CUDA GPU or, with `--device cpu`, on the CPU. A GPU is recommended for full-size
+volumes. tilestack needs the `tilestack` extra, which adds h5py (`pip install -e ".[tilestack]"`).
+`pip install -e ".[test]"` adds the test dependencies, and `pytest` runs the tests on synthetic data on the CPU.
 
 ## octreg
 

@@ -29,6 +29,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from common import (FLIPS, MASK, OCT, PRIMARY, REPO, RESULTS, SEEDS, WORK, crop_file, crop_name, error,  # noqa: E402
                     reference, tissue, vessel_score)
+from bench.code_id import code_id, made_by  # noqa: E402
 
 sys.path.insert(0, str(REPO / "bench/baselines"))
 import standard_tools as tools  # noqa: E402
@@ -218,7 +219,6 @@ def octreg(kind):
 
 def octreg_row(crop, score, kind):
     """The row of octreg's refinement from H_k in octreg_run(crop, kind), or None where it has not run."""
-    from bench.code_id import code_id, made_by
     run = octreg_run(crop, kind) / "no_search"
     if made_by(run) is None:
         return None
