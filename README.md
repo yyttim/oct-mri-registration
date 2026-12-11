@@ -175,7 +175,7 @@ When the search takes the gradients over the whole specimen mask instead of only
 the ten crops end 9.42 and 11.61 mm from R ([ablation.json](bench/results/I46/ablation.json)). For the other eleven variants
 ([tables.md](bench/results/I46/tables.md#ablation)), the distance from R differs from octreg's by at most 0.14 mm on every
 crop. The outline term is not computed on these crops, whose MRI is all tissue, so its variants run on I58 only
-([bench/README.md](bench/README.md)).
+([bench/README.md](bench/README.md#ablation-on-i58)).
 
 ### Reproducing the results
 
