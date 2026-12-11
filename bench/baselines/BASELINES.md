@@ -40,7 +40,7 @@ crop at one pixel per 0.08 mm voxel, in the default grey windows of the MRI and 
 The planes pass through the voxel centre nearest the centroid of the MRI foreground.
 [figures.json](../../docs/figures/figures.json) gives its coordinates and the window limits. In the MRI file's world frame,
 anterior is on the right of the sagittal plane and right is on the left of the coronal and axial planes. On the sagittal and
-coronal planes the line also encloses MRI tissue above and below the block.
+coronal planes the line also encloses MRI tissue beyond the cut ends of the block.
 
 | method | what the panels show |
 |---|---|
