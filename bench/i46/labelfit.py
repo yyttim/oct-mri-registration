@@ -117,8 +117,11 @@ class Problem:
         self.olab = ndimage.label(g, structure=np.ones((3, 3, 3)))[0][tuple(c.T)]
 
     def sets(self, T, idxM=None, idxO=None):
-        """At T: the MRI labels MARGIN inside the footprint (Min); the OCT points T maps within NEAR of the label box,
-        mapped and not (TOA, OA); and those it maps into the box, not mapped, mapped and as box indices (OB, TOB, qe)."""
+        """The point sets that energy and pairs use at T.
+
+        Min: the MRI labels MARGIN inside the footprint. TOA, OA: the OCT points T maps within NEAR of the label box,
+        mapped and not. OB, TOB, qe: those it maps into the box, not mapped, mapped and as box indices.
+        """
         M = self.M if idxM is None else self.M[idxM]
         O = self.O if idxO is None else self.O[idxO]
         TO = apply(T, O)

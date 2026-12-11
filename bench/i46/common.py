@@ -146,16 +146,14 @@ def homogeneous():
 
 
 def polar(M):
-    """The rotation Q and the stretch P of M = Q P; Q is a reflection when det M < 0."""
-    U, s, Vt = np.linalg.svd(M)
-    return U @ Vt, (Vt.T * s) @ Vt
+    """The rotation Q of M = Q P, P the stretch; Q is a reflection when det M < 0."""
+    U, _, Vt = np.linalg.svd(M)
+    return U @ Vt
 
 
-def axis_angle(Q):
-    """Angle (deg) and unit axis of the rotation Q."""
-    ax = np.array([Q[2, 1] - Q[1, 2], Q[0, 2] - Q[2, 0], Q[1, 0] - Q[0, 1]])
-    n = np.linalg.norm(ax)
-    return float(np.degrees(np.arccos(np.clip((np.trace(Q) - 1) / 2, -1, 1)))), (ax / n if n > 1e-12 else ax)
+def angle(Q):
+    """Angle (deg) of the rotation Q."""
+    return float(np.degrees(np.arccos(np.clip((np.trace(Q) - 1) / 2, -1, 1))))
 
 
 def by_thirds(T, R):
@@ -176,13 +174,11 @@ def error(T, R=None):
     R = reference() if R is None else R
     T = np.asarray(T, float)
     X = homogeneous()
-    d = (T @ X - R @ X)[:3]
-    e = np.linalg.norm(d, axis=0)
-    Q = polar((T @ np.linalg.inv(R))[:3, :3])[0]
-    ang = axis_angle(Q)[0]
+    e = np.linalg.norm((T @ X - R @ X)[:3], axis=0)
+    Q = polar((T @ np.linalg.inv(R))[:3, :3])
     mean = float(e.mean())
     out = {"mean_mm": round(mean, 4), "median_mm": round(float(np.median(e)), 4),
-           "p95_mm": round(float(np.percentile(e, 95)), 4), "max_mm": round(float(e.max()), 4), "rotation_deg": round(ang, 3),
+           "p95_mm": round(float(np.percentile(e, 95)), 4), "max_mm": round(float(e.max()), 4), "rotation_deg": round(angle(Q), 3),
            "tier": tier(mean), "by_depth_third_mm": by_thirds(T, R)}
     if np.linalg.det(Q) < 0:
         out["mirrored"] = True
