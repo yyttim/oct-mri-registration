@@ -29,8 +29,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import labelfit as lf  # noqa: E402
 from common import (AUTHORS, CHOSEN, FLIPS, LABELS, OCT_TIFF, RESULTS, SLAB, SPACING, TIFF_SHAPE, VESSELS_TIFF,  # noqa: E402
-                    _vessels, error, lta_matrix, mri_file, oct_header, reference, slab_lattices, tissue, vessel_labels,
-                    vessel_score)
+                    _vessels, by_thirds, error, lta_matrix, mri_file, oct_header, reference, slab_lattices, tissue,
+                    vessel_labels, vessel_score)
 
 DS = 8                                      # OCT voxels per block and axis for the correlation
 OCT_BLOCKS, VESSEL_VOXELS = 120_000, 100_000
@@ -216,14 +216,6 @@ def _search(job):
     return j, [(v, S.pose(L, d["cen"], k, tlo)) for v, k in lf.top_peaks(ncc, PEAKS)]
 
 
-def by_thirds(T, R, pts):
-    e = np.linalg.norm(lf.apply(T, pts) - lf.apply(R, pts), axis=1)
-    plane = pts[:, 2] / SPACING[2]
-    edges = np.linspace(0, TIFF_SHAPE[0], 4)
-    return [{"planes": [int(np.ceil(a)), int(np.ceil(b)) - 1], "points": int(((plane >= a) & (plane < b)).sum()),
-             "mean_mm": r4(e[(plane >= a) & (plane < b)].mean())} for a, b in zip(edges[:-1], edges[1:])]
-
-
 def spacing_um(T):
     """MRI um per OCT voxel along the OCT axes x, y and plane."""
     return (np.linalg.norm(T[:3, :3], axis=0) * SPACING * 1000).round(2).tolist()
@@ -240,7 +232,7 @@ def reference_fits(pool, R):
     return Ts, ds, Ta, da
 
 
-def label_fit(pool, R, Ts, ds, Ta, da, n_mri, n_oct):
+def labels_stage(pool, R, Ts, ds, Ta, da, n_mri, n_oct):
     pts = tissue()
     jobs = []
     for (model, T0, cs), (side, n) in itertools.product((("S9", Ts, lf.C_LOCAL), ("A12", Ta, lf.C_A12)),
@@ -258,7 +250,7 @@ def label_fit(pool, R, Ts, ds, Ta, da, n_mri, n_oct):
           flush=True)
     out = {"reference": {"spacing_um": spacing_um(R)}}
     for name, T, info in (("S9", Ts, ds), ("A12", Ta, da)):
-        out[name] = {**compare(T, R), "by_depth_third": by_thirds(T, R, pts), "spacing_um": spacing_um(T),
+        out[name] = {**compare(T, R), "by_depth_third": by_thirds(T, R), "spacing_um": spacing_um(T),
                      "objective": energy_info(info), "split_half_spread": split[name],
                      "T_oct2mri": np.asarray(T, float).round(9).tolist()}
     out["reference"]["objective"] = energy_info(pool.apply(_energy, (R,)))
@@ -276,11 +268,12 @@ def _count():
 
 
 def search(pool, data, Ts, Ta):
+    from octreg.geometry import rotations           # here, so that the workers do not import torch
     t0 = time.time()
     pts = tissue()
     sub = pts[::400]
     W = data["box_aff"] @ np.diag(list(1 / np.linalg.norm(data["box_aff"][:3, :3], axis=0)) + [1.0])
-    rots = lf.super_fibonacci(ROTATIONS)
+    rots = rotations(ROTATIONS)
     jobs = [(j, Q @ np.diag([1.0, 1.0, hand])) for j, (hand, Q) in enumerate(itertools.product((1.0, -1.0), rots))]
     cand = []
     for n, (j, peaks) in enumerate(pool.imap_unordered(_search, jobs, chunksize=20)):
@@ -390,12 +383,14 @@ def main():
         print(f"{len(pts)} OCT vessel points, {int(box.sum())} MRI vessel labels in the box {lo.tolist()} {hi.tolist()}",
               flush=True)
         F = lf.template_cells(foot, SPACING)
+        # B: the side of the search template in GRID cells, 1.35 times the footprint's diagonal plus 4, so that the
+        # footprint and the OCT points stay inside it at every rotation about cen
         data = {"pts": pts, "foot": foot, "box": box, "box_aff": box_aff, "F": F, "cen": F.mean(0),
                 "B": int(np.ceil(1.35 * np.linalg.norm(F.max(0) - F.min(0)) / lf.GRID)) + 4}
         with Pool(args.jobs, initializer=_init, initargs=(data,)) as pool:
             Ts, ds, Ta, da = reference_fits(pool, R)
             if "labels" in stages:
-                out["labels"] = {**label_fit(pool, R, Ts, ds, Ta, da, *pool.apply(_count)), "oct_points": len(pts),
+                out["labels"] = {**labels_stage(pool, R, Ts, ds, Ta, da, *pool.apply(_count)), "oct_points": len(pts),
                                  "mri_labels": int(box.sum()), "label_box_voxels": [lo.tolist(), hi.tolist()],
                                  "seconds": round(time.time() - t0)}
             if "search" in stages:

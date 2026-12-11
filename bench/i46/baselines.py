@@ -32,6 +32,7 @@ from common import (FLIPS, MASK, OCT, PRIMARY, REPO, RESULTS, SEEDS, WORK, crop_
 
 sys.path.insert(0, str(REPO / "bench/baselines"))
 import standard_tools as tools  # noqa: E402
+from convert_affines import write_x10  # noqa: E402
 
 BL = WORK / "baselines"
 VARIANTS = {"search": tools.SEARCH, "mask": tools.MASK, "near": tools.NEAR, "near_mask": tools.NEAR_MASK,
@@ -127,7 +128,6 @@ def near_inputs(crop, kind="near"):
     record = json.loads((src / "inputs.json").read_text(encoding="utf-8"))
     if tools.made_from(d / "inputs.json", record):
         return d
-    from convert_affines import scale_header
     d.mkdir(parents=True, exist_ok=True)
     o = nib.load(str(src / "oct.nii.gz"))
     st = near_start(int(crop.rsplit("_k", 1)[1]), o.affine, *TURN[kind])
@@ -135,7 +135,7 @@ def near_inputs(crop, kind="near"):
                                                  d / "oct.nii.gz")
     shutil.copy(src / "mri.nii.gz", d / "mri.nii.gz")
     for f in ("oct", "mri"):
-        nib.save(scale_header(nib.load(str(d / f"{f}.nii.gz")), 10.0), str(d / f"{f}_x10.nii.gz"))
+        write_x10(d / f"{f}.nii.gz", d / f"{f}_x10.nii.gz")
     st["start_from_S"] = start_from_S(st)
     (d / "start.json").write_text(json.dumps(st, indent=1), encoding="utf-8")
     (d / "inputs.json").write_text(json.dumps(record, indent=1), encoding="utf-8")
@@ -147,21 +147,19 @@ def header_mask(crop, kind):
 
     The mask takes their OCT header H_k A, since resampled through the pose it would be misplaced.
     """
-    from convert_affines import scale_header
     d, m = near_inputs(crop, kind), tools.prepare_mask(inputs(crop), MASK) / "oct_mask.nii.gz"
     src = {"mask": str(m.resolve())}
     if tools.made_from(d / "mask.json", src):
         return d
     o = nib.load(str(d / "oct.nii.gz"))
     with_header(np.asarray(nib.load(str(m)).dataobj, np.uint8), o.affine, d / "oct_mask.nii.gz")
-    nib.save(scale_header(nib.load(str(d / "oct_mask.nii.gz")), 10.0), str(d / "oct_mask_x10.nii.gz"))
+    write_x10(d / "oct_mask.nii.gz", d / "oct_mask_x10.nii.gz")
     (d / "mask.json").write_text(json.dumps(src, indent=1), encoding="utf-8")
     return d
 
 
 def zeroed_inputs(crop):
     """The near inputs of a crop with the OCT zeroed outside the specimen mask."""
-    from convert_affines import scale_header
     d, src = BASE["near_zeroed"] / crop / "inputs", near_inputs(crop)
     m = tools.prepare_mask(inputs(crop), MASK) / "oct_mask.nii.gz"
     record = {**json.loads((src / "inputs.json").read_text(encoding="utf-8")), "mask": str(m.resolve())}
@@ -174,7 +172,7 @@ def zeroed_inputs(crop):
     with_header(arr, o.affine, d / "oct.nii.gz")
     shutil.copy(src / "mri.nii.gz", d / "mri.nii.gz")
     for f in ("oct", "mri"):
-        nib.save(scale_header(nib.load(str(d / f"{f}.nii.gz")), 10.0), str(d / f"{f}_x10.nii.gz"))
+        write_x10(d / f"{f}.nii.gz", d / f"{f}_x10.nii.gz")
     shutil.copy(src / "start.json", d / "start.json")
     (d / "inputs.json").write_text(json.dumps(record, indent=1), encoding="utf-8")
     return d
@@ -220,7 +218,7 @@ def octreg(kind):
 
 def octreg_row(crop, score, kind):
     """The row of octreg's refinement from H_k in octreg_run(crop, kind), or None where it has not run."""
-    from bench.ablate import code_id, made_by
+    from bench.code_id import code_id, made_by
     run = octreg_run(crop, kind) / "no_search"
     if made_by(run) is None:
         return None

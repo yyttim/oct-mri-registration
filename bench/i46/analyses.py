@@ -28,10 +28,11 @@ from scipy.spatial.transform import Rotation
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import OCT, PRIMARY, REPO, RESULTS, SEEDS, WORK, crop_file, crop_name, error, vessel_score  # noqa: E402
-from bench.ablate import VARIANTS as CHANGES, code_id, header_start, made_by  # noqa: E402
+from bench.ablate import VARIANTS, header_start  # noqa: E402
+from bench.code_id import code_id, made_by  # noqa: E402
 
 ABL, STARTS = WORK / "ablation", WORK / "starts"
-VARIANTS = [v for v in CHANGES if "outline" not in v]
+I46_VARIANTS = [v for v in VARIANTS if "outline" not in v]
 START_CROP = crop_name(PRIMARY, "C3", 0)
 SEED, N_RANDOM = 4646, 10
 
@@ -66,8 +67,8 @@ def scored(run):
 def searched(run):
     """The search pose of a run scored against R, with its rank and scores."""
     pose = json.loads((run / "result.json").read_text(encoding="utf-8"))["pose"]
-    s4 = error(np.array(pose["T_search"], float))
-    return {"search": {x: s4[x] for x in ("mean_mm", "rotation_deg")},
+    search = error(np.array(pose["T_search"], float))
+    return {"search": {x: search[x] for x in ("mean_mm", "rotation_deg")},
             **{x: pose[x] for x in ("search_rank", "search_F", "search_O", "L", "outline_used")}}
 
 
@@ -81,7 +82,7 @@ def turned_start(turn):
 def collect():
     from octreg import __version__
     code = code_id()
-    abl = [(crop_name(PRIMARY, "C3", k), v) for k in range(SEEDS) for v in VARIANTS]
+    abl = [(crop_name(PRIMARY, "C3", k), v) for k in range(SEEDS) for v in I46_VARIANTS]
     st = list(starts().items())
     runs = [ABL / crop / v for crop, v in abl] + [STARTS / name / "base" for name, _ in st]
     other = [str(run) for run in runs if made_by(run) != code]
@@ -109,7 +110,7 @@ def main():
     a = ap.parse_args()
     code, failed = code_id(), []
     if a.step == "ablate":
-        for v in VARIANTS:
+        for v in I46_VARIANTS:
             for k in range(SEEDS):
                 crop = crop_name(PRIMARY, "C3", k)
                 if made_by(ABL / crop / v) != code and not ablate_one(crop, ABL / crop, v):

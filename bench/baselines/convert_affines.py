@@ -56,10 +56,10 @@ def _elastix_param(txt, name):
     return m.group(1).replace('"', '').split() if m else None
 
 
-def elastix_tp_fixed2moving_lps(path, initial=True):
-    """An affine or Euler elastix TransformParameters file, fixed -> moving in LPS mm, after its initial transforms.
+def elastix_tp_fixed2moving_lps(path):
+    """The transform in one affine or Euler elastix TransformParameters file, fixed -> moving in LPS mm.
 
-    initial=False leaves them out.
+    Initial transforms are not followed.
     """
     txt = open(path).read()
     kind = _elastix_param(txt, "Transform")[0]
@@ -73,9 +73,6 @@ def elastix_tp_fixed2moving_lps(path, initial=True):
         A = itk_affine_fixed2moving_lps(np.r_[M.ravel(), p[3:6]], c)
     else:
         raise ValueError("not an affine or Euler elastix transform: " + kind)
-    init = _elastix_param(txt, "InitialTransformParameterFileName")
-    if initial and init and init[0] not in ("NoInitialTransform", ""):
-        A = A @ elastix_tp_fixed2moving_lps(init[0])  # elastix applies the initial transform first
     return A
 
 
@@ -85,7 +82,7 @@ def elastix_run_to_mov2fix_ras(d):
     The affine stage names the rigid one by the absolute path elastix saw, which is gone once the folder moves.
     """
     rigid = elastix_tp_fixed2moving_lps(d / "TransformParameters.0.txt")  # first, so a run stopped here fails on this file
-    affine = elastix_tp_fixed2moving_lps(d / "TransformParameters.1.txt", initial=False)
+    affine = elastix_tp_fixed2moving_lps(d / "TransformParameters.1.txt")
     return np.linalg.inv(lps_to_ras_matrix(affine @ rigid))
 
 
@@ -140,6 +137,11 @@ def scale_header(img, s):
     out.set_sform(A, code=1)
     out.set_qform(A, code=1)
     return out
+
+
+def write_x10(src, dst):
+    """Save the image file src with its header scaled x10 (scale_header) as dst."""
+    nib.save(scale_header(nib.load(str(src)), 10.0), str(dst))
 
 
 def unscale_world_transform(T_scaled, s):

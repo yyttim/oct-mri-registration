@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Overlays and reference-free measures of the affine baseline runs.
 
-    python bench/baselines/evaluate_runs.py [RUN ...] [--octreg-run DIR] [--oct OCT] [--mri MRI] [--oct-grid OCT_0.08MM]
-        [--summary OUT.json] [--force]
+    python bench/baselines/evaluate_runs.py [RUN ...] [--octreg-run DIR] [--oct OCT] [--mri MRI] [--summary OUT.json]
+        [--force]
 
 RUN is a run directory of rundir.py init, skipped without a passing check.json. octreg apply writes its overlay
 RUN/oct_in_mri.nii.gz with the same resampler for every method, and --force redoes an existing one. The row of a run
@@ -12,7 +12,7 @@ and support Dice of its check, and the wall time (s) and hardware. S is the head
 centres aligned (bench/ablate.py header_start).
 
 --octreg-run adds the octreg row, timed by its §1 to §4 steps, and the row of S, written as the run
-<project root>/baselines/affine/reference/centres with its overlay. The rows are merged by run name into --summary
+<project root>/baselines/affine/start/centres with its overlay. The rows are merged by run name into --summary
 (default <project root>/baselines/summary_affine.json). <project root> and the defaults of --oct and --mri, the two I58
 files, come from bench/paths.py.
 """
@@ -24,19 +24,17 @@ import re
 import sys
 from pathlib import Path
 
-import nibabel as nib
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(REPO), str(REPO / "bench"), str(REPO / "bench" / "baselines")]
+sys.path[:0] = [str(REPO), str(REPO / "bench" / "baselines")]
 import rundir  # noqa: E402
-from ablate import header_start  # noqa: E402
+from bench.ablate import header_start  # noqa: E402
+from bench.paths import MRI_I58, OCT_I58, PROJECT_ROOT as ROOT  # noqa: E402
 from octreg import geometry as G, io  # noqa: E402
 from octreg.register import apply  # noqa: E402
-from paths import MRI_I58, OCT_I58, PROJECT_ROOT as ROOT  # noqa: E402
 
-INPUTS = ROOT / "baselines" / "inputs"
-START = ROOT / "baselines" / "affine" / "reference" / "centres"
+START = ROOT / "baselines" / "affine" / "start" / "centres"
 
 
 def scales(T, oct_affine):
@@ -118,14 +116,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("runs", nargs="*", type=Path)
     ap.add_argument("--octreg-run", type=Path, default=None, help="add the row of this octreg run and the start")
-    ap.add_argument("--oct", type=Path, default=OCT_I58, help="the 20 um OCT that octreg apply resamples")
+    ap.add_argument("--oct", type=Path, default=OCT_I58,
+                    help="the 20 um OCT, which octreg apply resamples and whose array axes the scales follow")
     ap.add_argument("--mri", type=Path, default=MRI_I58, help="the MRI crop, the grid of the overlays")
-    ap.add_argument("--oct-grid", type=Path, default=INPUTS / "oct_0.08mm.nii.gz",
-                    help="the moving image of the comparison, whose header gives the OCT array axes of the scales")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--summary", type=Path, default=ROOT / "baselines" / "summary_affine.json")
     a = ap.parse_args()
-    oct_affine, start = nib.load(str(a.oct_grid)).affine, start_of(a.oct, a.mri)
+    oct_affine, start = io.load_volume(a.oct).affine, start_of(a.oct, a.mri)
     new = ([octreg_row(a.octreg_run, start), start_row(a.octreg_run, a.force, oct_affine, a.oct, a.mri, start)]
            if a.octreg_run else [])
     rows = json.loads(a.summary.read_text(encoding="utf-8")) if a.summary.is_file() else {}

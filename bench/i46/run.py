@@ -38,7 +38,7 @@ def jobs():
 
 def done(run):
     """Whether the run was finished by the checkout's octreg code."""
-    from bench.ablate import code_id, made_by
+    from bench.code_id import code_id, made_by
     return made_by(run) == code_id()
 
 
@@ -46,12 +46,12 @@ def entry(name, crop, masked, run):
     res = json.loads((run / "result.json").read_text(encoding="utf-8"))
     pose = res["pose"]
     image, cond, k = crop.split("_")
-    T, T4 = np.loadtxt(run / "T_oct2mri.txt"), np.array(pose["T_search"], float)
-    s4 = {**error(T4), **vessel_score(T4)}
+    T, T_search = np.loadtxt(run / "T_oct2mri.txt"), np.array(pose["T_search"], float)
+    search = {**error(T_search), **vessel_score(T_search)}
     return {"name": name, "crop": crop, "image": image, "cond": cond, "k": int(k[1:]), "oct_mask": masked,
             "version": res["octreg_version"], "code": (run / "code.txt").read_text(encoding="utf-8").strip(),
             "T_oct2mri": np.round(T, 10).tolist(), **error(T), **vessel_score(T),
-            "search": {x: s4[x] for x in ("mean_mm", "rotation_deg", "tier", "vessel_median_mm")},
+            "search": {x: search[x] for x in ("mean_mm", "rotation_deg", "tier", "vessel_median_mm")},
             **{x: pose[x] for x in ("search_rank", "search_F", "search_O", "L", "outline_used")},
             "search_topk": res["params"]["topk"], "candidates": res["candidates"],
             "outside_fraction": {x: res["foreground"][x]["outside_fraction"] for x in ("oct", "mri")},
@@ -74,7 +74,7 @@ def collect(runs, out):
 
 
 def run(only):
-    from bench.ablate import code_id
+    from bench.code_id import code_id
     env = {**os.environ, "PYTHONPATH": str(REPO)}
     RUNS.mkdir(parents=True, exist_ok=True)
     failed = []
