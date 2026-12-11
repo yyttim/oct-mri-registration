@@ -156,10 +156,10 @@ def outline_used(mask_o, measured_o, mask_m, params: Params = Params()):
 def apply(run_dir, moving, reference, out, inverse=False, oct_spacing_um=None) -> Path:
     """Resample `moving` onto the grid of `reference` through the run's T, or T^-1 with inverse, and write it to out.
 
-    moving is averaged over blocks of the whole number of voxels nearest the smallest spacing of reference and then
-    interpolated linearly. The output is float32 and 0 outside moving. oct_spacing_um is the spacing (z, y, x) in um of
-    the file in the OCT frame. Without it, a file with the array shape and frame type (header or array) of the run's OCT
-    gets the run's oct_spacing_um, if the run had one. Raises ValueError for a refused input.
+    moving is averaged down to about the smallest spacing of reference in blocks of whole voxels, then interpolated
+    linearly. The output is float32 and 0 outside moving. oct_spacing_um is the spacing (z, y, x) in um of the file in
+    the OCT frame. Without it, a file with the array shape and frame type (header or array) of the run's OCT gets the
+    run's oct_spacing_um, if the run had one. Raises ValueError for a refused input.
     """
     if not str(out).lower().endswith((".nii", ".nii.gz", ".mgz", ".mgh")):
         raise ValueError(f"{out}: the output must be .nii, .nii.gz, .mgz or .mgh")

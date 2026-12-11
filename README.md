@@ -27,9 +27,9 @@ pip install -e .
 
 Both tools need Python 3.10 or newer and PyTorch. For a GPU, install a CUDA build of PyTorch from
 [pytorch.org](https://pytorch.org/get-started/locally/) before `pip install -e .`; on Windows, the PyTorch that pip takes
-from PyPI has no CUDA. octreg runs on a CUDA GPU or, with `--device cpu`, on the CPU. A GPU is recommended for full-size
-volumes. tilestack needs a CUDA GPU and the `tilestack` extra, which adds h5py (`pip install -e ".[tilestack]"`).
-`pip install -e ".[test]"` adds the test dependencies, and `pytest` runs the tests on synthetic data on the CPU.
+from PyPI has no CUDA. Both tools run on a CUDA GPU or, with `--device cpu`, on the CPU. A GPU is recommended for full-size
+volumes. tilestack needs the `tilestack` extra, which adds h5py (`pip install -e ".[tilestack]"`). `pip install -e ".[test]"`
+adds the test dependencies, and `pytest` runs the tests on synthetic data on the CPU.
 
 ## octreg
 
@@ -74,10 +74,11 @@ with mask files, and `--params` reads parameter overrides from a JSON file ([Par
 In `qc.png` the OCT should lie on the MRI anatomy. Where both images show medium, the red outline of the MRI foreground
 should follow the edge of the specimen. If not, check the inputs against [Scope](docs/METHOD.md#scope).
 
-`apply` resamples an OCT-frame volume onto an MRI-frame grid, or the reverse with `--inverse`, averaging blocks of whole
-voxels to the spacing nearest the grid's smallest spacing, then interpolating linearly. A label map needs nearest-neighbour
-interpolation instead, for example `antsApplyTransforms -i LABELS -r MRI -t OUT/oct2mri_itk.txt -n NearestNeighbor -o RESULT`
-or `mri_vol2vol --mov LABELS --targ MRI --lta OUT/oct2mri.lta --interp nearest --o RESULT` for labels in the OCT frame. For
+`apply` resamples an OCT-frame volume onto an MRI-frame grid, or the reverse with `--inverse`. It averages the volume
+down to about the grid's smallest spacing in blocks of whole voxels, then interpolates linearly. A label map needs
+nearest-neighbour interpolation instead, for example
+`antsApplyTransforms -i LABELS -r MRI -t OUT/oct2mri_itk.txt -n NearestNeighbor -o RESULT` or
+`mri_vol2vol --mov LABELS --targ MRI --lta OUT/oct2mri.lta --interp nearest --o RESULT` for labels in the OCT frame. For
 labels in the MRI frame, the ANTs command takes `-r OCT -t "[OUT/oct2mri_itk.txt,1]"`.
 
 ### Results
@@ -220,13 +221,13 @@ from the dashed grey position.
 ### Usage
 
 ```
-python -m tilestack BLOCK_JSON OUT_DIR [--layout LATTICE_JSON]
+python -m tilestack BLOCK_JSON OUT_DIR [--layout LATTICE_JSON] [--device cuda|cpu]
 ```
 
-The slab files are MATLAB v7.3 files with the mu_s volume `M` and its voxel size `res_um`. `BLOCK_JSON` names the slab files.
-It also sets how many of the next slabs each slab is matched to and which depths are searched and written. tilestack reads
-the tile lattice from the outline of the mosaic, or from the acquisition metadata with `--layout`
-([docs/TILESTACK.md](docs/TILESTACK.md#usage)).
+The slab files are HDF5 files, such as MATLAB v7.3 files, with the mu_s volume `M` and its voxel size `res_um`.
+`BLOCK_JSON` names the slab files. It also sets how many of the next slabs each slab is matched to and which depths are
+searched and written. tilestack reads the tile lattice from the outline of the mosaic, or from the acquisition metadata
+with `--layout` ([docs/TILESTACK.md](docs/TILESTACK.md#usage)).
 
 | file | content |
 |---|---|
