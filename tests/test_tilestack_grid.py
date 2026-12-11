@@ -43,10 +43,12 @@ compose.dev = "cpu"
 W = data.WORK
 tiles2, field = {tiles2}, {field}
 if tiles2:                                               # 2 x 2 tiles in working pixels, moving apart at the seams
-    lay = tiles.Layout(0.0, 0.0, data.NX / 2, data.NY / 2, 0.0, 0.0, data.NX / 2, data.NY / 2, 2, 2, exists={{1: [0, 1, 2, 3], 2: [0, 1, 2, 3]}})
+    lay = tiles.Layout(X0=0.0, Y0=0.0, PX=data.NX / 2, PY=data.NY / 2, SX=0.0, SY=0.0, W=data.NX / 2, H=data.NY / 2,
+                       rows=2, cols=2, exists={{1: [0, 1, 2, 3], 2: [0, 1, 2, 3]}})
     e = np.array([[-0.7, -0.6, 0.0], [0.8, -0.5, 0.1], [-0.6, 0.7, -0.1], [0.7, 0.9, 0.0]])
 else:
-    lay = tiles.Layout(0.0, 0.0, float(data.NX), float(data.NY), 0.0, 0.0, float(data.NX), float(data.NY), 1, 1, exists={{1: [0], 2: [0]}})
+    lay = tiles.Layout(X0=0.0, Y0=0.0, PX=float(data.NX), PY=float(data.NY), SX=0.0, SY=0.0, W=float(data.NX),
+                       H=float(data.NY), rows=1, cols=1, exists={{1: [0], 2: [0]}})
     e = np.zeros((1, 3))
 shift = np.array([[0.3, -0.6, 0.25], [-0.3, 0.6, -0.25]])                              # working pixels and planes
 sol = dict(slabs=[1, 2], shift=shift, tiles=np.stack([e, e]), G=4, field=np.zeros((2, 3, solve.Spline(4).n)))
@@ -73,6 +75,27 @@ print(json.dumps(dict(vox=data.VOX, factor=data.FACTOR, grid=[data.NP, data.NY, 
 def test_voxel_without_working_grid_is_refused(tmp_path, um):
     r = _python(_block(tmp_path, um), "from tilestack import data", check=False)
     assert r.returncode != 0 and "has no working grid" in r.stderr
+
+
+def test_block_and_placement_refusals(tmp_path):
+    """deep_a_mm in the last two planes of the window, and a slab moved past the volume's margin, stop with their limits."""
+    block = _block(tmp_path, [20, 20, 20])
+    b = json.loads(block.read_text())
+    block.write_text(json.dumps(dict(b, deep_a_mm=1.28)))
+    r = _python(block, "from tilestack import data", check=False)
+    assert r.returncode != 0 and "at most 1.22 mm" in r.stderr
+    block.write_text(json.dumps(b))
+    r = _python(block, """
+import numpy as np
+from tilestack import compose, data, solve, tiles
+compose.dev = "cpu"
+lay = tiles.Layout(X0=0.0, Y0=0.0, PX=float(data.NX), PY=float(data.NY), SX=0.0, SY=0.0, W=float(data.NX), H=float(data.NY),
+                   rows=1, cols=1, exists={1: [0]})
+sol = dict(slabs=[1], shift=np.array([[data.PAD + 1.0, 0.0, 0.0]]), tiles=np.zeros((1, 1, 3)), G=4,
+           field=np.zeros((1, 3, solve.Spline(4).n)))
+compose.compose(sol, lay, data.WORK + "/v.npy")
+""", check=False)
+    assert r.returncode != 0 and "more than the volume's in-plane margin" in r.stderr
 
 
 @pytest.mark.parametrize("um,name", [([20, 20, 20], "registered_20um"), ([10, 10, 10], "registered_10um"),
@@ -102,7 +125,8 @@ from tilestack import tiles
 spec = dict(X0=3.0, Y0=-2.0, PX=21.0, PY=25.0, SX=1.5, SY=-2.0, W=22.0, H=26.0, rows=2, cols=2)
 lay = tiles.layout(spec)
 xn, yn = np.random.default_rng(0).uniform(0, 47, (2, 500))
-a = np.array(tiles.Layout(**spec).lattice(xn, yn)); b = np.array(lay.lattice((xn - 0.5) / 2, (yn - 0.5) / 2))
+a = np.array(tiles.Layout(**spec).lattice(xn, yn))
+b = np.array(lay.lattice((xn - 0.5) / 2, (yn - 0.5) / 2))     # file pixel x is working pixel (x - (f - 1) / 2) / f, f = 2
 print(json.dumps(dict(err=float(np.abs(a - b).max()))))
 """)
     assert out["err"] < 1e-9
@@ -128,8 +152,8 @@ for i in range(4):                                       # 4 x 5 tiles of 90 px 
             U[y:y + 90, x:x + 90] = True
 try:
     lay = tiles.fit_layout({{1: U, 2: U}})
-except ValueError:
-    print(json.dumps(None))
+except ValueError as e:
+    print(json.dumps(str(e)))
 else:
     err = max(np.hypot(*np.subtract(lay.corner(i, j), c)) for (i, j), c in corner.items())
     print(json.dumps(dict(rows=lay.rows, cols=lay.cols, err=float(err))))
@@ -137,7 +161,7 @@ else:
     if read:
         assert out["rows"] == 4 and out["cols"] == 5 and out["err"] < 1.5
     else:
-        assert out is None
+        assert "--layout" in out                         # the refusal that asks for the lattice
 
 
 PLANES = """
@@ -214,7 +238,8 @@ def test_placement_from_matches_of_a_known_placement(tmp_path):
     out = _python(_block(tmp_path, [20, 20, 20]), """
 import json, numpy as np
 from tilestack import data, solve, tiles
-lay = tiles.Layout(0.0, 0.0, data.NX / 2, data.NY / 2, 0.0, 0.0, data.NX / 2, data.NY / 2, 2, 2, exists={1: [0, 1, 2, 3], 2: [0, 1, 3]})
+lay = tiles.Layout(X0=0.0, Y0=0.0, PX=data.NX / 2, PY=data.NY / 2, SX=0.0, SY=0.0, W=data.NX / 2, H=data.NY / 2,
+                   rows=2, cols=2, exists={1: [0, 1, 2, 3], 2: [0, 1, 3]})
 rng = np.random.default_rng(0)
 xB, yB, zB = rng.uniform(0, data.NX, 300), rng.uniform(0, data.NY, 300), rng.uniform(4, 20, 300)
 a = np.array([[0.4, -0.3, 0.2], [-0.6, 0.5, 1.1]])                              # working pixels and planes
@@ -241,7 +266,8 @@ def test_volume_takes_the_slab_point_the_placement_puts_there(tmp_path):
 import json, numpy as np
 from tilestack import compose, data, solve, tiles
 compose.dev = "cpu"
-lay = tiles.Layout(0.0, 0.0, data.NX / 2, data.NY / 2, 0.0, 0.0, data.NX / 2, data.NY / 2, 2, 2, exists={1: [0, 1, 2, 3]})
+lay = tiles.Layout(X0=0.0, Y0=0.0, PX=data.NX / 2, PY=data.NY / 2, SX=0.0, SY=0.0, W=data.NX / 2, H=data.NY / 2,
+                   rows=2, cols=2, exists={1: [0, 1, 2, 3]})
 e = np.array([[-0.7, -0.6, 0.0], [0.8, -0.5, 0.1], [-0.6, 0.7, -0.1], [0.7, 0.9, 0.0]])
 sol = dict(slabs=[1], shift=np.array([[0.3, -0.6, 0.25]]), tiles=e[None], G=64,
            field=np.random.default_rng(0).uniform(-1, 1, (1, 3, solve.Spline(64).n)))
@@ -256,35 +282,37 @@ print(json.dumps(dict(n=int(k.sum()), tile=bool((lay.cell(x[k], y[k], 1) == cell
     assert out["n"] > 1000 and out["tile"] and out["inplane"] < 0.1 and out["depth"] < 1e-5
 
 
-@pytest.mark.parametrize("um,factor", [([5, 5, 5], [4, 4, 4]), ([10, 10, 5], [4, 2, 2])])
-def test_volume_samples_the_files_at_the_placed_points(tmp_path, um, factor):
+@pytest.mark.parametrize("um,factor,empty", [([5, 5, 5], [4, 4, 4], 13), ([10, 10, 5], [4, 2, 2], 12)])
+def test_volume_samples_the_files_at_the_placed_points(tmp_path, um, factor, empty):
     """compose writes the trilinear samples of the newest slab, from files whose sizes are not multiples of the factors.
 
     Nothing is written within the margin under a cut surface, nor from slab 2 where its file holds no data.
     """
-    out = _python(_block(tmp_path, um, shape=(90, 59, 49), empty_cols=12), COMPOSE.format(tiles2=False, field=False) + """
-from scipy.ndimage import map_coordinates
-(fz, fy, fx), err, n, under = data.FACTOR, 0.0, 0, 1e9
+    out = _python(_block(tmp_path, um, shape=(90, 59, 49), empty_cols=empty), COMPOSE.format(tiles2=False, field=False) + """
+from scipy.ndimage import distance_transform_edt, map_coordinates
+err, n, under, outside = 0.0, 0, 1e9, 0
 for k, s in enumerate((1, 2)):
-    jz, jy, jx = np.nonzero((src == s) | (src == s + 1000))
-    rz = z0 + (jz + 0.5) / fz - 0.5 - shift[k, 2]
-    cut = map_coordinates(data.geometry(s)[0].astype(float), [(jy + 0.5) / fy - 0.5 - data.PAD - shift[k, 1],
-                          (jx + 0.5) / fx - 0.5 - data.PAD - shift[k, 0]], order=1, mode="nearest")
-    under = min(under, float((rz - cut).min()))
-    iz, iy, ix = np.nonzero(src == s)
-    w = [z0 + (iz + 0.5) / fz - 0.5 - shift[k, 2], (iy + 0.5) / fy - 0.5 - data.PAD - shift[k, 1], (ix + 0.5) / fx - 0.5 - data.PAD - shift[k, 0]]
+    iz, iy, ix = np.nonzero(np.isin(src, (s, s + compose.BELOW)))            # every voxel slab s wrote
+    # output voxel i on a grid f times finer than the working grid is centred at working (i + 0.5) / f - 0.5
+    z, y, x = ((i + 0.5) / f - 0.5 for i, f in zip((iz, iy, ix), data.FACTOR))
+    w = [z0 + z - shift[k, 2], y - data.PAD - shift[k, 1], x - data.PAD - shift[k, 0]]       # unplaced, working voxels
+    S, V = data.geometry(s)
+    iy0, ix0 = distance_transform_edt(~V, return_distances=False, return_indices=True)
+    cut = map_coordinates(S[iy0, ix0].astype(float), w[1:], order=1, mode="nearest")
+    under = min(under, float((w[0] - cut).min()))
     c = np.array([(v + 0.5) * f - 0.5 for v, f in zip(w, data.FACTOR)])        # the points in the file's voxels
     inside = np.all((c >= 0) & (c <= np.array(data.SHAPE)[:, None] - 1), 0)
-    err = max(err, float(np.abs(vol[iz[inside], iy[inside], ix[inside]] - map_coordinates(data.load(s), c[:, inside], order=1)).max()))
+    outside += int((~inside).sum())
+    err = max(err, float(np.abs(vol[iz, iy, ix][inside] - map_coordinates(data.load(s), c[:, inside], order=1)).max()))
     n += int(inside.sum())
     if s == 2:
         last = float(c[2].max())
-print(json.dumps(dict(err=err, n=n, factor=data.FACTOR, last=last, nx=data.SHAPE[2], under=under, margin=data.MARGIN,
-                      plane=vol.shape[1:], pad=data.PAD)))
+print(json.dumps(dict(err=err, n=n, outside=outside, factor=data.FACTOR, last=last, nx=data.SHAPE[2], under=under,
+                      margin=data.MARGIN, plane=vol.shape[1:], pad=data.PAD)))
 """)
-    assert out["factor"] == factor and out["n"] > 500 and out["err"] < 1e-5
+    assert out["factor"] == factor and out["outside"] == 0 and out["n"] > 500 and out["err"] < 1e-5
     assert out["plane"] == [59 + 2 * out["pad"] * factor[1], 49 + 2 * out["pad"] * factor[2]]
-    assert out["last"] <= out["nx"] - 13 + 0.01
+    assert out["last"] <= out["nx"] - empty - 1 + 0.01  # slab 2's last column with data, and compose's 1 % coverage tolerance
     assert out["under"] >= out["margin"] - 1e-4
 
 
@@ -299,7 +327,7 @@ def test_warps_resample_the_slabs_as_composed(tmp_path, um, tiles2, field):
     out = _python(_block(tmp_path, um, shape=(90, 59, 49)), COMPOSE.format(tiles2=tiles2, field=field) + """
 import nibabel as nib, SimpleITK as sitk
 export.save_volume(vol, z0, W + "/reg.nii", src)
-export.save_warps(sol, lay, W, z0, vol.shape[0])
+export.save_warps(sol, lay, W, z0, vol.shape)
 ref, err, n, low = sitk.ReadImage(W + "/reg.nii"), 0.0, 0, 1e9
 for s in (1, 2):
     nib.save(nib.Nifti1Image(np.transpose(data.load(s), (2, 1, 0)), export.slab_affine()), W + f"/slab{s}.nii")
@@ -307,7 +335,7 @@ for s in (1, 2):
     low = min(low, float(np.hypot(warp[..., 0], warp[..., 1]).min()))
     t = sitk.DisplacementFieldTransform(sitk.ReadImage(W + f"/warps/slab_{s:03d}.nii.gz", sitk.sitkVectorFloat64))
     res = sitk.GetArrayFromImage(sitk.Resample(sitk.ReadImage(W + f"/slab{s}.nii"), ref, t, sitk.sitkLinear, 0.0))
-    m = (src == s) & (res != 0)
+    m = np.isin(src, (s, s + compose.BELOW))
     err, n = max(err, float(np.abs(res[m] - vol[m]).max(initial=0.0))), n + int(m.sum())
 print(json.dumps(dict(err=err, n=n, low=low, vox=data.VOX)))
 """)

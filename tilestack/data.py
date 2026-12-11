@@ -11,6 +11,8 @@ if not os.environ.get("TILESTACK_BLOCK"):
 BLOCK = json.load(open(os.environ["TILESTACK_BLOCK"]))
 SLAB_FILE, WORK, SLABS = BLOCK["slab_file"], BLOCK["work"], [int(s) for s in BLOCK["slabs"]]
 NEIGHBOURS = int(BLOCK["neighbours"])
+if len(SLABS) < 2 or len(set(SLABS)) < len(SLABS):
+    raise ValueError(f"slabs must list two or more different slab numbers: {SLABS}")
 GRID_MM = 0.02                                 # working voxel: the whole number of in-plane slab voxels nearest 0.02 mm
 os.makedirs(WORK, exist_ok=True)
 
@@ -32,6 +34,8 @@ def _slabs():
 SHAPE, RES_MM = _slabs()
 _f = max(1, int(round(GRID_MM / RES_MM[2])))
 VOX = RES_MM[2] * _f                           # the working voxel, mm
+# file voxels per working voxel (z, y, x): working index p averages file indices p f to p f + f - 1, so it lies at
+# file index (p + 0.5) f - 0.5
 FACTOR = (int(round(VOX / RES_MM[0])), _f, _f)
 if not np.isclose(RES_MM[1], RES_MM[2], rtol=1e-6) or not np.isclose(FACTOR[0] * RES_MM[0], VOX, rtol=1e-6):
     raise ValueError(f"the voxel {[v * 1000 for v in RES_MM[::-1]]} um (x, y, depth) has no working grid: x and y must be "
@@ -41,6 +45,8 @@ MARGIN, DEEP, DEEP_A = (int(round(float(BLOCK[k]) / VOX)) for k in ("margin_mm",
 if DEEP_A + 2 >= NP:
     raise ValueError(f"deep_a_mm ({BLOCK['deep_a_mm']}) must lie above the last two planes of the window, at most "
                      f"{(NP - 3) * VOX:g} mm")
+if DEEP >= NP:
+    raise ValueError(f"deep_mm ({BLOCK['deep_mm']}) must lie inside the window, at most {(NP - 1) * VOX:g} mm")
 MATCH_MM = (0.08, 0.16, 0.24, 0.32, 0.40)     # depths under the newer slab's cut surface that the matcher reads
 PAD = int(round(0.64 / VOX))                   # output grid's in-plane margin around the slab files, working pixels
 SURFACE_TOL = round(0.06 / VOX, 6)             # planes a surface pixel may lie off its 3 x 3 neighbourhood's median
@@ -58,6 +64,13 @@ def check_work(settings):
     diff = sorted(k for k in set(old) | set(settings) if old.get(k) != settings.get(k))
     if diff:
         raise RuntimeError(f"the caches in {WORK} were made with other settings ({', '.join(diff)}): use an empty work folder")
+
+
+def write_cache(path, write, *args, **kwargs):
+    """Write a cache through path.part, so that a stopped run leaves no partial cache."""
+    with open(path + ".part", "wb") as f:
+        write(f, *args, **kwargs)
+    os.replace(path + ".part", path)
 
 
 def load(s):
@@ -78,7 +91,7 @@ def load_grid(s):
             for j in range(NY):
                 b = f["M"][:NP * fz, j * fy:(j + 1) * fy, :NX * fx].astype(np.float32)
                 out[:, j] = b.reshape(NP, fz, fy, NX, fx).mean((1, 2, 4))
-        np.save(path, out)
+        write_cache(path, np.save, out)
     return np.load(path)
 
 
@@ -92,7 +105,8 @@ def load_log(s):
 def surface(M, tol=SURFACE_TOL):
     """Cut surface and coverage mask of M (z, y, x) on the working grid (docs/TILESTACK.md, Cut surface).
 
-    The surface is a float32 plane index per pixel.
+    The surface is a float32 plane index per pixel, 1 outside the coverage mask. It is where log10 mu_s rises most,
+    not a level, since the water above the cut reads brighter the less signal lies under it.
     """
     valid = M[M.shape[0] // 2] > 0
     L = np.log10(np.clip(M, 1e-6, None))
@@ -114,6 +128,6 @@ def geometry(s):
     path = f"{WORK}/geom_{s:03d}.npz"
     if not os.path.exists(path):
         surf, valid = surface(load_grid(s))
-        np.savez_compressed(path, surf=surf, valid=valid)
+        write_cache(path, np.savez_compressed, surf=surf, valid=valid)
     z = np.load(path)
     return z["surf"], z["valid"]

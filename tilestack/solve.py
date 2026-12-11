@@ -1,7 +1,8 @@
 """Joint placement of all slabs and their mosaic tiles from the matches (docs/TILESTACK.md, Placement).
 
 The placement is fitted once in-plane and once in depth, by iteratively reweighted least squares with a Huber loss and
-L1 penalties. The mean translation of the slabs is held at zero, and the ridge settles the field they share.
+L1 penalties. The mean translation of the slabs is held at zero, and a ridge on the field's control values settles the
+deformation all slabs share.
 """
 import numpy as np
 import scipy.sparse as sp
@@ -44,7 +45,8 @@ class Spline:
 def _design(m, lay, slabs, spl):
     """Design matrix shared by the three axes, and the right-hand sides.
 
-    Columns per slab: the translation, the tiles, the field.
+    Columns per slab: the translation, the tiles, the field. A row says that slab t's displacement at B minus slab s's
+    at A equals A minus B, so that both ends land on the same point.
     """
     kof = {s: i for i, s in enumerate(slabs)}
     K, n = len(slabs), lay.n
@@ -73,12 +75,17 @@ def _mean_zero(cols, size, w=1e6):
     return sp.csr_matrix((np.full(len(r), w), (r, c)), shape=(size, size))
 
 
+def _huber(r, h):
+    return np.where(r <= h, 1.0, h / np.maximum(r, 1e-9))
+
+
 def solve(m, lay, slabs, huber=HUBER, lam_tile=LAM_TILE, lam_fuse=LAM_FUSE, eps=EPS, G=FIELD, lam_field=LAM_FIELD,
           iters=60, tol=0.01):
     """Placement of the slabs and their tiles that fits the matches m.
 
     m: correspondence sets, dicts with zA, yA, xA, zB, yB, xB, s, t in pixels and planes. G: control spacing of the
-    field in pixels. huber, eps and tol in pixels and planes.
+    field in pixels. huber, eps and tol in pixels and planes. Returns slabs, shift (K, 3), tiles (K, n, 3), field
+    (K, 3, control values) and G, along x, y and depth.
     """
     slabs = list(slabs)
     K, n = len(slabs), lay.n
@@ -90,7 +97,7 @@ def solve(m, lay, slabs, huber=HUBER, lam_tile=LAM_TILE, lam_fuse=LAM_FUSE, eps=
     reg = np.full(K * per, 1e-6)
     for k in range(K):
         reg[k * per + 1 + n: (k + 1) * per] = lam_field
-    RG = _mean_zero(np.arange(K) * per, K * per)
+    mean0 = _mean_zero(np.arange(K) * per, K * per)
     fr, fc, fv = [], [], []                             # neighbour differences of tile translations
     for k, s in enumerate(slabs):
         present = set(lay.exists[s])
@@ -103,31 +110,29 @@ def solve(m, lay, slabs, huber=HUBER, lam_tile=LAM_TILE, lam_fuse=LAM_FUSE, eps=
     Dt = sp.csr_matrix((fv, (fr, fc)), shape=(nf, K * n))
     D = (Dt @ sp.csr_matrix((np.ones(K * n), (np.arange(K * n), tcol)), shape=(K * n, K * per))).tocsr()
     use_f = lam_fuse > 0
-    wx, wz = np.ones(A.shape[0]), np.ones(A.shape[0])
-    lx = np.full(K * n, lam_tile / eps)
-    lz = lx.copy()
-    fx_w = np.full(nf, lam_fuse / eps); fz_w = fx_w.copy()
+
+    def step(w, l, f, rhs):
+        """Reweighted least squares with Huber weights w and L1 weights l (tiles) and f (neighbours), per right-hand side."""
+        diag = reg.copy(); diag[tcol] += l
+        M = A.T @ sp.diags(w) @ A + mean0 + sp.diags(diag)
+        if use_f:
+            M = M + D.T @ sp.diags(f) @ D
+        lu = splu(M.tocsc())
+        return [lu.solve(A.T @ (w * b)) for b in rhs]
+
+    w_xy, w_z = np.ones(A.shape[0]), np.ones(A.shape[0])        # _xy: the in-plane problem, x and y together; _z: depth
+    l_xy = np.full(K * n, lam_tile / eps); l_z = l_xy.copy()
+    f_xy = np.full(nf, lam_fuse / eps); f_z = f_xy.copy()
     prev = None
     for _ in range(iters):
-        R = reg.copy(); R[tcol] += lx
-        M = A.T @ sp.diags(wx) @ A + RG + sp.diags(R)
-        if use_f:
-            M = M + D.T @ sp.diags(fx_w) @ D
-        lu = splu(M.tocsc())
-        px = lu.solve(A.T @ (wx * bx)); py = lu.solve(A.T @ (wx * by))
-        res = np.hypot(A @ px - bx, A @ py - by)
-        wx = np.where(res <= huber, 1.0, huber / np.maximum(res, 1e-9))
-        Rz = reg.copy(); Rz[tcol] += lz
-        Mz = A.T @ sp.diags(wz) @ A + RG + sp.diags(Rz)
-        if use_f:
-            Mz = Mz + D.T @ sp.diags(fz_w) @ D
-        pz = splu(Mz.tocsc()).solve(A.T @ (wz * bz))
-        rz = np.abs(A @ pz - bz)
-        wz = np.where(rz <= huber, 1.0, huber / np.maximum(rz, 1e-9))
-        lx = lam_tile / (np.hypot(px[tcol], py[tcol]) + eps)
-        fx_w = lam_fuse / (np.hypot(D @ px, D @ py) + eps)
-        lz = lam_tile / (np.abs(pz[tcol]) + eps)
-        fz_w = lam_fuse / (np.abs(D @ pz) + eps)
+        px, py = step(w_xy, l_xy, f_xy, (bx, by))
+        pz, = step(w_z, l_z, f_z, (bz,))
+        w_xy = _huber(np.hypot(A @ px - bx, A @ py - by), huber)
+        w_z = _huber(np.abs(A @ pz - bz), huber)
+        l_xy = lam_tile / (np.hypot(px[tcol], py[tcol]) + eps)
+        l_z = lam_tile / (np.abs(pz[tcol]) + eps)
+        f_xy = lam_fuse / (np.hypot(D @ px, D @ py) + eps)
+        f_z = lam_fuse / (np.abs(D @ pz) + eps)
         cur = np.r_[px, py, pz]
         if prev is not None and np.abs(cur - prev).max() < tol:
             break
