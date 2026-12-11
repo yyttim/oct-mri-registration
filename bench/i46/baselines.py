@@ -4,10 +4,10 @@
     python bench/i46/baselines.py prepare [--search | --mask | --near | ...]   the inputs, the run.sh of every run and queue.sh
     bash <project root>/bench_runs/I46/baselines/queue.sh                     one run at a time (baselines_<kind>/queue.sh)
     python bench/i46/baselines.py octreg --near | --atR                       octreg's refinement from the start of every crop
-    python bench/i46/baselines.py collect [--search | --mask | --near | ...] [--runs DIR] [-o FILE]
+    python bench/i46/baselines.py collect [--search | --mask | --near | ...] [-o FILE]
 
 The settings and commands are in bench/baselines/standard_tools.py. Without an option the tools run on the flip1_C3
-crops, flip2_C3_k0 and flip3_C3_k0 into <project root>/bench_runs/I46/baselines, with an option the tools that take it
+crops, flip2_C3_k0 and flip3_C3_k0 into <project root>/bench_runs/I46/baselines. With an option the tools that take it
 run on the flip1_C3 crops into baselines_<kind>.
 
 collect writes <run>/T_oct2mri.txt, scores it against R, checks the conversion against the tool's own resampling where
@@ -31,11 +31,11 @@ from common import (FLIPS, MASK, OCT, PRIMARY, REPO, RESULTS, SEEDS, WORK, crop_
                     reference, tissue, vessel_score)
 
 sys.path.insert(0, str(REPO / "bench/baselines"))
-import standard_tools as H  # noqa: E402
+import standard_tools as tools  # noqa: E402
 
 BL = WORK / "baselines"
-VARIANTS = {"search": H.SEARCH, "mask": H.MASK, "near": H.NEAR, "near_mask": H.NEAR_MASK, "near_zeroed": H.NEAR,
-            "atR": H.AT_R, "atR_mask": H.AT_R_MASK}
+VARIANTS = {"search": tools.SEARCH, "mask": tools.MASK, "near": tools.NEAR, "near_mask": tools.NEAR_MASK,
+            "near_zeroed": tools.NEAR, "atR": tools.AT_R, "atR_mask": tools.AT_R_MASK}
 BASE = {kind: WORK / f"baselines_{kind}" for kind in VARIANTS}
 HEADER = {"near": "near", "near_mask": "near", "near_zeroed": "near", "atR": "atR", "atR_mask": "atR"}   # whose start H_k
 SHARED = {"search": BL, "mask": BL, "near_mask": BASE["near"], "atR_mask": BASE["atR"]}                  # whose inputs
@@ -50,7 +50,7 @@ def runs(kind=None):
     if kind:
         return [(crop_name(PRIMARY, "C3", k), t) for k in range(SEEDS) for t in VARIANTS[kind]]
     crops = [crop_name(PRIMARY, "C3", k) for k in range(SEEDS)] + [crop_name(im, "C3", 0) for im in FLIPS if im != PRIMARY]
-    return [(c, t) for c in crops for t in H.TOOLS]
+    return [(c, t) for c in crops for t in tools.TOOLS]
 
 
 def crops(kind):
@@ -59,7 +59,7 @@ def crops(kind):
 
 def inputs(crop):
     """The input directory of a crop, shared by the main, search and mask runs."""
-    return H.prepare_inputs(BL / crop / "inputs", OCT, crop_file(crop))
+    return tools.prepare_inputs(BL / crop / "inputs", OCT, crop_file(crop))
 
 
 def near_start(k, A, degrees=NEAR_DEG, mm=NEAR_MM):
@@ -90,6 +90,7 @@ def near_start(k, A, degrees=NEAR_DEG, mm=NEAR_MM):
     Hk = np.eye(4)
     Hk[:3, :3] = lin(fit.x)
     Hk[:3, 3] = (S @ np.r_[c, 1])[:3] - Hk[:3, :3] @ c
+    # H_k A as the float32 NIfTI header stores it, so the tools start from exactly H (with_header checks it to 1e-9)
     Hk = (Hk @ A).astype(np.float32).astype(float) @ np.linalg.inv(A)
     return {"k": k, "seed": NEAR_SEED + k, "degrees": degrees, "axis": axis.tolist(), "shift_mm": shift.tolist(),
             "centre_mm": c.tolist(), "S": S.tolist(), "H": Hk.tolist()}
@@ -124,7 +125,7 @@ def near_inputs(crop, kind="near"):
     """
     d, src = BASE[kind] / crop / "inputs", inputs(crop)
     record = json.loads((src / "inputs.json").read_text(encoding="utf-8"))
-    if H.made_from(d / "inputs.json", record):
+    if tools.made_from(d / "inputs.json", record):
         return d
     from convert_affines import scale_header
     d.mkdir(parents=True, exist_ok=True)
@@ -147,9 +148,9 @@ def header_mask(crop, kind):
     The mask takes their OCT header H_k A, since resampled through the pose it would be misplaced.
     """
     from convert_affines import scale_header
-    d, m = near_inputs(crop, kind), H.prepare_mask(inputs(crop), MASK) / "oct_mask.nii.gz"
+    d, m = near_inputs(crop, kind), tools.prepare_mask(inputs(crop), MASK) / "oct_mask.nii.gz"
     src = {"mask": str(m.resolve())}
-    if H.made_from(d / "mask.json", src):
+    if tools.made_from(d / "mask.json", src):
         return d
     o = nib.load(str(d / "oct.nii.gz"))
     with_header(np.asarray(nib.load(str(m)).dataobj, np.uint8), o.affine, d / "oct_mask.nii.gz")
@@ -162,9 +163,9 @@ def zeroed_inputs(crop):
     """The near inputs of a crop with the OCT zeroed outside the specimen mask."""
     from convert_affines import scale_header
     d, src = BASE["near_zeroed"] / crop / "inputs", near_inputs(crop)
-    m = H.prepare_mask(inputs(crop), MASK) / "oct_mask.nii.gz"
+    m = tools.prepare_mask(inputs(crop), MASK) / "oct_mask.nii.gz"
     record = {**json.loads((src / "inputs.json").read_text(encoding="utf-8")), "mask": str(m.resolve())}
-    if H.made_from(d / "inputs.json", record):
+    if tools.made_from(d / "inputs.json", record):
         return d
     d.mkdir(parents=True, exist_ok=True)
     o = nib.load(str(src / "oct.nii.gz"))
@@ -192,11 +193,11 @@ def start_of(crop, kind="near"):
 def prepare(kind=None):
     if kind == "mask":
         for crop in crops(kind):
-            H.prepare_mask(inputs(crop), MASK)
+            tools.prepare_mask(inputs(crop), MASK)
     elif kind in ("near_mask", "atR_mask"):
         for crop in crops(kind):
             header_mask(crop, HEADER[kind])
-    H.prepare(BASE[kind] if kind else BL, runs(kind), lambda crop: kind_inputs(crop, kind))
+    tools.prepare(BASE[kind] if kind else BL, runs(kind), lambda crop: kind_inputs(crop, kind))
 
 
 def octreg_run(crop, kind):
@@ -230,7 +231,7 @@ def octreg_row(crop, score, kind):
     if np.abs(np.array(res["pose"]["T_search"]) - np.array(start_of(crop, kind)["H"])).max() > 1e-9:
         sys.exit(f"{run}: not started from H_k of {crop}")
     return {"crop": crop, "tool": OCTREG[kind], "setting": OCTREG_SETTING, **score(crop, T),
-            "T_oct2mri": H.as_list(T), "code": code_id(), "seconds": round(res["seconds"]["total"], 1)}
+            "T_oct2mri": tools.as_list(T), "code": code_id(), "seconds": round(res["seconds"]["total"], 1)}
 
 
 def collect(base=BL, out=RESULTS / "baselines.json", kind=None):
@@ -246,7 +247,7 @@ def collect(base=BL, out=RESULTS / "baselines.json", kind=None):
         out = {}
         if hk:
             st = start_of(crop, hk)
-            out.update(H=H.as_list(st["H"]), start_pose=error(np.array(st["H"])), start_from_S=st["start_from_S"])
+            out.update(H=tools.as_list(st["H"]), start_pose=error(np.array(st["H"])), start_from_S=st["start_from_S"])
         if kind == "near_zeroed":
             out["input"] = ZEROED
         return out
@@ -254,8 +255,8 @@ def collect(base=BL, out=RESULTS / "baselines.json", kind=None):
     def score(crop, T):
         return {**error(T), **vessel_score(T), **extra(crop)}
     start = (lambda crop: np.array(start_of(crop, hk)["H"])) if hk else None
-    rows = H.collect(base, score, tools=list(VARIANTS[kind]) if kind else H.TOOLS,
-                     inputs=(lambda crop: SHARED[kind] / crop / "inputs") if kind in SHARED else None, start=start)
+    rows = tools.collect(base, score, tools=list(VARIANTS[kind]) if kind else tools.TOOLS,
+                         inputs=(lambda crop: SHARED[kind] / crop / "inputs") if kind in SHARED else None, start=start)
     for r in rows:
         if r["tier"] == "tool error":
             r.update(extra(r["crop"]))
@@ -284,8 +285,6 @@ if __name__ == "__main__":
                    help="--near on the OCT zeroed outside the specimen mask")
     g.add_argument("--atR", dest="kind", action="store_const", const="atR", help="the start at R in the moving header")
     g.add_argument("--atR-mask", dest="kind", action="store_const", const="atR_mask", help="--atR with the moving mask")
-    ap.add_argument("--runs", type=Path, help="collect: the folder of runs (default "
-                                              "<project root>/bench_runs/I46/baselines, or baselines_<kind>)")
     ap.add_argument("-o", "--out", type=Path, help="collect: the JSON file to write (default bench/results/I46/baselines.json, "
                                                    "or baselines_<kind>.json)")
     a = ap.parse_args()
@@ -294,5 +293,5 @@ if __name__ == "__main__":
     elif a.step == "octreg":
         octreg(a.kind)
     else:
-        collect(a.runs or BASE.get(a.kind, BL),
+        collect(BASE.get(a.kind, BL),
                 a.out or RESULTS / (f"baselines_{a.kind}.json" if a.kind else "baselines.json"), a.kind)

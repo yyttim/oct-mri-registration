@@ -3,10 +3,10 @@
 # 30 deg FLASH, the T1 map and the manual vessel and layer labels, and from github.com/neuroscales/biccn-broca-I46 at the commit
 # below the registration files of Costantini et al. 2023, into DEST/sub-I46/{oct,mri,labels,costantini_repo/results}, then
 # checks them against checksums.txt. Needs the DANDI client (pip install dandi), curl and sha256sum.
-# Usage: bash bench/i46/fetch.sh [DEST]  (default: $OCTREG_DANDI000026_DIR)
+# Usage: bash bench/i46/fetch.sh [DEST]  (default: the folder bench/paths.py reads)
 set -e
-D=${1:-$OCTREG_DANDI000026_DIR}
-[ -n "$D" ] || { echo "give DEST or set OCTREG_DANDI000026_DIR"; exit 1; }
+R=$(cd "$(dirname "$0")/../.." && pwd)
+D=${1:-${OCTREG_DANDI000026_DIR:-${OCTREG_DATA_ROOT:-$R/data}/dandi-000026}}
 S=$D/sub-I46
 get() { mkdir -p "$S/$1"; dandi download --existing refresh -o "$S/$1" "dandi://dandi/000026@draft/$2"; }
 get oct sub-I46/ses-OCT/micr/sub-I46_ses-OCT_sample-BrocaAreaS01_OCT.ome.tiff
@@ -28,5 +28,5 @@ for f in "${F[@]}"; do
   mkdir -p "$S/costantini_repo/$(dirname "$f")"
   curl -fsSL --retry 5 -o "$S/costantini_repo/$f" "$G/$f"
 done
-C=$(cd "$(dirname "$0")" && pwd)/checksums.txt
+C=$R/bench/i46/checksums.txt
 cd "$S" && sha256sum -c "$C"

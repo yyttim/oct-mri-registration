@@ -97,7 +97,7 @@ def enface(crop, main, tools, wm, out_dir, prefix, work):
         "mri_mc boundary.nii.gz 1 boundary_raw.surf > mri_mc.log 2>&1",
         "mris_smooth -n 3 -nw boundary_raw.surf boundary.surf > mris_smooth.log 2>&1",
         *(f"lta_convert --inniftyreg {tag}_niftyreg.txt --src {O} --trg {C} --outlta {tag}_oct2mri.lta "
-          f"> lta_{tag}.log 2>&1 && lta_convert --inlta {tag}_oct2mri.lta --invert --outlta {tag}_mri2oct.lta "
+          f"> lta_{tag}.log 2>&1; lta_convert --inlta {tag}_oct2mri.lta --invert --outlta {tag}_mri2oct.lta "
           f">> lta_{tag}.log 2>&1"
           for tag in transforms),
         "freeview -cmd lines.cmd > freeview_lines.log 2>&1", "freeview -cmd mri.cmd > freeview_mri.log 2>&1"])
