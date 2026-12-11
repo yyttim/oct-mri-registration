@@ -64,7 +64,7 @@ FLASH. Each condition has ten crops per image, k = 0 to 9, named as in flip1_C3_
 
 ## Runs
 
-octreg 3.2.0 runs on all 50 crops at its default parameters with its own masks
+octreg runs on all 50 crops at its default parameters with its own masks
 ([§1 of METHOD.md](../../docs/METHOD.md#1-masks)). On the flip1_C3 crops it also runs with the test's specimen mask as
 `--oct-mask`.
 

@@ -12,9 +12,10 @@ one volume.
 | <img src="docs/figures/result/sagittal_mri.png" width="300" alt="MRI, sagittal"> | <img src="docs/figures/result/coronal_mri.png" width="208" alt="MRI, coronal"> | <img src="docs/figures/result/axial_mri.png" width="208" alt="MRI, axial"> |
 
 The OCT of the [I58 brainstem block](#i58-brainstem-block) through octreg's affine (top), with the boundary of octreg's MRI
-foreground ([§1](docs/METHOD.md#1-masks)) in red (middle), and the MRI crop (bottom). In the MRI file's world frame, anterior
-is on the right of the sagittal plane and right is on the left of the other planes. [bench/figures.py](bench/figures.py)
-draws the I58 panels in freeview.
+foreground ([§1](docs/METHOD.md#1-masks)) in red (middle), and the MRI crop (bottom). On the sagittal and coronal planes the
+red line also encloses MRI tissue beyond the cut ends of the block. In the MRI file's world frame, anterior is on the right
+of the sagittal plane and right is on the left of the other planes. [bench/figures.py](bench/figures.py) draws the I58 panels
+in freeview.
 
 ## Installation
 
@@ -59,7 +60,8 @@ octreg apply --run OUT --moving MOVING --reference REFERENCE -o RESULT [--invers
 The MRI crop must hold the whole block, and both files must show the specimen with the same handedness
 ([Scope](docs/METHOD.md#scope)). `--oct-mask` and `--mri-mask` replace the specimen mask and the MRI foreground with mask
 files, and `--params` reads parameter overrides from a JSON file ([Parameters](docs/METHOD.md#parameters)). `apply` resamples
-an OCT-frame volume onto an MRI-frame grid, or the reverse with `--inverse`.
+an OCT-frame volume linearly onto an MRI-frame grid, or the reverse with `--inverse`. A label map needs `oct2mri.lta` or
+`oct2mri_itk.txt` with nearest-neighbour interpolation.
 
 | file | content |
 |---|---|
@@ -157,14 +159,14 @@ OCT. The table gives the median distance from R over the same ten crops for the 
 | variant | distance from R (mm) |
 |---|---|
 | octreg | 0.36 |
-| no orientation search | 6.53 |
+| no orientation search (refinement from the header orientation) | 6.53 |
 | no refinement (the first search pose) | 0.87 |
 | signed gradients instead of the tensor | 1.28 |
 | signed gradients on the negated OCT | 8.82 |
 | OCT mirrored along one axis | 7.25 |
 
-When the search takes the gradients over the whole specimen mask instead of only 0.8 mm inside it, two of the ten crops end
-9.42 and 11.61 mm from R ([ablation.json](bench/results/I46/ablation.json)). For the other eleven variants
+When the search takes the gradients over the whole specimen mask instead of only the part more than 0.8 mm inside it, two of
+the ten crops end 9.42 and 11.61 mm from R ([ablation.json](bench/results/I46/ablation.json)). For the other eleven variants
 ([tables.md](bench/results/I46/tables.md#ablation)), the distance from R differs from octreg's by at most 0.14 mm on every
 crop. The outline term is not computed on these crops, whose MRI is all tissue, so its variants run on I58 only
 ([bench/README.md](bench/README.md)).
