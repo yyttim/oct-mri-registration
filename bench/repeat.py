@@ -45,6 +45,8 @@ def main():
     ap.add_argument("-o", "--out", type=Path, required=True)
     ap.add_argument("--device", default="cuda")
     a = ap.parse_args()
+    if a.out.resolve() == a.run.resolve():
+        ap.error("-o must be a folder other than --run")
     code = code_id()
     stored = (a.run / "code.txt").read_text(encoding="utf-8").strip() if (a.run / "code.txt").is_file() else None
     res = json.loads((a.run / "result.json").read_text(encoding="utf-8"))

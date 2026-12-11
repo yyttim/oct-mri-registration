@@ -51,7 +51,12 @@ STAGES = ("result", "affine", "ablation")
 
 
 def freeview_window(path):
-    """freeview's default grey window (lo, hi) of a non-negative volume (FreeSurfer 8.2 LayerPropertyMRI, FSVolume)."""
+    """freeview's default grey window (lo, hi) of a non-negative volume (FreeSurfer 8.2 LayerPropertyMRI, FSVolume).
+
+    As in freeview: 1000 bins centred from the volume's minimum to its maximum, the voxels with |v| >= 1e-7 (FZERO) each
+    split linearly between their two nearest bins, so one exactly on a bin adds nothing (HISTOaddSample), and the window
+    from the bin nearest the 5th percentile to the bin nearest the 99th plus a fifth of their difference.
+    """
     img = nib.load(str(path))
     slabs = lambda: (np.asarray(img.dataobj[:, :, i:i + 32], np.float32).ravel() for i in range(0, img.shape[2], 32))
     vmin = min(float(a.min()) for a in slabs())
@@ -70,7 +75,8 @@ def freeview_window(path):
 
 
 def view(img, plane, point):
-    """freeview options and view size (W, H) for `plane` of img through `point` (RAS mm), one screen pixel per voxel."""
+    """freeview options and view size (W, H) for `plane` of img through `point` (RAS mm), one screen pixel per voxel of
+    a grid along the world axes with cubic voxels, as the I58 MRI crop."""
     A, shape = img.affine, img.shape[:3]
     ax = [int(np.argmax(np.abs(A[w, :3]))) for w in range(3)]      # array axis along each world axis
     centre, size = list(point), [0, 0]
