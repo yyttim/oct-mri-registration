@@ -201,13 +201,8 @@ def convert(tool, run, inp):
     """Return the tool's transform as a 4x4 OCT world -> MRI world in NIfTI RAS mm."""
     import convert_affines as C
     tool = EXTENDS.get(tool, tool)
-    if tool == "elastix":                 # on Windows the files name each other by WSL paths
-        for n in (0, 1):
-            txt = (run / f"TransformParameters.{n}.txt").read_text()
-            txt = re.sub(r"/mnt/([a-z])/", lambda m: m.group(1).upper() + ":/", txt) if WSL else txt
-            txt = txt.replace("TransformParameters.0.txt", "TransformParameters.0.win.txt")
-            (run / f"TransformParameters.{n}.win.txt").write_text(txt)
-        return C.elastix_tp_to_mov2fix_ras(run / "TransformParameters.1.win.txt")
+    if tool == "elastix":
+        return C.elastix_run_to_mov2fix_ras(run)
     if tool == "flirt":
         s10, d10 = nib.load(str(inp / "oct_x10.nii.gz")), nib.load(str(inp / "mri_x10.nii.gz"))
         return C.unscale_world_transform(C.flirt_mat_to_mov2fix_world(run / "affine.mat", s10, d10), 10.0)

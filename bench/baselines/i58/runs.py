@@ -20,9 +20,7 @@ elastix and NiftyReg, warped_tool.nii.gz otherwise.
 from __future__ import annotations
 
 import argparse
-import re
 import sys
-import tempfile
 from pathlib import Path
 
 import nibabel as nib
@@ -312,20 +310,6 @@ def prepare(runs):
     print(f"{len(runs)} runs prepared, queue: {a / 'queue.sh'}")
 
 
-def elastix_transform(d):
-    """The elastix affine stage composed with its rigid stage, both read from d, as OCT world -> MRI world."""
-    tp1 = (d / "TransformParameters.1.txt").read_text(encoding="utf-8")
-    init = re.compile(r'\(InitialTransformParameterFileName "([^"]*)"\)')
-    m = init.search(tp1)
-    if not m or Path(m.group(1)).name != "TransformParameters.0.txt":
-        raise ValueError(f"{d}: the affine stage does not start from TransformParameters.0.txt")
-    with tempfile.TemporaryDirectory() as tmp:
-        alone = Path(tmp) / "TransformParameters.1.txt"
-        alone.write_text(init.sub('(InitialTransformParameterFileName "NoInitialTransform")', tp1), encoding="utf-8")
-        A = C.elastix_tp_fixed2moving_lps(alone) @ C.elastix_tp_fixed2moving_lps(d / "TransformParameters.0.txt")
-    return np.linalg.inv(C.lps_to_ras_matrix(A))
-
-
 def transform_file(run):
     return "rigid.lta" if run == "mri_robust_register/noinit_rigid_only" else TRANSFORM[run.split("/")[0]]
 
@@ -334,7 +318,7 @@ def transform(run, d):
     """The tool's transform as a 4x4 OCT world -> MRI world (NIfTI RAS mm)."""
     tool, f = run.split("/")[0], d / transform_file(run)
     if tool == "elastix":
-        return elastix_transform(d)
+        return C.elastix_run_to_mov2fix_ras(d)
     if tool == "flirt":
         x10 = RUNS[run][1].get("x10", True)
         src, s = (BASELINES / "affine" / "flirt" / "inputs_x10", "x10") if x10 else (BASELINES / "inputs", "0.08mm")
