@@ -51,7 +51,8 @@ face seen from above. Outside the imaged tiles, `M` must be 0. All slabs must ha
 | `deep_a_mm` | deepest plane at which a slab still matches a newer one, the last plane searched or written |
 
 All keys are required. `deep_mm` and `deep_a_mm` count from the first plane of `M`. `deep_a_mm` must lie above the last
-two planes of the [working grid](#grid). A run stops when its settings differ from those of the caches in `work`.
+two planes of the [working grid](#grid), and `deep_mm` inside the window. A run stops when its settings differ from those of
+the caches in `work`.
 
 ### Tile lattice
 
@@ -72,7 +73,7 @@ that union, and |SX| and |SY| above one working pixel. Otherwise tilestack stops
 | `registered_<voxel>um.nii.gz` | the registered volume (float32) at the voxel size of the slab files, named by that size in µm, as in `registered_20um` or `registered_10x10x5um` |
 | `registered_<voxel>um_source.nii.gz` | the source map (int16): the number of the slab that gives each voxel, plus 1000 below `deep_mm`, or −1 where no slab does |
 | `warps/slab_NNN.nii.gz` | the warp, an ITK displacement field in mm (LPS) from the registered volume to the slab file. It does not vary with depth and is stored in two planes. |
-| `run.json` | the code hash, the block JSON without `work`, the number of pairs used, the pairs skipped, and the match residuals in µm per slab distance |
+| `run.json` | the code hash, the block JSON without `work`, the number of pairs used and the pairs skipped. For the pairs k slabs apart in `slabs`, `residuals.neighbours_k` gives the number of matches and the median and 95th percentile of their in-plane and depth residuals in µm. |
 
 Their sform and qform place the [common-frame](#placement) point (X, Y, Z) at world (X, Y, −Z) mm. The third world axis
 points up out of the block face, so the world has the specimen's handedness.
@@ -110,8 +111,9 @@ in the older slab, down to `deep_a_mm`. A coarse pass with 2.56 mm patches finds
 offset as a plane by RANSAC with a capped cost (Torr and Zisserman, 2000). Distances from the plane are capped at 0.04 mm,
 and a ridge on the tilt keeps the plane of a small group of matches from tilting towards one false match far away. A dense
 pass with 1.28 mm patches searches within ±0.10 mm of that plane. Peaks are refined in-plane on an upsampled DFT
-(Guizar-Sicairos et al., 2008) and in depth at quarter planes. A pair is skipped, and listed in [`run.json`](#outputs), when
-fewer than eight coarse matches lie within 0.04 mm of the plane, when the plane's depth offset at the slab centre is not
+(Guizar-Sicairos et al., 2008) and in depth at quarter planes. A match is kept when its correlation peak exceeds 0.12 and the
+plane of that peak is not at an end of the depth search. A pair is skipped, and listed in [`run.json`](#outputs), when fewer
+than eight kept coarse matches lie within 0.04 mm of the plane, when the plane's depth offset at the slab centre is not
 between 0 and `deep_a_mm`, or when the dense pass keeps no match. tilestack stops when the remaining pairs do not join every
 slab.
 

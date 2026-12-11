@@ -70,7 +70,8 @@ python bench/figures.py --octreg-run $RUNS/octreg --ablation $RUNS/ablation
 
 Each panel shows the OCT through one variant's affine, or at the turned start, on the sagittal plane of the top figure in the
 [README](../README.md). The boundary of octreg's MRI foreground ([§1](../docs/METHOD.md#1-masks)) is in red.
-`python bench/ablate.py --help` gives each change in the terms of [docs/METHOD.md](../docs/METHOD.md).
+It also encloses MRI tissue beyond the cut ends of the block. `python bench/ablate.py --help` gives each change in the terms
+of [docs/METHOD.md](../docs/METHOD.md).
 
 ## Files
 
@@ -87,7 +88,7 @@ Each panel shows the OCT through one variant's affine, or at the turned start, o
 | `results/I58/baselines/` | the runs of the baseline comparison and their transforms |
 | `results/I46/` | the I46 scores and `tables.md` |
 
-`code` in the stored JSON files is the `code_id` of `ablate.py`, a hash of octreg's code without comments and docstrings. In
-`repeat.json`, `stored_code` is the stored run's `code.txt`, the `code_id` that `ablate.py` and `i46/run.py` write into each
-of their runs, and null for a run made by `octreg register` alone, such as the I58 run above. The Python scripts print their
-options with `--help`.
+`code` in the stored JSON files is the `code_id` that `ablate.py` computes, a hash of octreg's code without comments and
+docstrings. `ablate.py` and `i46/run.py` write it into each of their runs as `code.txt`. In `repeat.json`, `stored_code` is
+the stored run's `code.txt`, or null for a run made by `octreg register` alone, such as the I58 run above. The Python scripts
+print their options with `--help`.
