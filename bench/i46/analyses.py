@@ -39,6 +39,7 @@ SEED, N_RANDOM = 4646, 10
 def starts():
     """{name: rotation vector in degrees} of the start test."""
     s = {f"{a}{d}": [d * (i == k) for i in range(3)] for k, a in enumerate("ijk") for d in (90, 180)}
+    # random_state as for the stored runs: rng= draws other rotations
     for n, r in enumerate(Rotation.random(N_RANDOM, random_state=SEED).as_rotvec(degrees=True)):
         s[f"rand{n:02d}"] = r.round(6).tolist()
     return s
@@ -92,7 +93,10 @@ def collect():
     rows = []
     for name, rv in st:
         run = STARTS / name / "base"
-        turn = np.array(json.loads((run / "variant.json").read_text(encoding="utf-8"))["turn"])
+        v = json.loads((run / "variant.json").read_text(encoding="utf-8"))
+        if not np.allclose(v["turn_deg"], rv):
+            sys.exit(f"{run}: turned by {v['turn_deg']}, not by {name} {rv}")
+        turn = np.array(v["turn"])
         rows.append({"start": name, "turn_deg": rv, "version": __version__, "code": code,
                      "start_pose": error(turned_start(turn)), **scored(run), **searched(run)})
     (RESULTS / "starts.json").write_text(json.dumps(rows, indent=1), encoding="utf-8")
