@@ -42,7 +42,9 @@ orientation gives 0.19. The chosen placement, svf.08 on OCT planes 0 to 32, puts
 an MRI vessel label. No other placement puts more than 5.9 % there.
 
 R is the authors' registration, not ground truth. L, an affine that `labelfit.py` fits from the OCT vessel segmentation to
-the MRI vessel labels alone, lies 0.155 mm from R on average.
+the MRI vessel labels alone, lies 0.155 mm from R on average. The fit starts at R, but a search over 20,000 rotations of
+both handednesses that does not use R ends at the same L, and its next distinct candidate, 13.8 mm away, fits the labels
+worse ([reference_check.json](../results/I46/reference_check.json), `search`).
 
 ## Inputs
 
@@ -53,7 +55,8 @@ sidecar gives 12 µm on every axis ([reference_check.json](../results/I46/refere
 
 `python bench/i46/prepare.py --mask` makes the test's specimen mask [`octmask_24um.nii.gz`](octmask_24um.nii.gz) from the OCT
 alone. It is the largest component of the smoothed OCT above 40, after morphology and hole filling. It leaves out the first
-six and last nine OCT planes. Sampled at every eighth OCT voxel along each axis, it gives the 843,465 tissue points.
+six OCT planes, which hold tissue but are cleared by the closing at the face of the array, and the last nine, which hold
+almost no signal. Sampled at every eighth OCT voxel along each axis, it gives the 843,465 tissue points.
 
 The 10° FLASH (flip1), with the strongest grey/white contrast under the authors' layer labels, is the primary image.
 
@@ -107,13 +110,14 @@ runs from both starts of each crop with its own masks.
 The start test runs octreg on flip1_C3_k0 from the OCT turned by 90° and 180° about each array axis and by 10 random
 rotations (seed 4646). The ablation runs the variants of `bench/ablate.py` ([README](../../README.md#ablations)) on the
 flip1_C3 crops, where the outline term is not computed ([§2 of METHOD.md](../../docs/METHOD.md#2-similarity)). Its outline
-variants run on I58 only ([bench/README.md](../README.md)).
+variants run on I58 only ([bench/README.md](../README.md#ablation-on-i58)).
 
 ## Metrics
 
 The distance from R of a result T is the mean |Tx − Rx| over the tissue points x. The rotation from R is the angle of the
-rotation in the polar decomposition of T R⁻¹. The median, p95 and maximum of |Tx − Rx| are also stored. Medians are taken
-over the ten crops of a condition. A run with no transform counts as worse than every other run.
+rotation in the polar decomposition of T R⁻¹. A result that mirrors the OCT is marked `mirrored` and has no rotation. The
+median, p95 and maximum of |Tx − Rx| are also stored. Medians are taken over the ten crops of a condition. A run with no
+transform counts as worse than every other run.
 
 Each result also stores a vessel distance. T⁻¹ places the MRI vessel labels in the OCT, and the vessel distance is the median
 distance from them to the nearest OCT vessel. Only labels more than 0.15 mm inside the test's specimen mask and within OCT

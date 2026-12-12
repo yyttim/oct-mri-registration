@@ -68,7 +68,8 @@ def foreground(arr, voxel_mm, params: Params = Params()):
         val = vals[i]
         if h[val] < params.valley_ratio * min(h[pk[i]], h[pk[i + 1]]):
             m = _components(ndimage.binary_fill_holes(v > c[val]), params.min_component)
-            if _enclosed(m, (v > (c[vals[i - 1]] if i else 0)) & (v <= c[val])) < 0.5:
+            darker = (v > (c[vals[i - 1]] if i else 0)) & (v <= c[val])
+            if _enclosed(m, darker) < 0.5:
                 t = float(c[val])
                 break
     else:
@@ -157,7 +158,8 @@ def specimen_mask(fine, voxel_mm, params: Params = Params()):
             ok = (m > 0) & np.isfinite(C)
             core = slice(z0 - a, z1 - a)
             pc, pn = _pool(np.where(ok, C, 0)[core], k), _pool(ok[core].astype(np.float32), k)
-            num[z0 // k:z0 // k + len(pc)], cnt[z0 // k:z0 // k + len(pn)] = pc, pn
+            num[z0 // k:z0 // k + len(pc)] = pc
+            cnt[z0 // k:z0 // k + len(pn)] = pn
             del x, m, C, ok
         # image voxels per cell, fewer in the last cell along an axis
         real = np.einsum("i,j,k->ijk", *[np.minimum(k, s - k * np.arange(-(-s // k))) for s in fine.shape])

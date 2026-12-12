@@ -27,10 +27,10 @@ import nibabel as nib
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[3]
-sys.path[:0] = [str(REPO), str(REPO / "bench"), str(REPO / "bench" / "baselines")]
+sys.path[:0] = [str(REPO), str(REPO / "bench" / "baselines")]
 import convert_affines as C  # noqa: E402
 import rundir  # noqa: E402
-from paths import PROJECT_ROOT, WSL, host_path  # noqa: E402
+from bench.paths import PROJECT_ROOT, WSL, host_path, shell_path  # noqa: E402
 
 BASELINES = PROJECT_ROOT / "baselines"
 ELASTIX = REPO / "bench" / "baselines" / "elastix_defaults"
@@ -252,13 +252,13 @@ def native(run):
 
 def script(run, lines, header):
     """The script text of a run, with BASELINES defined after the set line as a path of the shell that runs it."""
-    b = Path(BASELINES).resolve().as_posix() if native(run) else host_path(BASELINES)
+    b = shell_path(BASELINES) if native(run) else host_path(BASELINES)
     return "\n".join(["#!/bin/bash", header, lines[0], f'BASELINES="{b}"', *lines[1:]]) + "\n"
 
 
 def launch(path, run):
     if native(run) or not WSL:
-        return f'bash "{Path(path).resolve().as_posix()}"'
+        return f'bash "{shell_path(path)}"'
     return f"MSYS_NO_PATHCONV=1 wsl bash {host_path(path)}"
 
 
@@ -284,9 +284,9 @@ def prepare(runs):
         (d / "run.sh").write_text(script(run, make(run, **kw), header), encoding="utf-8", newline="\n")
         if run.startswith("elastix/"):
             elastix_params(d, ELASTIX_START[d.name])
-        queue.append(f'[ -f "{(d / "time.txt").resolve().as_posix()}" ] || {launch(d / "run.sh", run)}; echo "{run} done"')
+        queue.append(f'[ -f "{shell_path(d / "time.txt")}" ] || {launch(d / "run.sh", run)}; echo "{run} done"')
         if run in LINEAR:
-            queue.append(f'[ -f "{(d / "warped_tool_linear.nii.gz").resolve().as_posix()}" ] || '
+            queue.append(f'[ -f "{shell_path(d / "warped_tool_linear.nii.gz")}" ] || '
                          f'{launch(a / "elastix" / "resample_linear.sh", run)} {d.name}')
     ones = a / "ants" / "com_fov" / "mri_ones_0.08mm.nii.gz"
     if "ants/com_fov" in runs and not ones.is_file():
@@ -301,7 +301,7 @@ def prepare(runs):
         for f in ("oct", "mri", "oct_fov"):
             out = a / "flirt" / "inputs_x10" / f"{f}_x10.nii.gz"
             if not out.is_file():
-                nib.save(C.scale_header(nib.load(str(inputs / f"{f}_0.08mm.nii.gz")), 10.0), str(out))
+                C.write_x10(inputs / f"{f}_0.08mm.nii.gz", out)
     if any(r in LINEAR for r in runs) and not (a / "elastix" / "resample_linear.sh").is_file():
         header = "# usage: bash resample_linear.sh <elastix variant>, written by bench/baselines/i58/runs.py"
         (a / "elastix" / "resample_linear.sh").write_text(script("elastix", RESAMPLE_LINEAR, header), encoding="utf-8",

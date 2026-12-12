@@ -38,7 +38,8 @@ def _kind(path) -> str:
 def _shape3(path, shape, trailing_ok) -> tuple:
     """Return the 3-D shape, accepting trailing singleton dimensions only when trailing_ok (NIfTI)."""
     shape = tuple(int(s) for s in shape)
-    if not (len(shape) >= 3 and min(shape[:3]) >= 2 and (all(s == 1 for s in shape[3:]) if trailing_ok else len(shape) == 3)):
+    one_volume = len(shape) == 3 or (trailing_ok and len(shape) > 3 and all(s == 1 for s in shape[3:]))
+    if not (one_volume and min(shape[:3]) >= 2):
         raise ValueError(f"{path}: image of shape {shape}, but octreg needs one 3-D volume with >= 2 voxels per axis")
     return shape[:3]
 
@@ -56,12 +57,12 @@ def load_volume(path, spacing_um=None) -> Volume:
     kind = _kind(p)
     given_mm = None if spacing_um is None else np.asarray(spacing_um, float).ravel()[::-1] / 1000.0      # along (i, j, k)
     if given_mm is not None and (given_mm.shape != (3,) or not np.all(given_mm > 0)):
-        raise ValueError(f"{p}: spacing_um must be three positive numbers (um, Z,Y,X), got {spacing_um}")
+        raise ValueError(f"{p}: the spacing (--oct-spacing-um) must be three positive numbers in um, Z,Y,X, got {spacing_um}")
     if kind == "nii":
         import nibabel as nib
         try:
             hdr = nib.load(str(p)).header
-        except nib.filebasedimages.ImageFileError as e:
+        except (nib.filebasedimages.ImageFileError, nib.spatialimages.HeaderDataError) as e:
             raise ValueError(f"{p}: {e}") from None
         shape = _shape3(p, hdr.get_data_shape(), True)
         unit = UNIT_MM.get(hdr.get_xyzt_units()[0], 1.0)
@@ -76,10 +77,18 @@ def load_volume(path, spacing_um=None) -> Volume:
     else:
         letters, ome = "zyx", None
         if kind == "npy":
-            shape = _shape3(p, np.load(p, mmap_mode="r").shape, False)[::-1]
+            try:
+                stored = np.load(p, mmap_mode="r").shape
+            except (ValueError, EOFError, OSError) as e:
+                raise ValueError(f"{p}: {e}") from None
+            shape = _shape3(p, stored, False)[::-1]
         else:
             import tifffile
-            with tifffile.TiffFile(str(p)) as tif:
+            try:
+                tif = tifffile.TiffFile(str(p))
+            except (ValueError, tifffile.TiffFileError) as e:
+                raise ValueError(f"{p}: {e}") from None
+            with tif:
                 s = tif.series[0]
                 shape, axes = _shape3(p, s.shape, False)[::-1], s.axes.lower()
                 if set(axes) & set("cs"):
@@ -87,25 +96,27 @@ def load_volume(path, spacing_um=None) -> Volume:
                 letters = axes if sorted(axes) == ["x", "y", "z"] else letters
                 ome = _ome_spacing(tif.ome_metadata) if tif.is_ome and given_mm is None else None
         if given_mm is None and ome is None:
-            raise ValueError(f"{p}: no voxel spacing (no usable OME PhysicalSize X / Y / Z), for the OCT pass spacing_um "
-                             "(--oct-spacing-um Z,Y,X)")
+            raise ValueError(f"{p}: no voxel spacing (no usable OME PhysicalSize X / Y / Z): give the OCT spacing with "
+                             "--oct-spacing-um Z,Y,X, and the MRI as NIfTI")
         # the storage axes are the numpy axes reversed, so the OME sizes go in reversed letter order
-        A, frame = np.diag([*(given_mm if given_mm is not None else [ome[a] for a in letters[::-1]]), 1.0]), "array"
+        spacing = given_mm if given_mm is not None else [ome[a] for a in letters[::-1]]
+        A, frame = np.diag([*spacing, 1.0]), "array"
     A[3] = (0.0, 0.0, 0.0, 1.0)
     sp = np.linalg.norm(A[:3, :3], axis=0)
     if not (np.all(np.isfinite(A)) and np.all(sp > 0) and abs(np.linalg.det(A[:3, :3])) > 1e-9 * np.prod(sp)):
-        raise ValueError(f"{p}: singular or missing voxel spacing in affine\n{A}\nfix the header, or for the OCT pass "
-                         "spacing_um (--oct-spacing-um Z,Y,X)")
+        raise ValueError(f"{p}: singular or missing voxel spacing in affine\n{A}\nfix the header")
     return Volume(str(p), tuple(shape), A, sp, frame)
 
 
 def _ome_spacing(xml):
     """Return the spacing {'x', 'y', 'z': mm} of the first OME Pixels element, or None unless all three are valid."""
     px = next((e for e in ET.fromstring(xml).iter() if e.tag.split("}")[-1] == "Pixels"), None)
+    if px is None:
+        return None
     out = {}
     for a in "xyz":
-        v, u = (None, None) if px is None else (px.get(f"PhysicalSize{a.upper()}"),
-                                                px.get(f"PhysicalSize{a.upper()}Unit", "µm"))
+        v = px.get(f"PhysicalSize{a.upper()}")
+        u = px.get(f"PhysicalSize{a.upper()}Unit", "µm")
         try:
             mm = float(v) * UNIT_MM[u]
         except (TypeError, ValueError, KeyError):

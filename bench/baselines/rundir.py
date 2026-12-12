@@ -24,9 +24,9 @@ import nibabel as nib
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(REPO), str(REPO / "bench")]
+sys.path.insert(0, str(REPO))
+from bench.paths import BENCH_RUNS, PROJECT_ROOT as ROOT  # noqa: E402
 from octreg import geometry as G  # noqa: E402
-from paths import BENCH_RUNS, PROJECT_ROOT as ROOT  # noqa: E402
 
 INPUTS = ROOT / "baselines" / "inputs"
 

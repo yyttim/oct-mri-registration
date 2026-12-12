@@ -52,6 +52,7 @@ def specimen_mask():
     del o
     # padded by 8 planes, else the closing across 15 planes clears the first and last 7
     m = ndimage.binary_closing(np.pad(m, ((8, 8), (0, 0), (0, 0))), structure=np.ones((15, 1, 1), bool))[8:-8]
+    # not padded: this closing clears the three mask planes at each face of the array
     m = ndimage.binary_closing(ndimage.binary_opening(m, iterations=2), iterations=3)
     for ax in (1, 2, 0):
         m = np.moveaxis(np.stack([ndimage.binary_fill_holes(s) for s in np.moveaxis(m, ax, 0)]), 0, ax)
@@ -136,40 +137,35 @@ def main():
             images = list(FLIPS) if cond == "C3" else [PRIMARY]
             rows += [{"name": crop_name(im, cond, k), "image": im, "flip_deg": FLIPS[im][1], **row} for im in images]
             boxes.append((cond, k, c_lo, c_hi, images))
-    box = contrast_box(R, f1)
-    white, grey = layer_masks(box)
-    contrast = {"box_voxels": [[int(b.start) for b in box], [int(b.stop) for b in box]],
-                "margin_mm": round(MARGIN_BOX * float(h.min()), 2)}
     for im, (fname, _) in FLIPS.items():
         arr = np.asarray(nib.load(str(mri_file(im))).dataobj)
         if arr.shape[:3] != tuple(shape):
             sys.exit(f"{fname}: {arr.shape}, the flip-1 image {tuple(shape)}")
-        contrast[im] = cnr(arr[box], white, grey)
         img = nib.Nifti1Image(arr, A, f1.header)    # flip-1 header: the arrays are voxel aligned, flip-2's is rotated
+        written = 0
         for cond, k, c_lo, c_hi, images in boxes:
             if im in images and not crop_file(crop_name(im, cond, k)).is_file():
                 write(img.slicer[c_lo[0]:c_hi[0], c_lo[1]:c_hi[1], c_lo[2]:c_hi[2]], crop_file(crop_name(im, cond, k)))
-        print(f"{im}: crops written, grey/white contrast {contrast[im]}", flush=True)
+                written += 1
+        print(f"{im}: {written} crops written", flush=True)
         del arr, img
-    contrast["T1map"] = cnr(np.asarray(nib.load(str(T1MAP)).dataobj[box]), white, grey)
     for f in (INPUTS / "crops.json", RESULTS / "crops.json"):
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(json.dumps(rows, indent=1), encoding="utf-8")
     print(f"{len(rows)} crops", flush=True)
-    context(R, contrast)
+    context(R)
 
 
-def context(R=None, contrast=None):
+def context(R=None):
     from scipy import ndimage
     R = np.loadtxt(INPUTS / "ref_T_oct2mri.txt") if R is None else R
-    if contrast is None:
-        f1 = nib.load(str(mri_file("flip1")))
-        box = contrast_box(R, f1)
-        white, grey = layer_masks(box)
-        contrast = {"box_voxels": [[int(b.start) for b in box], [int(b.stop) for b in box]],
-                    "margin_mm": round(MARGIN_BOX * float(np.linalg.norm(f1.affine[:3, :3], axis=0).min()), 2),
-                    **{im: cnr(np.asarray(nib.load(str(mri_file(im))).dataobj[box]), white, grey) for im in FLIPS},
-                    "T1map": cnr(np.asarray(nib.load(str(T1MAP)).dataobj[box]), white, grey)}
+    f1 = nib.load(str(mri_file("flip1")))
+    box = contrast_box(R, f1)
+    white, grey = layer_masks(box)
+    contrast = {"box_voxels": [[int(b.start) for b in box], [int(b.stop) for b in box]],
+                "margin_mm": round(MARGIN_BOX * float(np.linalg.norm(f1.affine[:3, :3], axis=0).min()), 2),
+                **{im: cnr(np.asarray(nib.load(str(mri_file(im))).dataobj[box]), white, grey) for im in FLIPS},
+                "T1map": cnr(np.asarray(nib.load(str(T1MAP)).dataobj[box]), white, grey)}
     oa = read_oct()
     m = read_mask(oa.shape)
     n = [2 * x for x in m.shape]

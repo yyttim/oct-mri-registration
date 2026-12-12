@@ -157,12 +157,17 @@ def angle(Q):
 
 
 def by_thirds(T, R):
-    """Mean distance (mm) of T from R over the tissue points in each third of the OCT depth."""
+    """Mean distance (mm) of T from R over the tissue points in each third of the OCT depth, with its planes and points."""
     X = homogeneous()
     e = np.linalg.norm((T @ X - R @ X)[:3], axis=0)
     plane = tissue()[:, 2] / SPACING[2]
     edges = np.linspace(0, TIFF_SHAPE[0], 4)
-    return [round(float(e[(plane >= a) & (plane < b)].mean()), 4) for a, b in zip(edges[:-1], edges[1:])]
+    out = []
+    for a, b in zip(edges[:-1], edges[1:]):
+        third = (plane >= a) & (plane < b)
+        out.append({"planes": [int(np.ceil(a)), int(np.ceil(b)) - 1], "points": int(third.sum()),
+                    "mean_mm": round(float(e[third].mean()), 4)})
+    return out
 
 
 def tier(mean):
@@ -176,16 +181,18 @@ def error(T, R=None):
     X = homogeneous()
     e = np.linalg.norm((T @ X - R @ X)[:3], axis=0)
     Q = polar((T @ np.linalg.inv(R))[:3, :3])
+    mirrored = np.linalg.det(Q) < 0                 # Q is then a reflection, which has no rotation angle
     mean = float(e.mean())
     out = {"mean_mm": round(mean, 4), "median_mm": round(float(np.median(e)), 4),
            "p95_mm": round(float(np.percentile(e, 95)), 4), "max_mm": round(float(e.max()), 4),
-           "rotation_deg": round(angle(Q), 3), "tier": tier(mean), "by_depth_third_mm": by_thirds(T, R)}
-    if np.linalg.det(Q) < 0:
+           "rotation_deg": None if mirrored else round(angle(Q), 3), "tier": tier(mean),
+           "by_depth_third_mm": [t["mean_mm"] for t in by_thirds(T, R)]}
+    if mirrored:
         out["mirrored"] = True
     L = label_fit()
     if L is not None:
         out["mean_L_mm"] = round(float(np.linalg.norm((T @ X - L @ X)[:3], axis=0).mean()), 4)
-        out["by_depth_third_L_mm"] = by_thirds(T, L)
+        out["by_depth_third_L_mm"] = [t["mean_mm"] for t in by_thirds(T, L)]
     return out
 
 
@@ -220,7 +227,7 @@ def _vessels():
 
 
 def vessel_labels(T):
-    """The MRI vessel labels T^-1 places on the mask grid, and which of them lie in the inner tissue 2 cells inside it."""
+    """The MRI vessel labels T^-1 places on the mask grid, and which lie in the inner tissue and 2 cells inside the grid."""
     x, _, sp, shp, inner = _vessels()
     q = (np.linalg.inv(T) @ np.c_[x, np.ones(len(x))].T).T[:, :3] / sp - 0.25    # mask voxel b covers OCT voxels 2b, 2b + 1
     keep = np.all((q >= 2) & (q <= np.array(shp) - 3), 1)

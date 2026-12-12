@@ -81,7 +81,7 @@ def _iso(planes, shape, affine, level_mm):
         taps.append((i0, u - i0))
     out, stream = np.empty(N, np.float32), _pooled(planes, k, n)
     lo = hi = None
-    have = -1                                                                  # hi holds pooled plane have, lo have - 1
+    have = -1                                                                  # index of the plane in hi; lo is the one before
     for m, (q, f) in enumerate(zip(*taps[2])):
         while have < min(q + 1, n[2] - 1):
             lo, hi, have = hi, next(stream), have + 1
@@ -132,10 +132,11 @@ def resample_to(arr, affine_src, shape_dst, affine_dst, T_dst_world_to_src_world
     jk = np.stack(np.meshgrid(np.arange(shape[1]), np.arange(shape[2]), indexing="ij"), 0).reshape(2, -1).astype(float)
     step = max(1, CHUNK // jk.shape[1])
     for i0 in range(0, shape[0], step):
-        i = np.repeat(np.arange(i0, min(shape[0], i0 + step), dtype=float), jk.shape[1])
-        c = M[:3, :1] * i + np.tile(M[:3, 1:3] @ jk + M[:3, 3:], len(i) // jk.shape[1])
-        out[i0:i0 + len(i) // jk.shape[1]] = ndimage.map_coordinates(src, c, output=np.float32, order=1, mode="grid-constant",
-                                                                     cval=0).reshape(-1, shape[1], shape[2])
+        i1 = min(shape[0], i0 + step)
+        i = np.repeat(np.arange(i0, i1, dtype=float), jk.shape[1])
+        c = M[:3, :1] * i + np.tile(M[:3, 1:3] @ jk + M[:3, 3:], i1 - i0)
+        out[i0:i1] = ndimage.map_coordinates(src, c, output=np.float32, order=1, mode="grid-constant",
+                                             cval=0).reshape(-1, shape[1], shape[2])
     return out
 
 

@@ -22,7 +22,7 @@ octreg at its default parameters on the released OCT, with its own specimen mask
 repeats the first with the test's specimen mask as --oct-mask in place of octreg's own. p95 / max are medians over the runs
 of the row, and the search rank is the rank of the search pose that won the refinement, with its number of runs.
 
-| condition | distance from R, median (range) (mm) | p95 / max (mm) | from L, median (mm) | rotation from R (°) | search rank |
+| condition | distance from R, median (range) (mm) | p95 / max (mm) | from L, median (mm) | rotation from R, range (°) | search rank |
 |---|---|---|---|---|---|
 | 10° FLASH, C3 (margin 3 mm, shift up to 2 mm) | 0.36 (0.35 to 0.36) | 0.72 / 1.12 | 0.36 | 3.9 | 0 (10) |
 | 20° FLASH, C3 (margin 3 mm, shift up to 2 mm) | 0.37 (0.36 to 0.37) | 0.69 / 1.00 | 0.44 | 2.9 | 0 (10) |
@@ -246,7 +246,10 @@ the OCT mostly out of the crop or shrank it to a small part of its volume, are l
 those few voxels. The keys check_r, check_dice and check_voxels of the baselines JSON files hold every standard-tool run
 with a transform. elastix resamples with a cubic B-spline (FinalBSplineInterpolationOrder 3), which overshoots at the hard
 edge of the zeroed OCT and leaves small non-zero values around the tissue, so on that OCT its own resampling has more
-non-zero voxels than the converted one, hence its lower Dice.
+non-zero voxels than the converted one, hence its lower Dice. flirt writes zero wherever it samples beyond the outer voxel
+centres of the OCT, while octreg's trilinear resampling falls to zero over one more voxel. The OCT as released has non-zero
+values on the faces of its volume, so where a face lies inside the crop the converted image has a one-voxel rim that flirt's
+lacks, hence flirt's lower r and Dice on that OCT.
 
 | tool | OCT | runs | lowest r | lowest Dice |
 |---|---|---|---|---|

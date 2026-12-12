@@ -58,10 +58,10 @@ def test_orientation_tensor_ignores_the_sign():
     assert torch.allclose((P * Q).sum(0), (n * m).sum(0) ** 2, atol=1e-4)
 
 
-def pair(seed=0):
+def pair(seed=0, linear=None):
     """A synthetic MRI and an OCT showing it at T x, with inverted non-linear contrast on a differently flipped grid.
 
-    Returns ((mri, mask, A_M), (oct, mask, A_O), T).
+    T is a rotation and a translation, times the 3x3 `linear` if given. Returns ((mri, mask, A_M), (oct, mask, A_O), T).
     """
     rng = np.random.default_rng(seed)
     shape_m = (64, 64, 64)
@@ -73,6 +73,8 @@ def pair(seed=0):
     mri = np.where(mask_m, 1.0 + 0.3 * s, 0.0).astype(np.float32)
     T = np.eye(4)
     T[:3, :3] = Rotation.from_rotvec([0.2, -0.4, 0.3]).as_matrix()
+    if linear is not None:
+        T[:3, :3] = T[:3, :3] @ linear
     T[:3, 3] = [0.3, -0.2, 0.25]
     shape_o = (60, 62, 58)
     A_O = grid(shape_o, perm=False)
@@ -142,6 +144,24 @@ def test_refine_recovers_offset_pose():
     assert err(T0) > 0.9 and err(T1) < 0.05, (err(T0), err(T1))
     assert [f["sigma_mm"] for f in info["F"]] == list(Params().sigmas_mm)
     assert info["F"][0]["start"] < 0.5 < 0.9 < info["F"][-1]["end"]
+
+
+def test_refine_recovers_scale_and_shear():
+    """Started from the rigid part of an affine pose, the refinement with lam 0 recovers its log-scales and shear."""
+    shear = np.eye(3)
+    shear[0, 1] = 0.04
+    mri, oct_, T = pair(linear=shear @ np.diag([1.06, 1.0, 0.95]))
+    c = G.box(oct_[2], oct_[0].shape)[0]
+    r, t, ls, sh = decompose(T, c)
+    start = np.eye(4)
+    start[:3, :3] = Rotation.from_rotvec(r).as_matrix()
+    start[:3, 3] = t - start[:3, :3] @ c
+    pts = world(oct_[0].shape, oct_[2])[oct_[1]]
+    err = lambda X: np.linalg.norm(G.apply_affine(X, pts) - G.apply_affine(T, pts), axis=1).mean()
+    T1 = refine_one(start, mri, oct_, dataclasses.replace(Params(), lam=0.0), "cpu")[0]
+    ls1, sh1 = decompose(T1, c)[2:]
+    assert err(start) > 0.1 and err(T1) < 0.02, (err(start), err(T1))
+    assert np.abs(ls1 - ls).max() < 0.005 and np.abs(sh1 - sh).max() < 0.005, (ls1 - ls, sh1 - sh)
 
 
 def test_refine_selects_the_lowest_final_L():

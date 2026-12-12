@@ -1,6 +1,6 @@
 {
  "affine": {
-  "reference_centres": {
+  "start_centres": {
    "tool": "image box centres aligned (the start)",
    "setting": "not a registration: the OCT translated so that the centres of the two image boxes coincide, header orientation kept",
    "start": "image box centres aligned"
@@ -97,7 +97,7 @@
   },
   "mri_coreg_default_movmask": {
    "tool": "FreeSurfer 8.2.0 mri_coreg",
-   "setting": "as mri_coreg_default, with --mov-mask (OCT FOV)",
+   "setting": "as mri_coreg_default, with --mov-mask (OCT FOV). The output equals mri_coreg_default",
    "start": "image centres + brute-force search"
   },
   "mri_coreg_regheader": {
@@ -112,7 +112,7 @@
   },
   "mri_robust_register_default_com_maskmov": {
    "tool": "FreeSurfer 8.2.0 mri_robust_register",
-   "setting": "as mri_robust_register_default_com, with --maskmov (OCT FOV)",
+   "setting": "as mri_robust_register_default_com, with --maskmov (OCT FOV). The output equals mri_robust_register_default_com",
    "start": "centres of mass"
   },
   "mri_robust_register_noinit_rigid_only": {

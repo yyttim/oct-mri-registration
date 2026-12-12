@@ -95,8 +95,8 @@ def data(tmp_path_factory):
     return pair(tmp_path_factory.mktemp("pair"))
 
 
-def test_register_and_apply(data, tmp_path):
-    """The outputs and result.json, octreg apply with and without --inverse, and exit code 2 for bad inputs."""
+def test_register_and_apply(data, tmp_path, monkeypatch, capsys):
+    """The outputs and result.json, octreg apply with and without --inverse and to MGH, and exit code 2 for bad inputs."""
     oct_path, mri_path, T_true, pts = data
     out = tmp_path / "run"
     register(oct_path, mri_path, out, params=FAST, device="cpu")
@@ -132,8 +132,10 @@ def test_register_and_apply(data, tmp_path):
     ref = nib.load(str(out / "oct_in_mri.nii.gz"))
     assert ref.shape == nib.load(str(mri_path)).shape and np.allclose(ref.affine, nib.load(str(mri_path)).affine, atol=1e-6)
     assert main(["apply", "--run", str(out), "--moving", str(oct_path), "--reference", str(mri_path), "-o",
-                 str(tmp_path / "again.nii.gz")]) == 0
-    np.testing.assert_allclose(nii(tmp_path / "again.nii.gz"), ref.get_fdata(), rtol=1e-5, atol=1e-3)
+                 str(tmp_path / "again.mgz")]) == 0
+    again = nib.load(str(tmp_path / "again.mgz"))
+    assert isinstance(again, nib.MGHImage) and np.allclose(again.affine, ref.affine, atol=1e-4)
+    np.testing.assert_allclose(again.get_fdata(), ref.get_fdata(), rtol=1e-5, atol=1e-3)
     assert main(["apply", "--run", str(out), "--moving", str(mri_path), "--reference", str(oct_path), "-o",
                  str(tmp_path / "back.nii.gz"), "--inverse"]) == 0
     back = nib.load(str(tmp_path / "back.nii.gz"))
@@ -154,6 +156,17 @@ def test_register_and_apply(data, tmp_path):
                  str(tmp_path / "missing.json")]) == 2
     assert main(["apply", "--run", str(tmp_path / "missing_run"), "--moving", str(oct_path), "--reference", str(mri_path),
                  "-o", str(tmp_path / "never.nii.gz")]) == 2
+    # an input in OUT under the name of an output is refused before any output is removed
+    assert main(["register", str(oct_path), str(out / "mri_in_oct.nii.gz"), "-o", str(out), "--device", "cpu"]) == 2
+    assert all((out / f).is_file() for f in OUTPUTS) and "is an input of this run" in capsys.readouterr().err
+    thin = tmp_path / "thin.nii.gz"                                           # 0.48 mm thick, under one search voxel
+    io.save_nifti(np.ones((60, 60, 6), np.float32), np.diag([0.08, 0.08, 0.08, 1.0]), thin)
+    assert main(["register", str(thin), str(mri_path), "-o", str(tmp_path / "thin"), "--oct-mask", str(thin),
+                 "--device", "cpu"]) == 2
+    assert f"{thin}: fewer than 2 voxels along an axis at 0.6 mm" in capsys.readouterr().err
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    assert main(["register", str(oct_path), str(mri_path), "-o", str(out)]) == 2
+    assert "CUDA is not available" in capsys.readouterr().err
 
 
 def test_user_masks(tmp_path, monkeypatch):
@@ -307,4 +320,4 @@ def test_register_command(data, tmp_path, capsys):
     assert all((out / f).is_file() for f in OUTPUTS)
     res = json.loads((out / "result.json").read_text())
     assert Params.from_dict(res["params"]) == Params.from_dict(TINY)
-    assert f"-> {out}" in capsys.readouterr().out
+    assert f"wrote {out}" in capsys.readouterr().out
