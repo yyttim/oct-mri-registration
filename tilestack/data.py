@@ -95,7 +95,12 @@ def load_block(path):
     slab_file, slabs, neighbours = raw["slab_file"], raw["slabs"], raw["neighbours"]
     if len(slabs) < 2 or len(set(slabs)) < len(slabs):
         raise ValueError(f"slabs must list two or more slab numbers, each once: {slabs}")
-    if len({slab_file.format(s) for s in slabs}) < len(slabs):
+    try:
+        files = {slab_file.format(s) for s in slabs}
+    except (AttributeError, IndexError, KeyError, TypeError, ValueError):
+        raise ValueError(f"slab_file must be a Python format string of the slab number, as in slab_{{:03d}}.mat: "
+                         f"{slab_file}") from None
+    if len(files) < len(slabs):
         raise ValueError(f"slab_file must give each slab its own file, as in slab_{{:03d}}.mat: {slab_file}")
     if neighbours < 1:
         raise ValueError(f"neighbours must be 1 or more: {neighbours}")

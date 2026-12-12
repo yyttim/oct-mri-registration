@@ -75,6 +75,7 @@ def test_voxel_not_positive_is_refused(tmp_path, um):
 @pytest.mark.parametrize("change,message", [(dict(deep_a_mm=1.24), r"at most 1\.22 mm"),
                                             (dict(neighbours=0), "neighbours must be 1 or more"),
                                             (dict(slab_file="slab.mat"), "each slab its own file"),
+                                            (dict(slab_file="s{n:03d}.mat"), "format string of the slab number"),
                                             (dict(slabs=[1, 3]), r"slab 3: .*s003\.mat: no such file"),
                                             (dict(margin_mm=None), "the block JSON lacks margin_mm"),
                                             (dict(slabs=40), "slabs of the wrong type"),
