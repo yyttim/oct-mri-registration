@@ -7,7 +7,7 @@ flirt_search_native.
 
 | method | run | setting | start |
 |---|---|---|---|
-| image box centres aligned (the start) | `reference_centres` | not a registration: the OCT translated so that the centres of the two image boxes coincide, header orientation kept | image box centres aligned |
+| image box centres aligned (the start) | `start_centres` | not a registration: the OCT translated so that the centres of the two image boxes coincide, header orientation kept | image box centres aligned |
 | octreg | `octreg` | default parameters | own orientation search (8,000 rotations) inside the MRI crop |
 | ANTs 2.6.5 | `ants_antsai` | antsAI rigid rotation search (Mattes MI, 0.15 mm copies), then the stages of ants_com | antsAI global rotation search |
 | ANTs 2.6.5 | `ants_com` | antsRegistrationSyN.sh -t a: rigid then affine, Mattes MI, the script's large-image schedule, no mask | centres of mass (script default) |
@@ -26,10 +26,10 @@ flirt_search_native.
 | greedy 1.4.0 | `greedy_identity` | as greedy_centers | header alignment (-ia-identity) |
 | greedy 1.4.0 | `greedy_search` | as greedy_centers | image centres + -search 1000 random rotations |
 | FreeSurfer 8.2.0 mri_coreg | `mri_coreg_default` | NMI, --dof 6 then --dof 12 --init-reg, tool defaults | image centres + the default brute-force search |
-| FreeSurfer 8.2.0 mri_coreg | `mri_coreg_default_movmask` | as mri_coreg_default, with --mov-mask (OCT FOV) | image centres + brute-force search |
+| FreeSurfer 8.2.0 mri_coreg | `mri_coreg_default_movmask` | as mri_coreg_default, with --mov-mask (OCT FOV). The output equals mri_coreg_default | image centres + brute-force search |
 | FreeSurfer 8.2.0 mri_coreg | `mri_coreg_regheader` | as mri_coreg_default | header alignment (--regheader) |
 | FreeSurfer 8.2.0 mri_robust_register | `mri_robust_register_default_com` | --cost NMI, rigid then --affine --ixform, tool defaults | centres of mass (default) |
-| FreeSurfer 8.2.0 mri_robust_register | `mri_robust_register_default_com_maskmov` | as mri_robust_register_default_com, with --maskmov (OCT FOV) | centres of mass |
+| FreeSurfer 8.2.0 mri_robust_register | `mri_robust_register_default_com_maskmov` | as mri_robust_register_default_com, with --maskmov (OCT FOV). The output equals mri_robust_register_default_com | centres of mass |
 | FreeSurfer 8.2.0 mri_robust_register | `mri_robust_register_noinit_rigid_only` | --cost NMI, the rigid step only: the affine step maps the OCT outside the MRI crop | header alignment (--noinit) |
 | NiftyReg 2.1.2 reg_aladin | `niftyreg_center` | defaults: symmetric block matching, rigid then affine | image centres (default) |
 | NiftyReg 2.1.2 reg_aladin | `niftyreg_center_fov` | as niftyreg_center with -fmask (OCT FOV). This version ignores the mask, and the output equals niftyreg_center | image centres |

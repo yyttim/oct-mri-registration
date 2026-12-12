@@ -6,8 +6,8 @@
   "cond": "C3",
   "k": 0,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3510198891,
@@ -216,7 +216,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 465.2
+  "seconds": 459.1
  },
  {
   "name": "flip1_C3_k1",
@@ -225,8 +225,8 @@
   "cond": "C3",
   "k": 1,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3499162495,
@@ -435,7 +435,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 464.3
+  "seconds": 441.3
  },
  {
   "name": "flip1_C3_k2",
@@ -444,8 +444,8 @@
   "cond": "C3",
   "k": 2,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3513669968,
@@ -654,7 +654,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 466.3
+  "seconds": 457.1
  },
  {
   "name": "flip1_C3_k3",
@@ -663,8 +663,8 @@
   "cond": "C3",
   "k": 3,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3513593078,
@@ -873,7 +873,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 465.8
+  "seconds": 455.9
  },
  {
   "name": "flip1_C3_k4",
@@ -882,8 +882,8 @@
   "cond": "C3",
   "k": 4,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3508329391,
@@ -1092,7 +1092,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 465.3
+  "seconds": 458.0
  },
  {
   "name": "flip1_C3_k5",
@@ -1101,8 +1101,8 @@
   "cond": "C3",
   "k": 5,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3492338061,
@@ -1311,7 +1311,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 619.5
+  "seconds": 525.0
  },
  {
   "name": "flip1_C3_k6",
@@ -1320,8 +1320,8 @@
   "cond": "C3",
   "k": 6,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3500220478,
@@ -1530,7 +1530,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 618.5
+  "seconds": 526.7
  },
  {
   "name": "flip1_C3_k7",
@@ -1539,8 +1539,8 @@
   "cond": "C3",
   "k": 7,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3499002457,
@@ -1749,7 +1749,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 618.2
+  "seconds": 527.0
  },
  {
   "name": "flip1_C3_k8",
@@ -1758,8 +1758,8 @@
   "cond": "C3",
   "k": 8,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3500734866,
@@ -1968,7 +1968,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 619.5
+  "seconds": 526.9
  },
  {
   "name": "flip1_C3_k9",
@@ -1977,8 +1977,8 @@
   "cond": "C3",
   "k": 9,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3492409885,
@@ -2187,7 +2187,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 619.2
+  "seconds": 526.6
  },
  {
   "name": "flip2_C3_k0",
@@ -2196,8 +2196,8 @@
   "cond": "C3",
   "k": 0,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3644449413,
@@ -2406,7 +2406,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 460.8
+  "seconds": 369.1
  },
  {
   "name": "flip2_C3_k1",
@@ -2415,8 +2415,8 @@
   "cond": "C3",
   "k": 1,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3630149364,
@@ -2625,7 +2625,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 462.7
+  "seconds": 395.5
  },
  {
   "name": "flip2_C3_k2",
@@ -2634,8 +2634,8 @@
   "cond": "C3",
   "k": 2,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3641027212,
@@ -2844,7 +2844,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 461.0
+  "seconds": 403.5
  },
  {
   "name": "flip2_C3_k3",
@@ -2853,8 +2853,8 @@
   "cond": "C3",
   "k": 3,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3640867472,
@@ -3063,7 +3063,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 461.9
+  "seconds": 406.6
  },
  {
   "name": "flip2_C3_k4",
@@ -3072,8 +3072,8 @@
   "cond": "C3",
   "k": 4,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3637166619,
@@ -3282,7 +3282,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 461.8
+  "seconds": 408.2
  },
  {
   "name": "flip2_C3_k5",
@@ -3291,8 +3291,8 @@
   "cond": "C3",
   "k": 5,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3628732562,
@@ -3501,7 +3501,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 605.5
+  "seconds": 524.7
  },
  {
   "name": "flip2_C3_k6",
@@ -3510,8 +3510,8 @@
   "cond": "C3",
   "k": 6,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3630262911,
@@ -3720,7 +3720,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 586.9
+  "seconds": 511.2
  },
  {
   "name": "flip2_C3_k7",
@@ -3729,8 +3729,8 @@
   "cond": "C3",
   "k": 7,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3629258573,
@@ -3939,7 +3939,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 607.6
+  "seconds": 509.8
  },
  {
   "name": "flip2_C3_k8",
@@ -3948,8 +3948,8 @@
   "cond": "C3",
   "k": 8,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3630259633,
@@ -4158,7 +4158,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 605.4
+  "seconds": 507.3
  },
  {
   "name": "flip2_C3_k9",
@@ -4167,8 +4167,8 @@
   "cond": "C3",
   "k": 9,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3627881706,
@@ -4377,7 +4377,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 586.6
+  "seconds": 505.1
  },
  {
   "name": "flip3_C3_k0",
@@ -4386,8 +4386,8 @@
   "cond": "C3",
   "k": 0,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3631331921,
@@ -4596,7 +4596,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 424.6
+  "seconds": 357.1
  },
  {
   "name": "flip3_C3_k1",
@@ -4605,8 +4605,8 @@
   "cond": "C3",
   "k": 1,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3631445765,
@@ -4815,7 +4815,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 436.2
+  "seconds": 425.7
  },
  {
   "name": "flip3_C3_k2",
@@ -4824,8 +4824,8 @@
   "cond": "C3",
   "k": 2,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3631961644,
@@ -5034,7 +5034,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 435.3
+  "seconds": 436.9
  },
  {
   "name": "flip3_C3_k3",
@@ -5043,8 +5043,8 @@
   "cond": "C3",
   "k": 3,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3631799817,
@@ -5253,7 +5253,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 413.7
+  "seconds": 447.1
  },
  {
   "name": "flip3_C3_k4",
@@ -5262,8 +5262,8 @@
   "cond": "C3",
   "k": 4,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3631758392,
@@ -5472,7 +5472,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 444.8
+  "seconds": 448.4
  },
  {
   "name": "flip3_C3_k5",
@@ -5481,8 +5481,8 @@
   "cond": "C3",
   "k": 5,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3632059097,
@@ -5691,7 +5691,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 654.2
+  "seconds": 498.4
  },
  {
   "name": "flip3_C3_k6",
@@ -5700,8 +5700,8 @@
   "cond": "C3",
   "k": 6,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3632636964,
@@ -5910,7 +5910,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 648.7
+  "seconds": 448.2
  },
  {
   "name": "flip3_C3_k7",
@@ -5919,8 +5919,8 @@
   "cond": "C3",
   "k": 7,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3632015586,
@@ -6129,7 +6129,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 643.8
+  "seconds": 444.9
  },
  {
   "name": "flip3_C3_k8",
@@ -6138,8 +6138,8 @@
   "cond": "C3",
   "k": 8,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3631668985,
@@ -6348,7 +6348,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 595.0
+  "seconds": 442.1
  },
  {
   "name": "flip3_C3_k9",
@@ -6357,8 +6357,8 @@
   "cond": "C3",
   "k": 9,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3633922935,
@@ -6567,7 +6567,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 628.0
+  "seconds": 442.1
  },
  {
   "name": "flip1_C6_k0",
@@ -6576,8 +6576,8 @@
   "cond": "C6",
   "k": 0,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3505930305,
@@ -6786,7 +6786,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 442.2
+  "seconds": 342.5
  },
  {
   "name": "flip1_C6_k1",
@@ -6795,8 +6795,8 @@
   "cond": "C6",
   "k": 1,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3491870761,
@@ -7005,7 +7005,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 439.3
+  "seconds": 346.2
  },
  {
   "name": "flip1_C6_k2",
@@ -7014,8 +7014,8 @@
   "cond": "C6",
   "k": 2,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.35097754,
@@ -7224,7 +7224,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 439.9
+  "seconds": 360.5
  },
  {
   "name": "flip1_C6_k3",
@@ -7233,8 +7233,8 @@
   "cond": "C6",
   "k": 3,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3512484133,
@@ -7443,7 +7443,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 435.1
+  "seconds": 363.2
  },
  {
   "name": "flip1_C6_k4",
@@ -7452,8 +7452,8 @@
   "cond": "C6",
   "k": 4,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3500055075,
@@ -7662,7 +7662,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 421.3
+  "seconds": 364.4
  },
  {
   "name": "flip1_C6_k5",
@@ -7671,8 +7671,8 @@
   "cond": "C6",
   "k": 5,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.349152416,
@@ -7881,7 +7881,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 469.9
+  "seconds": 388.4
  },
  {
   "name": "flip1_C6_k6",
@@ -7890,8 +7890,8 @@
   "cond": "C6",
   "k": 6,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3500176966,
@@ -8100,7 +8100,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 476.8
+  "seconds": 426.4
  },
  {
   "name": "flip1_C6_k7",
@@ -8109,8 +8109,8 @@
   "cond": "C6",
   "k": 7,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3491548896,
@@ -8319,7 +8319,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 478.4
+  "seconds": 452.3
  },
  {
   "name": "flip1_C6_k8",
@@ -8328,8 +8328,8 @@
   "cond": "C6",
   "k": 8,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.349204123,
@@ -8538,7 +8538,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 479.4
+  "seconds": 459.2
  },
  {
   "name": "flip1_C6_k9",
@@ -8547,8 +8547,8 @@
   "cond": "C6",
   "k": 9,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3491563499,
@@ -8757,7 +8757,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 475.5
+  "seconds": 461.6
  },
  {
   "name": "flip1_C12_k0",
@@ -8766,8 +8766,8 @@
   "cond": "C12",
   "k": 0,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3517875075,
@@ -8976,7 +8976,7 @@
    "oct": 0.3633,
    "mri": 0.13722
   },
-  "seconds": 523.9
+  "seconds": 435.4
  },
  {
   "name": "flip1_C12_k1",
@@ -8985,8 +8985,8 @@
   "cond": "C12",
   "k": 1,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3490089774,
@@ -9195,7 +9195,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 511.8
+  "seconds": 374.3
  },
  {
   "name": "flip1_C12_k2",
@@ -9204,8 +9204,8 @@
   "cond": "C12",
   "k": 2,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3513737321,
@@ -9414,7 +9414,7 @@
    "oct": 0.3633,
    "mri": 0.13003
   },
-  "seconds": 530.9
+  "seconds": 481.6
  },
  {
   "name": "flip1_C12_k3",
@@ -9423,8 +9423,8 @@
   "cond": "C12",
   "k": 3,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.349301368,
@@ -9633,7 +9633,7 @@
    "oct": 0.3633,
    "mri": 0.08121
   },
-  "seconds": 528.3
+  "seconds": 495.2
  },
  {
   "name": "flip1_C12_k4",
@@ -9642,8 +9642,8 @@
   "cond": "C12",
   "k": 4,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3491791785,
@@ -9852,7 +9852,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 507.2
+  "seconds": 455.3
  },
  {
   "name": "flip1_C12_k5",
@@ -9861,8 +9861,8 @@
   "cond": "C12",
   "k": 5,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.348897934,
@@ -10071,7 +10071,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 445.8
+  "seconds": 456.5
  },
  {
   "name": "flip1_C12_k6",
@@ -10080,8 +10080,8 @@
   "cond": "C12",
   "k": 6,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.348525703,
@@ -10290,7 +10290,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 453.6
+  "seconds": 444.5
  },
  {
   "name": "flip1_C12_k7",
@@ -10299,8 +10299,8 @@
   "cond": "C12",
   "k": 7,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3482705057,
@@ -10509,7 +10509,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 486.1
+  "seconds": 366.4
  },
  {
   "name": "flip1_C12_k8",
@@ -10518,8 +10518,8 @@
   "cond": "C12",
   "k": 8,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3491894603,
@@ -10728,7 +10728,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 487.1
+  "seconds": 366.2
  },
  {
   "name": "flip1_C12_k9",
@@ -10737,8 +10737,8 @@
   "cond": "C12",
   "k": 9,
   "oct_mask": false,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3483822048,
@@ -10947,7 +10947,7 @@
    "oct": 0.3633,
    "mri": 0.0
   },
-  "seconds": 494.9
+  "seconds": 356.6
  },
  {
   "name": "flip1_C3_k0_mask",
@@ -10956,8 +10956,8 @@
   "cond": "C3",
   "k": 0,
   "oct_mask": true,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3463962078,
@@ -11166,7 +11166,7 @@
    "oct": 0.39972,
    "mri": 0.0
   },
-  "seconds": 520.5
+  "seconds": 492.7
  },
  {
   "name": "flip1_C3_k1_mask",
@@ -11175,8 +11175,8 @@
   "cond": "C3",
   "k": 1,
   "oct_mask": true,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3451500237,
@@ -11385,7 +11385,7 @@
    "oct": 0.39972,
    "mri": 0.0
   },
-  "seconds": 515.8
+  "seconds": 500.8
  },
  {
   "name": "flip1_C3_k2_mask",
@@ -11394,8 +11394,8 @@
   "cond": "C3",
   "k": 2,
   "oct_mask": true,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3462097645,
@@ -11604,7 +11604,7 @@
    "oct": 0.39972,
    "mri": 0.0
   },
-  "seconds": 487.3
+  "seconds": 545.4
  },
  {
   "name": "flip1_C3_k3_mask",
@@ -11613,8 +11613,8 @@
   "cond": "C3",
   "k": 3,
   "oct_mask": true,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3461992741,
@@ -11823,7 +11823,7 @@
    "oct": 0.39972,
    "mri": 0.0
   },
-  "seconds": 482.5
+  "seconds": 545.7
  },
  {
   "name": "flip1_C3_k4_mask",
@@ -11832,8 +11832,8 @@
   "cond": "C3",
   "k": 4,
   "oct_mask": true,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3454919755,
@@ -12042,7 +12042,7 @@
    "oct": 0.39972,
    "mri": 0.0
   },
-  "seconds": 477.0
+  "seconds": 531.6
  },
  {
   "name": "flip1_C3_k5_mask",
@@ -12051,8 +12051,8 @@
   "cond": "C3",
   "k": 5,
   "oct_mask": true,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3448768556,
@@ -12261,7 +12261,7 @@
    "oct": 0.39972,
    "mri": 0.0
   },
-  "seconds": 463.8
+  "seconds": 372.8
  },
  {
   "name": "flip1_C3_k6_mask",
@@ -12270,8 +12270,8 @@
   "cond": "C3",
   "k": 6,
   "oct_mask": true,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.345037967,
@@ -12480,7 +12480,7 @@
    "oct": 0.39972,
    "mri": 0.0
   },
-  "seconds": 470.2
+  "seconds": 363.2
  },
  {
   "name": "flip1_C3_k7_mask",
@@ -12489,8 +12489,8 @@
   "cond": "C3",
   "k": 7,
   "oct_mask": true,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3449196517,
@@ -12699,7 +12699,7 @@
    "oct": 0.39972,
    "mri": 0.0
   },
-  "seconds": 505.7
+  "seconds": 320.3
  },
  {
   "name": "flip1_C3_k8_mask",
@@ -12708,8 +12708,8 @@
   "cond": "C3",
   "k": 8,
   "oct_mask": true,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3450340331,
@@ -12918,7 +12918,7 @@
    "oct": 0.39972,
    "mri": 0.0
   },
-  "seconds": 512.3
+  "seconds": 321.1
  },
  {
   "name": "flip1_C3_k9_mask",
@@ -12927,8 +12927,8 @@
   "cond": "C3",
   "k": 9,
   "oct_mask": true,
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3448807001,
@@ -13137,6 +13137,6 @@
    "oct": 0.39972,
    "mri": 0.0
   },
-  "seconds": 512.9
+  "seconds": 318.0
  }
 ]

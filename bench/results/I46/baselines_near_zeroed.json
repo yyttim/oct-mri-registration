@@ -4170,7 +4170,7 @@
    "max_mm": 0.302
   },
   "input": "the OCT zeroed outside the specimen mask",
-  "check_r": NaN,
+  "check_r": null,
   "check_dice": 0.0,
   "check_voxels": {
    "tool": 0,

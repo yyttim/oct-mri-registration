@@ -1125,7 +1125,7 @@
   "median_mm": 15.8877,
   "p95_mm": 34.0143,
   "max_mm": 49.0303,
-  "rotation_deg": 91.671,
+  "rotation_deg": null,
   "tier": "beyond",
   "by_depth_third_mm": [
    16.0004,

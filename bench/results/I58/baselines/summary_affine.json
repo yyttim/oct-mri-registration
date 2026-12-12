@@ -1117,9 +1117,9 @@
   "wall_s": 17670.31,
   "hardware": "CPU, 12 threads"
  },
- "reference_centres": {
-  "run": "reference_centres",
-  "tool": "reference",
+ "start_centres": {
+  "run": "start_centres",
+  "tool": "start",
   "variant": "centres",
   "T_oct2mri": [
    [
@@ -1200,7 +1200,7 @@
   "box_centre_shift_mm": 1.5781490007219772,
   "correlation": null,
   "support_dice": null,
-  "wall_s": 1046.1046786308289,
+  "wall_s": 902.612489938736,
   "hardware": "GPU"
  }
 }
