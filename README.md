@@ -19,16 +19,19 @@ in freeview.
 
 ## Installation
 
+Both tools need Python 3.10 or newer and PyTorch. For a GPU, install a CUDA build of PyTorch from
+[pytorch.org](https://pytorch.org/get-started/locally/) before `pip install -e .`; on Windows, the PyTorch that pip takes
+from PyPI has no CUDA.
+
 ```
 git clone https://github.com/yyttim/oct-mri-registration
 cd oct-mri-registration
 pip install -e .
 ```
 
-Both tools need Python 3.10 or newer and PyTorch. octreg runs on a CUDA GPU or, with `--device cpu`, on the CPU. A GPU is
-recommended for full-size volumes. tilestack needs a CUDA GPU and the `tilestack` extra, which adds h5py (`pip install -e
-".[tilestack]"`). `pip install -e ".[test]"` adds the test dependencies, and `pytest` runs the tests on synthetic data on the
-CPU.
+octreg and tilestack run on a CUDA GPU or, with `--device cpu`, on the CPU. A GPU is recommended for full-size
+volumes. tilestack needs the `tilestack` extra, which adds h5py (`pip install -e ".[tilestack]"`).
+`pip install -e ".[test]"` adds the test dependencies, and `pytest` runs the tests on synthetic data on the CPU.
 
 ## octreg
 
@@ -45,8 +48,8 @@ Since n is normalised and P(n) = P(−n), F needs no intensity mapping and ignor
 - For each of 8,000 rotations, the orientation search scores F at every translation by FFT. It keeps 24 poses
   ([§3](docs/METHOD.md#3-orientation-search)). The outline term O is the correlation of the specimen mask with the MRI
   foreground. Where both images show medium around the tissue, half of the 24 are the best by (F + O) / 2.
-- Each pose is refined to an affine under a scale and shear prior (λ = 2), and the one with the lowest loss wins
-  ([§4](docs/METHOD.md#4-affine-refinement)).
+- Each pose is refined to an affine under a scale and shear prior (λ = 2), and the one with the lowest loss, up to round-off,
+  wins ([§4](docs/METHOD.md#4-affine-refinement)).
 
 ### Usage
 
@@ -55,13 +58,11 @@ octreg register OCT MRI -o OUT [--oct-spacing-um Z,Y,X] [--oct-mask FILE] [--mri
 octreg apply --run OUT --moving MOVING --reference REFERENCE -o RESULT [--inverse] [--oct-spacing-um Z,Y,X]
 ```
 
-`register` writes the files below into `OUT`. The OCT can be NIfTI, OME-TIFF, TIFF or NPY, and the MRI is NIfTI.
-`--oct-spacing-um` gives the OCT voxel size in µm along numpy z, y, x (NIfTI axes k, j, i). A file without spacing needs it.
-The MRI crop must hold the whole block, and both files must show the specimen with the same handedness
-([Scope](docs/METHOD.md#scope)). `--oct-mask` and `--mri-mask` replace the specimen mask and the MRI foreground with mask
-files, and `--params` reads parameter overrides from a JSON file ([Parameters](docs/METHOD.md#parameters)). `apply` resamples
-an OCT-frame volume linearly onto an MRI-frame grid, or the reverse with `--inverse`. A label map needs `oct2mri.lta` or
-`oct2mri_itk.txt` with nearest-neighbour interpolation.
+`register` writes the files below into `OUT`. The OCT can be NIfTI, OME-TIFF, TIFF or NPY, with voxels ≤ 0 read as missing
+data, and the MRI is NIfTI. `--oct-spacing-um` gives the OCT voxel size in µm along numpy z, y, x (NIfTI axes k, j, i). A
+file without spacing needs it. The MRI crop must hold the whole block, and both files must show the specimen with the same
+handedness ([Scope](docs/METHOD.md#scope)). `--oct-mask` and `--mri-mask` replace the specimen mask and the MRI foreground
+with mask files, and `--params` reads parameter overrides from a JSON file ([Parameters](docs/METHOD.md#parameters)).
 
 | file | content |
 |---|---|
@@ -69,11 +70,18 @@ an OCT-frame volume linearly onto an MRI-frame grid, or the reverse with `--inve
 | `oct2mri.lta`, `oct2mri_itk.txt` | the same transform for FreeSurfer and ITK, for NIfTI files whose sform and qform give the world frames octreg used ([Scope](docs/METHOD.md#scope)) |
 | `oct_in_mri.nii.gz` | the OCT on the MRI grid |
 | `mri_in_oct.nii.gz` | the MRI on the OCT base grid (0.15 mm) |
-| `qc.png`, `qc_montage.png` | the OCT, the MRI, their checkerboard and the mask outlines, on one or four planes per axis |
+| `qc.png`, `qc_montage.png` | the OCT, the MRI, their checkerboard and the mask outlines, on one or four planes per OCT axis (axis 0, 1, 2: NIfTI i, j, k, or numpy axes 2, 1, 0 of a TIFF or NPY) |
 | `result.json` | inputs, parameters, the transform, the scores of every step and the time per step |
 
 In `qc.png` the OCT should lie on the MRI anatomy. Where both images show medium, the red outline of the MRI foreground
-should follow the edge of the specimen.
+should follow the edge of the specimen. If not, check the inputs against [Scope](docs/METHOD.md#scope).
+
+`apply` resamples an OCT-frame volume onto an MRI-frame grid, or the reverse with `--inverse`. It averages the volume
+down to about the grid's smallest spacing in blocks of whole voxels, then interpolates linearly. A label map needs
+nearest-neighbour interpolation instead, for example
+`antsApplyTransforms -i LABELS -r MRI -t OUT/oct2mri_itk.txt -n NearestNeighbor -o RESULT` or
+`mri_vol2vol --mov LABELS --targ MRI --lta OUT/oct2mri.lta --interp nearest --o RESULT` for labels in the OCT frame. For
+labels in the MRI frame, the ANTs command takes `-r OCT -t "[OUT/oct2mri_itk.txt,1]"`.
 
 ### Results
 
@@ -169,7 +177,7 @@ When the search takes the gradients over the whole specimen mask instead of only
 the ten crops end 9.42 and 11.61 mm from R ([ablation.json](bench/results/I46/ablation.json)). For the other eleven variants
 ([tables.md](bench/results/I46/tables.md#ablation)), the distance from R differs from octreg's by at most 0.14 mm on every
 crop. The outline term is not computed on these crops, whose MRI is all tissue, so its variants run on I58 only
-([bench/README.md](bench/README.md)).
+([bench/README.md](bench/README.md#ablation-on-i58)).
 
 ### Reproducing the results
 
@@ -205,7 +213,8 @@ from the dashed grey position.
 - The cut surface of each slab lies where the log of the scattering coefficient mu_s steps up most with depth.
 - Phase correlation finds patches from just under each slab's cut surface in the deeper planes of the slabs before it,
   to a fraction of a voxel (Guizar-Sicairos et al., 2008).
-- All slabs are fitted to these matches at once, with a Huber loss and penalties that keep tile translations small and favour neighbouring tiles moving together (Tibshirani et al., 2005).
+- All slabs are fitted to these matches at once, with a Huber loss and penalties that keep tile translations small and
+  favour neighbouring tiles moving together (Tibshirani et al., 2005).
 - Each voxel of the registered volume takes the mu_s of the newest slab that covers it under its cut surface. The value
   is resampled at the registered position and otherwise left as measured.
 
@@ -214,13 +223,13 @@ from the dashed grey position.
 ### Usage
 
 ```
-python -m tilestack BLOCK_JSON OUT_DIR [--layout LATTICE_JSON]
+python -m tilestack BLOCK_JSON OUT_DIR [--layout LATTICE_JSON] [--device cuda|cpu]
 ```
 
-The slab files are MATLAB v7.3 files with the mu_s volume `M` and its voxel size `res_um`. `BLOCK_JSON` names the slab files.
-It also sets how many of the next slabs each slab is matched to and which depths are searched and written. tilestack reads
-the tile lattice from the outline of the mosaic, or from the acquisition metadata with `--layout`
-([docs/TILESTACK.md](docs/TILESTACK.md#usage)).
+The slab files are HDF5 files, such as MATLAB v7.3 files, with the mu_s volume `M` and its voxel size `res_um`.
+`BLOCK_JSON` names the slab files. It also sets how many of the next slabs each slab is matched to and which depths are
+searched and written. tilestack reads the tile lattice from the outline of the mosaic, or from the acquisition metadata
+with `--layout` ([docs/TILESTACK.md](docs/TILESTACK.md#usage)).
 
 | file | content |
 |---|---|

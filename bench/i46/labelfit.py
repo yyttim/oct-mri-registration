@@ -218,15 +218,6 @@ def fit(P, T0, model, cs=C_LOCAL, iters=25, tol=1e-4, idxM=None, idxO=None):
     return T, {"E": E, **d, "plausible": bool(sv.min() >= 0.7 and sv.max() <= 1.5)}
 
 
-def super_fibonacci(n):
-    """n quasi-uniform rotations (super-Fibonacci spirals, Alexa 2022), as 3 x 3 matrices."""
-    phi, psi = np.sqrt(2.0), 1.533751168755204288118041
-    s = np.arange(n) + 0.5
-    r, R = np.sqrt(s / n), np.sqrt(1.0 - s / n)
-    a, b = 2 * np.pi * s / phi, 2 * np.pi * s / psi
-    return Rotation.from_quat(np.stack([r * np.sin(a), r * np.cos(a), R * np.sin(b), R * np.cos(b)], 1)).as_matrix()
-
-
 def template_cells(foot, spacing, n=COARSE):
     """Centres (OCT world) of the n x n x n footprint cells at least half covered."""
     s = np.array(foot.shape) // n * n

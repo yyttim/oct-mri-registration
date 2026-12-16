@@ -125,4 +125,5 @@ not darker than the tissue, give the foreground with `--mri-mask`.
 
 `oct2mri.lta` and `oct2mri_itk.txt` are in the world frames octreg used. They apply as they are to NIfTI files whose sform
 and qform, where set, both give those frames. A file in an array frame or an OCT given `--oct-spacing-um` needs such a NIfTI
-copy. For a TIFF or NPY that is the array transposed to (x, y, z) with the affine diag(spacing, 1) in mm.
+copy. For a TIFF or NPY that is the array transposed to (x, y, z) with the affine diag(vx, vy, vz, 1), where (vx, vy, vz) is
+the spacing in mm along numpy axes 2, 1 and 0, the reverse of the order of `--oct-spacing-um`.

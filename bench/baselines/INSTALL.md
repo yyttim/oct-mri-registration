@@ -17,7 +17,10 @@ In this FreeSurfer build `mri_coreg --ras2ras` writes a voxel matrix under a RAS
 default VOX2VOX output and `lta_convert` converts it.
 
 `i58/runs.py` (I58) and `standard_tools.py` (I46) write run scripts that source `~/baselines/tools/env.sh` for ANTs,
-elastix, NiftyReg and FSL, and `~/baselines/fs_env.sh` for FreeSurfer, both in the WSL home.
+elastix, NiftyReg and FSL, and `~/baselines/fs_env.sh` for FreeSurfer, both in the WSL home. `BASELINE_PY` in `env.sh` is a
+Python in WSL with numpy and nibabel, which gives the output of the four FLIRT x10 runs of I58 the header of the 0.08 mm
+MRI. `env.sh` below points it at a venv, made with `python3 -m venv ~/baselines/tools/venv` (on Ubuntu this needs the
+package `python3-venv`) and `~/baselines/tools/venv/bin/pip install numpy nibabel`.
 
 ```bash
 # ~/baselines/tools/env.sh

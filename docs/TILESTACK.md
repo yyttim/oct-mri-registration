@@ -10,19 +10,21 @@ otherwise unchanged.
 
 ```
 pip install -e ".[tilestack]"
-python -m tilestack BLOCK_JSON OUT_DIR [--layout LATTICE_JSON]
+python -m tilestack BLOCK_JSON OUT_DIR [--layout LATTICE_JSON] [--device cuda|cpu]
 ```
 
 Run `pip install -e` in the root of a clone ([Installation](../README.md#installation)). The `tilestack` extra adds h5py
-for the slab files. tilestack needs a CUDA GPU. Building the volume takes GPU memory for one slab file, main memory for the
-source map and a temporary file of the volume's size in `OUT_DIR`.
+for the slab files. tilestack runs on a CUDA GPU or, with `--device cpu`, on the CPU. Building the volume takes memory on
+that device for one slab file, main memory for the source map and a temporary file of the volume's size in `OUT_DIR`. In
+Python, `run(BLOCK_JSON, OUT_DIR, layout=None, device="cuda")` from `tilestack.run` does the same.
 
 ### Slab files
 
-Each slab file is a MATLAB v7.3 file with two variables. `M` is mu_s in µm⁻¹, and `res_um` is the voxel size in µm
-(x, y, depth). In MATLAB `M` is (x, y, depth), which h5py reads as (z, y, x). The imaging window must start above the cut
-surface, and z is the depth from the window's first plane. A plane of `M` shown with x down and y across must be the block
-face seen from above. Outside the imaged tiles, `M` must be 0. All slabs must have the same shape and voxel size.
+Each slab file is an HDF5 file, such as a MATLAB v7.3 file, with two variables. `M` is mu_s in µm⁻¹, and `res_um` is the
+voxel size in µm (x, y, depth). In MATLAB `M` is (x, y, depth), which h5py reads as (z, y, x). The imaging window must start
+above the cut surface, and z is the depth from the window's first plane. A plane of `M` shown with x down and y across must
+be the block face seen from above. Outside the imaged tiles, `M` must be 0. All slabs must have the same shape and voxel
+size.
 
 ### Block JSON
 
@@ -51,8 +53,9 @@ face seen from above. Outside the imaged tiles, `M` must be 0. All slabs must ha
 | `deep_a_mm` | deepest plane at which a slab still matches a newer one, the last plane searched or written |
 
 All keys are required. `deep_mm` and `deep_a_mm` count from the first plane of `M`. `deep_a_mm` must lie above the last
-two planes of the [working grid](#grid), and `deep_mm` inside the window. A run stops when its settings differ from those of
-the caches in `work`.
+two planes of the [working grid](#grid), and `deep_mm` inside the window. A run stops when the block JSON, the device or a
+slab file (its size or modification time) differs from those the caches in `work` were made with. The tilestack code
+itself is not compared: after a change to it, use an empty `work`.
 
 ### Tile lattice
 
@@ -73,7 +76,7 @@ that union, and |SX| and |SY| above one working pixel. Otherwise tilestack stops
 | `registered_<voxel>um.nii.gz` | the registered volume (float32) at the voxel size of the slab files, named by that size in µm, as in `registered_20um` or `registered_10x10x5um` |
 | `registered_<voxel>um_source.nii.gz` | the source map (int16): the number of the slab that gives each voxel, plus 1000 below `deep_mm`, or −1 where no slab does |
 | `warps/slab_NNN.nii.gz` | the warp, an ITK displacement field in mm (LPS) from the registered volume to the slab file. It does not vary with depth and is stored in two planes. |
-| `run.json` | the code hash, the block JSON without `work`, the number of pairs used and the pairs skipped. For the pairs k slabs apart in `slabs`, `residuals.neighbours_k` gives the number of matches and the median and 95th percentile of their in-plane and depth residuals in µm. |
+| `run.json` | the code hash, the device, the block JSON without `work`, the number of pairs used and the pairs skipped. For the pairs k slabs apart in `slabs`, `residuals.neighbours_k` gives the number of matches and the median and 95th percentile of their in-plane and depth residuals in µm. |
 
 Their sform and qform place the [common-frame](#placement) point (X, Y, Z) at world (X, Y, −Z) mm. The third world axis
 points up out of the block face, so the world has the specimen's handedness.
@@ -111,11 +114,11 @@ in the older slab, down to `deep_a_mm`. A coarse pass with 2.56 mm patches finds
 offset as a plane by RANSAC with a capped cost (Torr and Zisserman, 2000). Distances from the plane are capped at 0.04 mm,
 and a ridge on the tilt keeps the plane of a small group of matches from tilting towards one false match far away. A dense
 pass with 1.28 mm patches searches within ±0.10 mm of that plane. Peaks are refined in-plane on an upsampled DFT
-(Guizar-Sicairos et al., 2008) and in depth at quarter planes. A match is kept when its correlation peak exceeds 0.12 and the
-plane of that peak is not at an end of the depth search. A pair is skipped, and listed in [`run.json`](#outputs), when fewer
-than eight kept coarse matches lie within 0.04 mm of the plane, when the plane's depth offset at the slab centre is not
-between 0 and `deep_a_mm`, or when the dense pass keeps no match. tilestack stops when the remaining pairs do not join every
-slab.
+(Guizar-Sicairos et al., 2008), and in depth by fitting the peak over the older slab interpolated at quarter planes. A match
+is kept when its correlation peak exceeds 0.12 and the plane of that peak is not at an end of the depth search. A pair is
+skipped, and listed in [`run.json`](#outputs), when fewer than eight kept coarse matches lie within 0.04 mm of the plane,
+when the plane's depth offset at the slab centre is not between 0 and `deep_a_mm`, or when the dense pass keeps no match.
+tilestack stops when the remaining pairs do not join every slab.
 
 ### Placement
 
@@ -138,5 +141,5 @@ control values keeps small any deformation the matches leave free, such as one s
 Each voxel takes the trilinearly interpolated mu_s of the newest slab that covers it, the one that images it closest
 under its cut surface. A slab covers a voxel inside its coverage mask, from `margin_mm` under its cut surface down to
 `deep_a_mm`. Where tiles overlap after placement, a voxel comes from the tile whose seams are farthest from it. Seams are
-not blended, and voxels that no slab covers stay 0. The volume's in-plane margin around the slab files is 0.64 mm, and
+not blended, and voxels that no slab covers stay 0. The volume's in-plane padding around the slab files is 0.64 mm, and
 tilestack stops when a slab moves that far in x or y.

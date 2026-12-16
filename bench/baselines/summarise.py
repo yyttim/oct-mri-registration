@@ -9,8 +9,8 @@ run from the key affine of NOTES.json. SUMMARY.json is copied to DIR/summary_aff
 
 When the runs exist, result.json in bench/results/I58 is the result.json of the octreg run, with the input paths cut
 to file names. ablation.json there holds the pose and search candidates of every bench/ablate.py run under --ablation,
-subfolders included. Each run must be complete and made by the current octreg code (bench/ablate.py code_id), and each
-variant must have a run, or the script stops.
+subfolders included. The octreg run must be of this octreg version, each ablation run complete and made by the current
+octreg code (bench/code_id.py), and each variant must have a run, or the script stops.
 
 Defaults: SUMMARY.json is <project root>/baselines/summary_affine.json, DIR is bench/results/I58/baselines, NOTES.json
 is notes.json in bench/results/I58/baselines, and --octreg-run and --ablation are octreg and ablation in
@@ -28,9 +28,11 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from bench.ablate import VARIANTS, code_id, made_by  # noqa: E402
+from bench.ablate import VARIANTS  # noqa: E402
+from bench.code_id import code_id, made_by  # noqa: E402
 from bench.figures import AFFINE  # noqa: E402
 from bench.paths import BENCH_RUNS, PROJECT_ROOT as ROOT, REPO  # noqa: E402
+from octreg import __version__  # noqa: E402
 from octreg.params import Params  # noqa: E402
 
 DEFAULTS = json.loads(json.dumps(Params().to_dict()))      # as variant.json stores them
@@ -59,7 +61,7 @@ def table(rows, notes):
     missing = [run for run in MAIN if run not in rows]
     if missing:
         raise KeyError(f"main runs without a summary row: {missing}")
-    rest = sorted(rows.values(), key=lambda r: (r["run"] != "reference_centres", r["run"] != "octreg", r["tool"], r["run"]))
+    rest = sorted(rows.values(), key=lambda r: (r["run"] != "start_centres", r["run"] != "octreg", r["tool"], r["run"]))
     intro = "\n".join(textwrap.wrap(INTRO, 124, break_on_hyphens=False, break_long_words=False))
     out = ["# I58 baselines", "", intro, "", *HEAD, *[line(r, note(notes, r["run"])) for r in rest]]
     return "\n".join(out) + "\n"
@@ -103,6 +105,11 @@ def main():
     ap.add_argument("--octreg-run", type=Path, default=BENCH_RUNS / "I58" / "octreg",
                     help="the octreg run of the I58 pair, for result.json")
     a = ap.parse_args()
+    res = None
+    if (a.octreg_run / "result.json").is_file():
+        res = cut_paths(json.loads((a.octreg_run / "result.json").read_text(encoding="utf-8")))
+        if res["octreg_version"] != __version__:
+            sys.exit(f"{a.octreg_run}: octreg {res['octreg_version']}, not {__version__}")
     a.out.mkdir(parents=True, exist_ok=True)
     notes = json.loads(a.notes.read_text(encoding="utf-8"))
     rows = json.loads(a.affine.read_text(encoding="utf-8"))
@@ -110,8 +117,7 @@ def main():
     if a.affine.resolve() != (a.out / "summary_affine.json").resolve():
         shutil.copy(a.affine, a.out / "summary_affine.json")
     print(f"affine: {len(rows)} rows -> {a.out / 'affine.md'}")
-    if (a.octreg_run / "result.json").is_file():
-        res = cut_paths(json.loads((a.octreg_run / "result.json").read_text(encoding="utf-8")))
+    if res is not None:
         (I58 / "result.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
         print(f"result: -> {I58 / 'result.json'}")
     if a.ablation.is_dir():

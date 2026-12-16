@@ -11,6 +11,8 @@ import numpy as np
 
 from . import data
 
+LATTICE = ("X0", "Y0", "PX", "PY", "SX", "SY", "W", "H", "rows", "cols")      # the keys of a tile lattice
+
 
 def _runs(v):
     """Values, lengths and starts of the runs in the 1-D integer array v that are longer than a tenth of the longest.
@@ -113,38 +115,40 @@ def fit_layout(masks):
     U = np.zeros_like(next(iter(masks.values())), bool)
     for m in masks.values():
         U |= m
-    ys = np.nonzero(U.any(1))[0]; xs = np.nonzero(U.any(0))[0]
-    lv, ln, ls = _runs(U[ys].argmax(1))
-    tv, tn, ts = _runs(U[:, xs].argmax(0))
-    if len(lv) >= 3 and len(tv) >= 3:
-        SX, X0 = np.polyfit(np.arange(len(lv)), lv.astype(float), 1)
-        SY, Y0 = np.polyfit(np.arange(len(tv)), tv.astype(float), 1)
-        PY = np.polyfit(np.arange(1, len(lv)), ys[ls[1:]].astype(float), 1)[0]     # run starts advance by one pitch
-        PX = np.polyfit(np.arange(1, len(tv)), xs[ts[1:]].astype(float), 1)[0]
-        H = float(ln[0] if SX > 0 else ln[-1])            # the outermost run spans the whole tile
-        W = float(tn[0] if SY > 0 else tn[-1])
-        if _staircase(lv, ln, SX, X0, PY, H) and _staircase(tv, tn, SY, Y0, PX, W):
-            return present_tiles(Layout(float(X0), float(Y0), float(PX), float(PY), float(SX), float(SY), W, H, len(lv),
-                                        len(tv)), masks)
+    ys, xs = np.nonzero(U.any(1))[0], np.nonzero(U.any(0))[0]
+    left_x, left_len, left_start = _runs(U[ys].argmax(1))
+    top_y, top_len, top_start = _runs(U[:, xs].argmax(0))
+    if len(left_x) >= 3 and len(top_y) >= 3:
+        SX, X0 = np.polyfit(np.arange(len(left_x)), left_x.astype(float), 1)
+        SY, Y0 = np.polyfit(np.arange(len(top_y)), top_y.astype(float), 1)
+        PY = np.polyfit(np.arange(1, len(left_x)), ys[left_start[1:]].astype(float), 1)[0]   # run starts advance by a pitch
+        PX = np.polyfit(np.arange(1, len(top_y)), xs[top_start[1:]].astype(float), 1)[0]
+        H = float(left_len[0] if SX > 0 else left_len[-1])            # the outermost run spans the whole tile
+        W = float(top_len[0] if SY > 0 else top_len[-1])
+        if _staircase(left_x, left_len, SX, X0, PY, H) and _staircase(top_y, top_len, SY, Y0, PX, W):
+            return present_tiles(Layout(float(X0), float(Y0), float(PX), float(PY), float(SX), float(SY), W, H,
+                                        len(left_x), len(top_y)), masks)
     raise ValueError("the coverage outline is not the staircase of a full tile lattice that steps by more than a working "
                      "pixel per tile row and column: give the lattice from the acquisition metadata with --layout")
 
 
-def layout(spec=None):
-    """Tile layout of the slabs on the working grid, cached.
+def layout(block, spec=None):
+    """Tile layout of the slabs of block on the working grid, cached.
 
     spec: the lattice from the acquisition metadata, with rows, cols and X0, Y0, PX, PY, SX, SY, W, H in pixels of the
     slab files, or None to fit it to the coverage masks.
     """
-    path = f"{data.WORK}/layout.json"
+    if spec is not None and sorted(spec) != sorted(LATTICE):
+        raise ValueError(f"the tile lattice must give {', '.join(LATTICE)} and nothing else: {sorted(spec)}")
+    path = f"{block.work}/layout.json"
     if spec or not os.path.exists(path):
         if spec:
-            f = data.FACTOR[2]                     # in-plane factor of the working grid, the same on x and y
+            f = block.factor[2]                    # in-plane factor of the working grid, the same on x and y
             # working pixel j averages file pixels f j to f j + f - 1: a position v maps to (v - (f - 1) / 2) / f,
             # a length to v / f
             spec = {k: (v - (f - 1) / 2) / f if k in ("X0", "Y0") else v / f if k in ("PX", "PY", "SX", "SY", "W", "H") else v
                     for k, v in spec.items()}
-        masks = {s: data.geometry(s)[1] for s in data.SLABS}
+        masks = {s: data.geometry(block, s)[1] for s in block.slabs}
         lay = present_tiles(Layout(**spec), masks) if spec else fit_layout(masks)
         json.dump(lay.to_dict(), open(path, "w"), indent=1)
     d = json.load(open(path))

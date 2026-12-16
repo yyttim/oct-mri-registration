@@ -2,8 +2,8 @@
  {
   "crop": "flip1_C3_k0",
   "variant": "no_search",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.9696071148,
@@ -54,8 +54,8 @@
  {
   "crop": "flip1_C3_k0",
   "variant": "no_refine",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3190749023,
@@ -106,8 +106,8 @@
  {
   "crop": "flip1_C3_k0",
   "variant": "first_choice",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3510198891,
@@ -158,8 +158,8 @@
  {
   "crop": "flip1_C3_k0",
   "variant": "no_prior",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3776671886,
@@ -210,8 +210,8 @@
  {
   "crop": "flip1_C3_k0",
   "variant": "prior_0.5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3629814386,
@@ -262,8 +262,8 @@
  {
   "crop": "flip1_C3_k0",
   "variant": "prior_8",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3453482687,
@@ -314,8 +314,8 @@
  {
   "crop": "flip1_C3_k0",
   "variant": "rigid",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3419811726,
@@ -366,8 +366,8 @@
  {
   "crop": "flip1_C3_k0",
   "variant": "signed",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3591303527,
@@ -418,8 +418,8 @@
  {
   "crop": "flip1_C3_k0",
   "variant": "signed_neg",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     -0.7099288106,
@@ -470,8 +470,8 @@
  {
   "crop": "flip1_C3_k0",
   "variant": "tracefree",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.347099185,
@@ -522,8 +522,8 @@
  {
   "crop": "flip1_C3_k0",
   "variant": "uncentred",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3562427461,
@@ -574,8 +574,8 @@
  {
   "crop": "flip1_C3_k0",
   "variant": "search_whole_mask",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3504129946,
@@ -626,8 +626,8 @@
  {
   "crop": "flip1_C3_k0",
   "variant": "flatfield",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.351488322,
@@ -678,8 +678,8 @@
  {
   "crop": "flip1_C3_k0",
   "variant": "signal_only",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3576385677,
@@ -730,8 +730,8 @@
  {
   "crop": "flip1_C3_k0",
   "variant": "spacing_p5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.379402664,
@@ -782,8 +782,8 @@
  {
   "crop": "flip1_C3_k0",
   "variant": "spacing_m5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3175406428,
@@ -834,8 +834,8 @@
  {
   "crop": "flip1_C3_k0",
   "variant": "mirrored",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.2848092318,
@@ -886,8 +886,8 @@
  {
   "crop": "flip1_C3_k1",
   "variant": "no_search",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.967797637,
@@ -938,8 +938,8 @@
  {
   "crop": "flip1_C3_k1",
   "variant": "no_refine",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3190749023,
@@ -990,8 +990,8 @@
  {
   "crop": "flip1_C3_k1",
   "variant": "first_choice",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3499162495,
@@ -1042,8 +1042,8 @@
  {
   "crop": "flip1_C3_k1",
   "variant": "no_prior",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3840824962,
@@ -1094,8 +1094,8 @@
  {
   "crop": "flip1_C3_k1",
   "variant": "prior_0.5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3622532785,
@@ -1146,8 +1146,8 @@
  {
   "crop": "flip1_C3_k1",
   "variant": "prior_8",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3436197937,
@@ -1198,8 +1198,8 @@
  {
   "crop": "flip1_C3_k1",
   "variant": "rigid",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3411631584,
@@ -1250,8 +1250,8 @@
  {
   "crop": "flip1_C3_k1",
   "variant": "signed",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3596994877,
@@ -1302,8 +1302,8 @@
  {
   "crop": "flip1_C3_k1",
   "variant": "signed_neg",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3209158778,
@@ -1354,8 +1354,8 @@
  {
   "crop": "flip1_C3_k1",
   "variant": "tracefree",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3468771875,
@@ -1406,8 +1406,8 @@
  {
   "crop": "flip1_C3_k1",
   "variant": "uncentred",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3544642627,
@@ -1458,8 +1458,8 @@
  {
   "crop": "flip1_C3_k1",
   "variant": "search_whole_mask",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3499148488,
@@ -1510,8 +1510,8 @@
  {
   "crop": "flip1_C3_k1",
   "variant": "flatfield",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3489853442,
@@ -1562,8 +1562,8 @@
  {
   "crop": "flip1_C3_k1",
   "variant": "signal_only",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3552546799,
@@ -1614,8 +1614,8 @@
  {
   "crop": "flip1_C3_k1",
   "variant": "spacing_p5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3784210202,
@@ -1666,8 +1666,8 @@
  {
   "crop": "flip1_C3_k1",
   "variant": "spacing_m5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3153166058,
@@ -1718,8 +1718,8 @@
  {
   "crop": "flip1_C3_k1",
   "variant": "mirrored",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.2818779945,
@@ -1770,8 +1770,8 @@
  {
   "crop": "flip1_C3_k2",
   "variant": "no_search",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.9684203863,
@@ -1822,8 +1822,8 @@
  {
   "crop": "flip1_C3_k2",
   "variant": "no_refine",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3190749023,
@@ -1874,8 +1874,8 @@
  {
   "crop": "flip1_C3_k2",
   "variant": "first_choice",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3513669968,
@@ -1926,8 +1926,8 @@
  {
   "crop": "flip1_C3_k2",
   "variant": "no_prior",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.374612242,
@@ -1978,8 +1978,8 @@
  {
   "crop": "flip1_C3_k2",
   "variant": "prior_0.5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3627179861,
@@ -2030,8 +2030,8 @@
  {
   "crop": "flip1_C3_k2",
   "variant": "prior_8",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.344899714,
@@ -2082,8 +2082,8 @@
  {
   "crop": "flip1_C3_k2",
   "variant": "rigid",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3416259289,
@@ -2134,8 +2134,8 @@
  {
   "crop": "flip1_C3_k2",
   "variant": "signed",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3587803245,
@@ -2186,8 +2186,8 @@
  {
   "crop": "flip1_C3_k2",
   "variant": "signed_neg",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     -0.7054063082,
@@ -2238,8 +2238,8 @@
  {
   "crop": "flip1_C3_k2",
   "variant": "tracefree",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3468036056,
@@ -2290,8 +2290,8 @@
  {
   "crop": "flip1_C3_k2",
   "variant": "uncentred",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3555885851,
@@ -2342,8 +2342,8 @@
  {
   "crop": "flip1_C3_k2",
   "variant": "search_whole_mask",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3513371944,
@@ -2394,8 +2394,8 @@
  {
   "crop": "flip1_C3_k2",
   "variant": "flatfield",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3524328172,
@@ -2446,8 +2446,8 @@
  {
   "crop": "flip1_C3_k2",
   "variant": "signal_only",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3578181863,
@@ -2498,8 +2498,8 @@
  {
   "crop": "flip1_C3_k2",
   "variant": "spacing_p5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.378504352,
@@ -2550,8 +2550,8 @@
  {
   "crop": "flip1_C3_k2",
   "variant": "spacing_m5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.317132126,
@@ -2602,8 +2602,8 @@
  {
   "crop": "flip1_C3_k2",
   "variant": "mirrored",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.2830159664,
@@ -2654,8 +2654,8 @@
  {
   "crop": "flip1_C3_k3",
   "variant": "no_search",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.9686346054,
@@ -2706,8 +2706,8 @@
  {
   "crop": "flip1_C3_k3",
   "variant": "no_refine",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3190749023,
@@ -2758,8 +2758,8 @@
  {
   "crop": "flip1_C3_k3",
   "variant": "first_choice",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3513593078,
@@ -2810,8 +2810,8 @@
  {
   "crop": "flip1_C3_k3",
   "variant": "no_prior",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3761416674,
@@ -2862,8 +2862,8 @@
  {
   "crop": "flip1_C3_k3",
   "variant": "prior_0.5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3627263606,
@@ -2914,8 +2914,8 @@
  {
   "crop": "flip1_C3_k3",
   "variant": "prior_8",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3448948562,
@@ -2966,8 +2966,8 @@
  {
   "crop": "flip1_C3_k3",
   "variant": "rigid",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3416249752,
@@ -3018,8 +3018,8 @@
  {
   "crop": "flip1_C3_k3",
   "variant": "signed",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3594543934,
@@ -3070,8 +3070,8 @@
  {
   "crop": "flip1_C3_k3",
   "variant": "signed_neg",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.310625881,
@@ -3122,8 +3122,8 @@
  {
   "crop": "flip1_C3_k3",
   "variant": "tracefree",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3468025029,
@@ -3174,8 +3174,8 @@
  {
   "crop": "flip1_C3_k3",
   "variant": "uncentred",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3555743098,
@@ -3226,8 +3226,8 @@
  {
   "crop": "flip1_C3_k3",
   "variant": "search_whole_mask",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3513017893,
@@ -3278,8 +3278,8 @@
  {
   "crop": "flip1_C3_k3",
   "variant": "flatfield",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3512901366,
@@ -3330,8 +3330,8 @@
  {
   "crop": "flip1_C3_k3",
   "variant": "signal_only",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.357227236,
@@ -3382,8 +3382,8 @@
  {
   "crop": "flip1_C3_k3",
   "variant": "spacing_p5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3784519997,
@@ -3434,8 +3434,8 @@
  {
   "crop": "flip1_C3_k3",
   "variant": "spacing_m5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3167864623,
@@ -3486,8 +3486,8 @@
  {
   "crop": "flip1_C3_k3",
   "variant": "mirrored",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.2822835445,
@@ -3538,8 +3538,8 @@
  {
   "crop": "flip1_C3_k4",
   "variant": "no_search",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.9678661823,
@@ -3590,8 +3590,8 @@
  {
   "crop": "flip1_C3_k4",
   "variant": "no_refine",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3190749023,
@@ -3642,8 +3642,8 @@
  {
   "crop": "flip1_C3_k4",
   "variant": "first_choice",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3508329391,
@@ -3694,8 +3694,8 @@
  {
   "crop": "flip1_C3_k4",
   "variant": "no_prior",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.384109199,
@@ -3746,8 +3746,8 @@
  {
   "crop": "flip1_C3_k4",
   "variant": "prior_0.5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3627788424,
@@ -3798,8 +3798,8 @@
  {
   "crop": "flip1_C3_k4",
   "variant": "prior_8",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.343767494,
@@ -3850,8 +3850,8 @@
  {
   "crop": "flip1_C3_k4",
   "variant": "rigid",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3413832188,
@@ -3902,8 +3902,8 @@
  {
   "crop": "flip1_C3_k4",
   "variant": "signed",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3596986234,
@@ -3954,8 +3954,8 @@
  {
   "crop": "flip1_C3_k4",
   "variant": "signed_neg",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3109212816,
@@ -4006,8 +4006,8 @@
  {
   "crop": "flip1_C3_k4",
   "variant": "tracefree",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3468521535,
@@ -4058,8 +4058,8 @@
  {
   "crop": "flip1_C3_k4",
   "variant": "uncentred",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3548569083,
@@ -4110,8 +4110,8 @@
  {
   "crop": "flip1_C3_k4",
   "variant": "search_whole_mask",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3508324027,
@@ -4162,8 +4162,8 @@
  {
   "crop": "flip1_C3_k4",
   "variant": "flatfield",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.350807786,
@@ -4214,8 +4214,8 @@
  {
   "crop": "flip1_C3_k4",
   "variant": "signal_only",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3556911945,
@@ -4266,8 +4266,8 @@
  {
   "crop": "flip1_C3_k4",
   "variant": "spacing_p5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3792218876,
@@ -4318,8 +4318,8 @@
  {
   "crop": "flip1_C3_k4",
   "variant": "spacing_m5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3166967126,
@@ -4370,8 +4370,8 @@
  {
   "crop": "flip1_C3_k4",
   "variant": "mirrored",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.2820033729,
@@ -4422,8 +4422,8 @@
  {
   "crop": "flip1_C3_k5",
   "variant": "no_search",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.9665280581,
@@ -4474,8 +4474,8 @@
  {
   "crop": "flip1_C3_k5",
   "variant": "no_refine",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3190749023,
@@ -4526,8 +4526,8 @@
  {
   "crop": "flip1_C3_k5",
   "variant": "first_choice",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3492338061,
@@ -4578,8 +4578,8 @@
  {
   "crop": "flip1_C3_k5",
   "variant": "no_prior",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3790487349,
@@ -4630,8 +4630,8 @@
  {
   "crop": "flip1_C3_k5",
   "variant": "prior_0.5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3607520759,
@@ -4682,8 +4682,8 @@
  {
   "crop": "flip1_C3_k5",
   "variant": "prior_8",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3431784809,
@@ -4734,8 +4734,8 @@
  {
   "crop": "flip1_C3_k5",
   "variant": "rigid",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3406121731,
@@ -4786,8 +4786,8 @@
  {
   "crop": "flip1_C3_k5",
   "variant": "signed",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3599788249,
@@ -4838,8 +4838,8 @@
  {
   "crop": "flip1_C3_k5",
   "variant": "signed_neg",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3248776495,
@@ -4890,8 +4890,8 @@
  {
   "crop": "flip1_C3_k5",
   "variant": "tracefree",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3463099897,
@@ -4942,8 +4942,8 @@
  {
   "crop": "flip1_C3_k5",
   "variant": "uncentred",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3541425765,
@@ -4994,8 +4994,8 @@
  {
   "crop": "flip1_C3_k5",
   "variant": "search_whole_mask",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.267072171,
@@ -5046,8 +5046,8 @@
  {
   "crop": "flip1_C3_k5",
   "variant": "flatfield",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3496736288,
@@ -5098,8 +5098,8 @@
  {
   "crop": "flip1_C3_k5",
   "variant": "signal_only",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3529869914,
@@ -5150,8 +5150,8 @@
  {
   "crop": "flip1_C3_k5",
   "variant": "spacing_p5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3779036936,
@@ -5202,8 +5202,8 @@
  {
   "crop": "flip1_C3_k5",
   "variant": "spacing_m5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3151234599,
@@ -5254,8 +5254,8 @@
  {
   "crop": "flip1_C3_k5",
   "variant": "mirrored",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.2814821601,
@@ -5306,8 +5306,8 @@
  {
   "crop": "flip1_C3_k6",
   "variant": "no_search",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.9677324891,
@@ -5358,8 +5358,8 @@
  {
   "crop": "flip1_C3_k6",
   "variant": "no_refine",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3190749023,
@@ -5410,8 +5410,8 @@
  {
   "crop": "flip1_C3_k6",
   "variant": "first_choice",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3500220478,
@@ -5462,8 +5462,8 @@
  {
   "crop": "flip1_C3_k6",
   "variant": "no_prior",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3795689642,
@@ -5514,8 +5514,8 @@
  {
   "crop": "flip1_C3_k6",
   "variant": "prior_0.5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3617382944,
@@ -5566,8 +5566,8 @@
  {
   "crop": "flip1_C3_k6",
   "variant": "prior_8",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3432821631,
@@ -5618,8 +5618,8 @@
  {
   "crop": "flip1_C3_k6",
   "variant": "rigid",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3410747051,
@@ -5670,8 +5670,8 @@
  {
   "crop": "flip1_C3_k6",
   "variant": "signed",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3598594666,
@@ -5722,8 +5722,8 @@
  {
   "crop": "flip1_C3_k6",
   "variant": "signed_neg",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.310962975,
@@ -5774,8 +5774,8 @@
  {
   "crop": "flip1_C3_k6",
   "variant": "tracefree",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3466720283,
@@ -5826,8 +5826,8 @@
  {
   "crop": "flip1_C3_k6",
   "variant": "uncentred",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3544433415,
@@ -5878,8 +5878,8 @@
  {
   "crop": "flip1_C3_k6",
   "variant": "search_whole_mask",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3500679731,
@@ -5930,8 +5930,8 @@
  {
   "crop": "flip1_C3_k6",
   "variant": "flatfield",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3498295248,
@@ -5982,8 +5982,8 @@
  {
   "crop": "flip1_C3_k6",
   "variant": "signal_only",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.356294632,
@@ -6034,8 +6034,8 @@
  {
   "crop": "flip1_C3_k6",
   "variant": "spacing_p5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3781126958,
@@ -6086,8 +6086,8 @@
  {
   "crop": "flip1_C3_k6",
   "variant": "spacing_m5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3152574616,
@@ -6138,8 +6138,8 @@
  {
   "crop": "flip1_C3_k6",
   "variant": "mirrored",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.2812482417,
@@ -6190,8 +6190,8 @@
  {
   "crop": "flip1_C3_k7",
   "variant": "no_search",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.9681498408,
@@ -6242,8 +6242,8 @@
  {
   "crop": "flip1_C3_k7",
   "variant": "no_refine",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3190749023,
@@ -6294,8 +6294,8 @@
  {
   "crop": "flip1_C3_k7",
   "variant": "first_choice",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3499002457,
@@ -6346,8 +6346,8 @@
  {
   "crop": "flip1_C3_k7",
   "variant": "no_prior",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3804866672,
@@ -6398,8 +6398,8 @@
  {
   "crop": "flip1_C3_k7",
   "variant": "prior_0.5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3610779345,
@@ -6450,8 +6450,8 @@
  {
   "crop": "flip1_C3_k7",
   "variant": "prior_8",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3431737721,
@@ -6502,8 +6502,8 @@
  {
   "crop": "flip1_C3_k7",
   "variant": "rigid",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3408720493,
@@ -6554,8 +6554,8 @@
  {
   "crop": "flip1_C3_k7",
   "variant": "signed",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3597924113,
@@ -6606,8 +6606,8 @@
  {
   "crop": "flip1_C3_k7",
   "variant": "signed_neg",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3138112128,
@@ -6658,8 +6658,8 @@
  {
   "crop": "flip1_C3_k7",
   "variant": "tracefree",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3466786742,
@@ -6710,8 +6710,8 @@
  {
   "crop": "flip1_C3_k7",
   "variant": "uncentred",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3540061116,
@@ -6762,8 +6762,8 @@
  {
   "crop": "flip1_C3_k7",
   "variant": "search_whole_mask",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3499937654,
@@ -6814,8 +6814,8 @@
  {
   "crop": "flip1_C3_k7",
   "variant": "flatfield",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.348752737,
@@ -6866,8 +6866,8 @@
  {
   "crop": "flip1_C3_k7",
   "variant": "signal_only",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3556575477,
@@ -6918,8 +6918,8 @@
  {
   "crop": "flip1_C3_k7",
   "variant": "spacing_p5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3779858988,
@@ -6970,8 +6970,8 @@
  {
   "crop": "flip1_C3_k7",
   "variant": "spacing_m5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3151163819,
@@ -7022,8 +7022,8 @@
  {
   "crop": "flip1_C3_k7",
   "variant": "mirrored",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.2814154029,
@@ -7074,8 +7074,8 @@
  {
   "crop": "flip1_C3_k8",
   "variant": "no_search",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.9670535326,
@@ -7126,8 +7126,8 @@
  {
   "crop": "flip1_C3_k8",
   "variant": "no_refine",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3190749023,
@@ -7178,8 +7178,8 @@
  {
   "crop": "flip1_C3_k8",
   "variant": "first_choice",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3500734866,
@@ -7230,8 +7230,8 @@
  {
   "crop": "flip1_C3_k8",
   "variant": "no_prior",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3802524209,
@@ -7282,8 +7282,8 @@
  {
   "crop": "flip1_C3_k8",
   "variant": "prior_0.5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3618229926,
@@ -7334,8 +7334,8 @@
  {
   "crop": "flip1_C3_k8",
   "variant": "prior_8",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3433720469,
@@ -7386,8 +7386,8 @@
  {
   "crop": "flip1_C3_k8",
   "variant": "rigid",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3410270214,
@@ -7438,8 +7438,8 @@
  {
   "crop": "flip1_C3_k8",
   "variant": "signed",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3598576784,
@@ -7490,8 +7490,8 @@
  {
   "crop": "flip1_C3_k8",
   "variant": "signed_neg",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3210911453,
@@ -7542,8 +7542,8 @@
  {
   "crop": "flip1_C3_k8",
   "variant": "tracefree",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3469713628,
@@ -7594,8 +7594,8 @@
  {
   "crop": "flip1_C3_k8",
   "variant": "uncentred",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3543471396,
@@ -7646,8 +7646,8 @@
  {
   "crop": "flip1_C3_k8",
   "variant": "search_whole_mask",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3500734866,
@@ -7698,8 +7698,8 @@
  {
   "crop": "flip1_C3_k8",
   "variant": "flatfield",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3505075276,
@@ -7750,8 +7750,8 @@
  {
   "crop": "flip1_C3_k8",
   "variant": "signal_only",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3567039371,
@@ -7802,8 +7802,8 @@
  {
   "crop": "flip1_C3_k8",
   "variant": "spacing_p5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3781597283,
@@ -7854,8 +7854,8 @@
  {
   "crop": "flip1_C3_k8",
   "variant": "spacing_m5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3159079629,
@@ -7906,8 +7906,8 @@
  {
   "crop": "flip1_C3_k8",
   "variant": "mirrored",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.2809823453,
@@ -7958,8 +7958,8 @@
  {
   "crop": "flip1_C3_k9",
   "variant": "no_search",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.9380794764,
@@ -8010,8 +8010,8 @@
  {
   "crop": "flip1_C3_k9",
   "variant": "no_refine",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3190749023,
@@ -8062,8 +8062,8 @@
  {
   "crop": "flip1_C3_k9",
   "variant": "first_choice",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3492409885,
@@ -8114,8 +8114,8 @@
  {
   "crop": "flip1_C3_k9",
   "variant": "no_prior",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3846309185,
@@ -8166,8 +8166,8 @@
  {
   "crop": "flip1_C3_k9",
   "variant": "prior_0.5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3619785607,
@@ -8218,8 +8218,8 @@
  {
   "crop": "flip1_C3_k9",
   "variant": "prior_8",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3431074321,
@@ -8270,8 +8270,8 @@
  {
   "crop": "flip1_C3_k9",
   "variant": "rigid",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3403556347,
@@ -8322,8 +8322,8 @@
  {
   "crop": "flip1_C3_k9",
   "variant": "signed",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3597329557,
@@ -8374,8 +8374,8 @@
  {
   "crop": "flip1_C3_k9",
   "variant": "signed_neg",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3390965164,
@@ -8426,8 +8426,8 @@
  {
   "crop": "flip1_C3_k9",
   "variant": "tracefree",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.346287936,
@@ -8478,8 +8478,8 @@
  {
   "crop": "flip1_C3_k9",
   "variant": "uncentred",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3540869355,
@@ -8530,8 +8530,8 @@
  {
   "crop": "flip1_C3_k9",
   "variant": "search_whole_mask",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.742248714,
@@ -8582,8 +8582,8 @@
  {
   "crop": "flip1_C3_k9",
   "variant": "flatfield",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3503115177,
@@ -8634,8 +8634,8 @@
  {
   "crop": "flip1_C3_k9",
   "variant": "signal_only",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3530115187,
@@ -8686,8 +8686,8 @@
  {
   "crop": "flip1_C3_k9",
   "variant": "spacing_p5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.3778451142,
@@ -8738,8 +8738,8 @@
  {
   "crop": "flip1_C3_k9",
   "variant": "spacing_m5",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.315078755,
@@ -8790,8 +8790,8 @@
  {
   "crop": "flip1_C3_k9",
   "variant": "mirrored",
-  "version": "3.2.1",
-  "code": "4ae83d585bf3",
+  "version": "3.2.2",
+  "code": "08c30f2368b0",
   "T_oct2mri": [
    [
     0.2815487683,

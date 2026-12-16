@@ -20,7 +20,7 @@ import numpy as np
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from bench.ablate import code_id  # noqa: E402
+from bench.code_id import code_id  # noqa: E402
 from bench.paths import BENCH_RUNS  # noqa: E402
 from octreg import __version__  # noqa: E402
 from octreg.params import Params  # noqa: E402

@@ -39,7 +39,7 @@ from bench.ablate import VARIANTS  # noqa: E402
 from bench.paths import BENCH_RUNS, MRI_I58, OCT_I58, PROJECT_ROOT, WSL, host_path  # noqa: E402
 
 AFFINE = [  # panel, overlay: RUN/... in the octreg run, else under --baselines
-    ("start", "affine/reference/centres"), ("octreg", "RUN/oct_in_mri.nii.gz"), ("reg_aladin", "affine/niftyreg/center"),
+    ("start", "affine/start/centres"), ("octreg", "RUN/oct_in_mri.nii.gz"), ("reg_aladin", "affine/niftyreg/center"),
     ("greedy", "affine/greedy/centers"), ("elastix", "affine/elastix/center"),
     ("mri_robust_register", "affine/mri_robust_register/default_com"), ("ants", "affine/ants/com"),
     ("mri_coreg", "affine/mri_coreg/default"), ("flirt", "affine/flirt/search_x10"), ("synthmorph", "affine/synthmorph/affine")]
@@ -77,8 +77,8 @@ def freeview_window(path):
 def view(img, plane, point):
     """freeview options and view size (W, H) for `plane` of img through `point` (RAS mm), one screen pixel per voxel.
 
-    That holds for a grid along the world axes whose voxels are square in the plane and of that size along its longest
-    axis, as the I58 MRI crop and the I46 OCT in axial planes.
+    This holds when the grid's axes follow the world axes and its voxels have one size in the plane and along the axis
+    with the most voxels and the largest extent, as for the I58 MRI crop and for the I46 OCT in axial planes.
     """
     A, shape = img.affine, img.shape[:3]
     ax = [int(np.argmax(np.abs(A[w, :3]))) for w in range(3)]      # array axis along each world axis
@@ -201,8 +201,14 @@ def main():
                     help="the volume whose freeview default window every OCT panel takes (default: the moving image of "
                     "bench/baselines)")
     ap.add_argument("-o", "--out", type=Path, default=REPO / "docs" / "figures")
-    ap.add_argument("--work", type=Path, default=BENCH_RUNS / "I58" / "figures")
+    ap.add_argument("--work", type=Path, default=BENCH_RUNS / "I58" / "figures",
+                    help="folder for the MRI foreground surface, the freeview command files and the logs "
+                    "(default: <project root>/bench_runs/I58/figures)")
     a = ap.parse_args()
+    stages = a.stages.split(",")
+    unknown = [s for s in stages if s not in STAGES]
+    if unknown:
+        ap.error(f"unknown stages {unknown}, choose from {','.join(STAGES)}")
     a.work.mkdir(parents=True, exist_ok=True)
     for d in STAGES:
         (a.out / d).mkdir(parents=True, exist_ok=True)
@@ -223,7 +229,6 @@ def main():
     nib.save(nib.Nifti1Image(tissue.astype(np.uint8), mi.affine, hdr), str(a.work / "mri_tissue.nii.gz"))
 
     surf = a.work / "mri_tissue.surf"
-    stages = a.stages.split(",")
     abl = overlays(a.ablation, a.octreg_run, a.oct, a.mri) if a.ablation.is_dir() and "ablation" in stages else None
     if abl is None:
         print(f"no ablation directory {a.ablation}: the panels in {a.out / 'ablation'} are not made again"

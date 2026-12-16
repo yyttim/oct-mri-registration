@@ -10,10 +10,12 @@ dist/
 *.nii
 *.nii.gz
 *.mgz
+*.mgh
 *.npy
 *.npz
 *.tif
 *.tiff
+*.mat
 # run outputs, the baseline comparison and the data root of the bench scripts
 /bench_runs/
 /baselines/

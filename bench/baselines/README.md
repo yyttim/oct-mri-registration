@@ -42,28 +42,19 @@ lists every stored run, and [i58/runs.py](i58/runs.py) holds the commands.
 | `evaluate_runs.py` | each run's `oct_in_mri.nii.gz` by octreg's resampler and its row of `summary_affine.json`, for runs with a passing check |
 | `summarise.py` | `affine.md` from `summary_affine.json` and `notes.json`, a copy of `summary_affine.json` beside it, and `result.json` and `ablation.json` of `bench/results/I58` |
 | `standard_tools.py` | the tools and settings of the I46 test with their scripts, conversion and check, for `bench/i46/baselines.py` |
-| `elastix_defaults/` | the model-zoo rigid and affine parameter files of elastix, used by `i58/runs.py` and `standard_tools.py` |
+| `elastix_defaults/` | the model-zoo `Parameters_Rigid.txt` and `Parameters_Affine.txt` of elastix, with the result image written as float NIfTI and the default start `GeometricalCenter` written out, used by `i58/runs.py` and `standard_tools.py` |
 
 `summary_affine.json`, `notes.json` and `affine.md` are stored in `bench/results/I58/baselines/`, and the panels of
 BASELINES.md in `docs/figures/affine/`.
 
 ## Running
 
-The commands need the tools and the two environment files of [INSTALL.md](INSTALL.md). They run from the repository
-root, after the first command block of [bench/README.md](../README.md#i58) and in the same shell.
+The commands are in the I58 block of [bench/README.md](../README.md#i58), from `prepare_inputs.py` to `summarise.py`. They
+need the tools and the two environment files of [INSTALL.md](INSTALL.md).
 
-```bash
-B=${OCTREG_PROJECT_ROOT:-.}/baselines
-python bench/baselines/prepare_inputs.py --oct $OCT --mri $MRI -o $B/inputs
-python bench/baselines/i58/runs.py prepare
-bash $B/affine/queue.sh
-python bench/baselines/i58/runs.py convert
-python bench/baselines/evaluate_runs.py $B/affine/*/* --octreg-run $RUNS/octreg --oct $OCT --mri $MRI
-python bench/baselines/summarise.py
-```
-
-Each run has the folder `$B/affine/<tool>/<variant>`, named `<tool>_<variant>` in the tables. `queue.sh` starts the runs one
-at a time. It runs greedy with the Python that ran `runs.py prepare`, so that Python needs `picsl_greedy`.
+Each run has the folder `<project root>/baselines/affine/<tool>/<variant>`, named `<tool>_<variant>` in the tables.
+`queue.sh` starts the runs one at a time. It runs greedy with the Python that ran `runs.py prepare`, so that Python needs
+`picsl_greedy`.
 `elastix/identity`, elastix from the header alignment, stops with an error and writes no transform. The affine step of
 `mri_robust_register/noinit` maps the OCT outside the MRI crop. Neither run has a passing `check.json`, so `evaluate_runs.py`
 skips both. The rigid step of `mri_robust_register/noinit` is the run `mri_robust_register/noinit_rigid_only`.

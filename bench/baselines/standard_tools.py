@@ -17,7 +17,8 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1])]
-from bench.paths import WSL, host_path  # noqa: E402
+import convert_affines as C  # noqa: E402
+from bench.paths import WSL, host_path, shell_path  # noqa: E402
 
 TOOLS = ["reg_aladin", "greedy", "elastix", "ants", "mri_robust_register", "mri_coreg", "flirt", "synthmorph"]
 SETTING = {"reg_aladin": "defaults (image centres)", "greedy": "NMI, -ia-image-centers",
@@ -63,7 +64,6 @@ def made_from(record, sources):
 def prepare_inputs(d, oct_path, mri_path):
     """Write d/oct.nii.gz, the OCT box-averaged to the MRI spacing, d/mri.nii.gz and their x10 copies, and return d."""
     from octreg import geometry as G, io
-    from convert_affines import scale_header
     d, src = Path(d), {"oct": str(Path(oct_path).resolve()), "mri": str(Path(mri_path).resolve())}
     if made_from(d / "inputs.json", src):
         return d
@@ -73,24 +73,25 @@ def prepare_inputs(d, oct_path, mri_path):
     io.save_nifti(arr, A, d / "oct.nii.gz")
     shutil.copy(mri_path, d / "mri.nii.gz")
     for f in ("oct", "mri"):
-        nib.save(scale_header(nib.load(str(d / f"{f}.nii.gz")), 10.0), str(d / f"{f}_x10.nii.gz"))
+        C.write_x10(d / f"{f}.nii.gz", d / f"{f}_x10.nii.gz")
     (d / "inputs.json").write_text(json.dumps(src, indent=1), encoding="utf-8")
     return d
 
 
 def prepare_mask(d, mask):
-    """Write d/oct_mask.nii.gz, the mask file on the grid of d/oct.nii.gz, with its x10 copy, and return d."""
-    from octreg import geometry as G, io
-    from convert_affines import scale_header
+    """Write d/oct_mask.nii.gz, the mask file on the grid of d/oct.nii.gz, with its x10 copy, and return d.
+
+    The mask is resampled as octreg resamples an --oct-mask.
+    """
+    from octreg import io
+    from octreg.register import _mask_on
     d, src = Path(d), {"mask": str(Path(mask).resolve())}
     if made_from(d / "mask.json", src):
         return d
-    o, v = nib.load(str(d / "oct.nii.gz")), io.load_volume(mask)
-    # the same resampling as octreg's --oct-mask
-    frac, A = G.resample_iso(v, max(float(np.linalg.norm(o.affine[:3, 0])), float(v.spacing_mm.min())), binary=True)
-    m = G.resample_to(frac, A, o.shape, o.affine, np.eye(4)) > 0.5
+    o = nib.load(str(d / "oct.nii.gz"))
+    m = _mask_on(io.load_volume(mask), o.shape, o.affine, float(np.linalg.norm(o.affine[:3, 0])))
     io.save_nifti(m.astype(np.uint8), o.affine, d / "oct_mask.nii.gz")
-    nib.save(scale_header(nib.load(str(d / "oct_mask.nii.gz")), 10.0), str(d / "oct_mask_x10.nii.gz"))
+    C.write_x10(d / "oct_mask.nii.gz", d / "oct_mask_x10.nii.gz")
     (d / "mask.json").write_text(json.dumps(src, indent=1), encoding="utf-8")
     return d
 
@@ -168,7 +169,7 @@ def script(tool, run, inp):
                        f"mri_vol2vol --mov {I}/oct.nii.gz --targ {I}/mri.nii.gz --lta aff.lta --o warped_check.nii.gz "
                        "--trilin >> log.txt 2>&1"]
     if base == "greedy":     # picsl_greedy with this Python, not in WSL
-        Iw, Rw, Pw = (str(x).replace("\\", "/") for x in (inp, run, PY))
+        Iw, Rw, Pw = shell_path(inp), shell_path(run), Path(PY).as_posix()
         g = lambda a: f'"{Pw}" -c "import picsl_greedy; picsl_greedy.Greedy3D().execute(\'{a}\')"'
         s = " -search 1000 any 20" if tool == "greedy_search" else ""
         m = f" -mm {Iw}/oct_mask.nii.gz" if mask else ""
@@ -205,15 +206,14 @@ def prepare(base, runs, inputs):
                     (run / f).write_bytes(b.replace(on, b'(AutomaticTransformInitialization "false")'))
         (run / "run.sh").write_text("\n".join(script(tool, run, inp)) + "\n", encoding="utf-8", newline="\n")
         launch = (f"MSYS_NO_PATHCONV=1 wsl bash {host_path(run / 'run.sh')}" if WSL and EXTENDS.get(tool, tool) != "greedy"
-                  else f'bash "{str(run / "run.sh").replace(chr(92), "/")}"')
-        lines.append(f'[ -f "{str(run / "time.txt").replace(chr(92), "/")}" ] || {launch}; echo "{crop}/{tool} done"')
+                  else f'bash "{shell_path(run / "run.sh")}"')
+        lines.append(f'[ -f "{shell_path(run / "time.txt")}" ] || {launch}; echo "{crop}/{tool} done"')
     (Path(base) / "queue.sh").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print(len(runs), "runs prepared:", Path(base) / "queue.sh")
 
 
 def convert(tool, run, inp):
     """Return the tool's transform as a 4x4 OCT world -> MRI world in NIfTI RAS mm."""
-    import convert_affines as C
     tool = EXTENDS.get(tool, tool)
     if tool == "elastix":
         return C.elastix_run_to_mov2fix_ras(run)
@@ -243,7 +243,8 @@ def check(tool, run, inp, T):
     out = {"check_r": None, "check_dice": None,
            "check_voxels": {"tool": int(a.sum()), "converted": int(b.sum()), "crop": int(w.size)}}
     if sel.any():
-        out.update(check_r=round(float(np.corrcoef(w[sel], mine[sel])[0, 1]), 4),
+        r = np.corrcoef(w[sel], mine[sel])[0, 1]                 # nan where one image is constant over sel
+        out.update(check_r=round(float(r), 4) if np.isfinite(r) else None,
                    check_dice=round(float(2 * (a & b).sum() / (a.sum() + b.sum())), 4))
     return out
 

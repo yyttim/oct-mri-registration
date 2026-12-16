@@ -120,7 +120,7 @@ def octreg_section(rows):
         "over the runs of the row, and the search rank is the rank of the search pose that won the refinement, with its number "
         "of runs.")
     out += ["| condition | distance from R, median (range) (mm) | p95 / max (mm) | from L, median (mm) "
-            "| rotation from R (°) | search rank |", "|---|---|---|---|---|---|"]
+            "| rotation from R, range (°) | search rank |", "|---|---|---|---|---|---|"]
     for im, cond, masked in conditions():
         r = [x for x in rows if x["image"] == im and x["cond"] == cond and x["oct_mask"] == masked]
         d = [x["mean_mm"] for x in r]
@@ -163,7 +163,7 @@ def tool_row(method, setting, r):
     return f"| {method} | {setting} | {fmt(med(d))} ({rng(d)}) | {sum('mean_mm' not in x for x in r)} |"
 
 
-def tools_section(rows, bl, bls):
+def tools_section(rows, tool_runs, search_runs):
     names = [crop_name(PRIMARY, "C3", k) for k in range(SEEDS)]
     start = [start_pose(n) for n in names]
     out = ["## Standard tools", ""] + para(
@@ -175,15 +175,16 @@ def tools_section(rows, bl, bls):
     octreg = [x for x in rows if not x["oct_mask"] and x["name"] in names]
     out += TOOL_HEAD + [tool_row("the start", "no registration", start),
                         tool_row("octreg", "its default parameters", octreg)]
-    for tr in (bl, bls):
-        for t in dict.fromkeys(x["tool"] for x in tr):
-            r = [x for x in tr if x["tool"] == t and x["crop"] in names]
+    for runs in (tool_runs, search_runs):
+        for t in dict.fromkeys(x["tool"] for x in runs):
+            r = [x for x in runs if x["tool"] == t and x["crop"] in names]
             out.append(tool_row(t, r[0]["setting"], r))
-    out += [""] + para(f"Over all {len(bl)} runs at the documented settings, on the crops of this table and of the next, the "
-                       f"median rotation from R is {fmt(med([x.get('rotation_deg', INF) for x in bl]), 0)}°.")
+    rotations = [INF if x.get("rotation_deg") is None else x["rotation_deg"] for x in tool_runs]
+    out += [""] + para(f"Over all {len(tool_runs)} runs at the documented settings, on the crops of this table and of the "
+                       f"next, the median rotation from R is {fmt(med(rotations), 0)}°.")
     others = [im for im in FLIPS if im != PRIMARY]
     k0 = [("octreg", {x["name"]: x for x in rows})]
-    k0 += [(t, {x["crop"]: x for x in bl if x["tool"] == t}) for t in dict.fromkeys(x["tool"] for x in bl)]
+    k0 += [(t, {x["crop"]: x for x in tool_runs if x["tool"] == t}) for t in dict.fromkeys(x["tool"] for x in tool_runs)]
     out += para("The same on the C3 k = 0 crop of the 20° and 30° FLASH: distance from R (mm).")
     out += ["| method | " + " | ".join(f"{FLIPS[im][1]}° FLASH" for im in others) + " |", "|---|" + "---|" * len(others)]
     for method, d in k0:
@@ -206,14 +207,13 @@ def errors_text(rows):
             by.setdefault(x["tool"], []).append(x)
     parts = []
     for t, r in by.items():
-        msgs = list(dict.fromkeys(re.sub(r"\b\d+ / \d+\b", "n / m", re.sub(r"^Description:\s*", "",
-                                                                             x.get("log_error") or x["error"][0]))
-                                  for x in r))
+        lines = (re.sub(r"^Description:\s*", "", x.get("log_error") or x["error"][0]) for x in r)
+        msgs = list(dict.fromkeys(re.sub(r"\b\d+ / \d+\b", "n / m", s) for s in lines))   # sample counts differ by run
         parts.append(f"{t} ended without a transform on k = {ks(r)}, its log: " + " or ".join(f'"{m}"' for m in msgs) + ".")
     return para("Tool errors. " + (" ".join(parts) if parts else "None."))
 
 
-def mask_section(bl, blm):
+def mask_section(tool_runs, mask_runs):
     """The tools with the test's specimen mask as the moving mask (baselines.py --mask), each under its unmasked row."""
     names = [crop_name(PRIMARY, "C3", k) for k in range(SEEDS)]
     out = ["## Standard tools with a moving mask", ""] + para(
@@ -223,28 +223,28 @@ def mask_section(bl, blm):
         "reg_aladin (bench/baselines/INSTALL.md)."
         + (" elastix counts a sample that maps outside the moving mask as invalid and stops when fewer than a quarter of its "
            "samples are valid (RequiredRatioOfValidSamples, 0.25 by default)."
-           if any(x["tool"] == "elastix_mask" and "mean_mm" not in x for x in blm) else ""))
+           if any(x["tool"] == "elastix_mask" and "mean_mm" not in x for x in mask_runs) else ""))
     out += TOOL_HEAD
     same = {}
-    for t in dict.fromkeys(x["tool"] for x in blm):
+    for t in dict.fromkeys(x["tool"] for x in mask_runs):
         base = t.removesuffix("_mask")
-        r0 = [x for x in bl if x["tool"] == base and x["crop"] in names]
-        r1 = [x for x in blm if x["tool"] == t and x["crop"] in names]
+        r0 = [x for x in tool_runs if x["tool"] == base and x["crop"] in names]
+        r1 = [x for x in mask_runs if x["tool"] == t and x["crop"] in names]
         out += [tool_row(base, r0[0]["setting"], r0), tool_row(t, r1[0]["setting"], r1)]
         d0 = {x["crop"]: x.get("mean_mm") for x in r0}
         same[t] = (sum(x["crop"] in d0 and x.get("mean_mm") == d0[x["crop"]] for x in r1), len(r1))
     out += [""] + para(
         "Masked runs that end at the distance from R of the unmasked run (to 0.1 µm), or in a tool error where it does: "
         + ", ".join(f"{t} {k}/{n}" for t, (k, n) in same.items()) + ".")
-    return trim(out + errors_text([x for x in blm if x["crop"] in names]))
+    return trim(out + errors_text([x for x in mask_runs if x["crop"] in names]))
 
 
-def near_section(bln):
+def near_section(near_runs):
     """The tools from a start near R, given as the header of the moving image (baselines.py --near)."""
     names = [crop_name(PRIMARY, "C3", k) for k in range(SEEDS)]
-    bln = [x for x in bln if x["crop"] in names]
-    st = list({x["crop"]: x["start_pose"] for x in bln if "start_pose" in x}.values())
-    hs = list({x["crop"]: x["start_from_S"] for x in bln if "start_from_S" in x}.values())
+    near_runs = [x for x in near_runs if x["crop"] in names]
+    st = list({x["crop"]: x["start_pose"] for x in near_runs if "start_pose" in x}.values())
+    hs = list({x["crop"]: x["start_from_S"] for x in near_runs if "start_from_S" in x}.values())
     out = ["## Start near R", ""] + para(
         "The tools at their documented settings, started near R, on the C3 crops of the 10° FLASH. The start of crop k is R "
         f"turned by {NEAR_DEG:g}° about a random axis through the centre of the OCT tissue and shifted by {NEAR_MM:g} mm in a "
@@ -255,10 +255,10 @@ def near_section(bln):
         f"the tissue, at most {fmt(max([h['max_mm'] for h in hs], default=None))} mm), {rng([x['mean_mm'] for x in st])} mm "
         f"and {rng([x['rotation_deg'] for x in st], 1)}° from R. The start row is that pose without registration.")
     out += TOOL_HEAD + [tool_row("the start", "no registration", st)]
-    for t in dict.fromkeys(x["tool"] for x in bln):
-        r = [x for x in bln if x["tool"] == t]
+    for t in dict.fromkeys(x["tool"] for x in near_runs):
+        r = [x for x in near_runs if x["tool"] == t]
         out.append(tool_row(t, r[0]["setting"], r))
-    return trim(out + [""] + errors_text(bln))
+    return trim(out + [""] + errors_text(near_runs))
 
 
 CONTROLS = (("near_mask", "the start near R with the test's specimen mask as the moving mask, for the tools that take one, "
@@ -301,7 +301,10 @@ def check_section(*groups):
         "check_voxels of the baselines JSON files hold every standard-tool run with a transform. elastix resamples with a "
         "cubic B-spline (FinalBSplineInterpolationOrder 3), which overshoots at the hard edge of the zeroed OCT and leaves "
         "small non-zero values around the tissue, so on that OCT its own resampling has more non-zero voxels than the "
-        "converted one, hence its lower Dice.")
+        "converted one, hence its lower Dice. flirt writes zero wherever it samples beyond the outer voxel centres of the "
+        "OCT, while octreg's trilinear resampling falls to zero over one more voxel. The OCT as released has non-zero values "
+        "on the faces of its volume, so where a face lies inside the crop the converted image has a one-voxel rim that "
+        "flirt's lacks, hence flirt's lower r and Dice on that OCT.")
     out += ["| tool | OCT | runs | lowest r | lowest Dice |", "|---|---|---|---|---|"]
     by = {}
     for x in rows:
@@ -351,10 +354,11 @@ def main():
     if len(codes) > 1:
         sys.exit(f"octreg.json, ablation.json and starts.json mix octreg versions and codes {sorted(map(str, codes))}")
     st, abl = load("starts.json") or [], load("ablation.json") or []
-    bl, bls, blm, bln = (load(f"baselines{s}.json") for s in ("", "_search", "_mask", "_near"))
-    ctl = {kind: load(f"baselines_{kind}.json") for kind, _ in CONTROLS}
-    ctl["near_zeroed"] = [{**x, "tool": x["tool"] + "_zeroed"} for x in ctl["near_zeroed"] or []]   # set apart from --near
-    groups = [g for g in (bl, bls, blm, bln, *ctl.values()) if g]
+    tool_runs, search_runs, mask_runs, near_runs = (load(f"baselines{s}.json") for s in ("", "_search", "_mask", "_near"))
+    control_runs = {kind: load(f"baselines_{kind}.json") for kind, _ in CONTROLS}
+    zeroed = control_runs["near_zeroed"] or []
+    control_runs["near_zeroed"] = [{**x, "tool": x["tool"] + "_zeroed"} for x in zeroed]   # set apart from --near
+    groups = [g for g in (tool_runs, search_runs, mask_runs, near_runs, *control_runs.values()) if g]
     out = ["# I46: results", ""] + para(
         "Generated by bench/i46/summarise.py from the JSON files next to this one and, for the start row of the Standard "
         "tools table and its rotation from R, from the inputs of prepare.py. bench/i46/README.md describes the test, and "
@@ -367,14 +371,14 @@ def main():
         out += octreg_section(rows) + [""]
     if st:
         out += starts_section(st) + [""]
-    if bl and bls:
-        out += tools_section(rows, bl, bls) + [""]
-    if bl and blm:
-        out += mask_section(bl, blm) + [""]
-    if bln:
-        out += near_section(bln) + [""]
-    if any(ctl.values()):
-        out += controls_section(ctl) + [""]
+    if tool_runs and search_runs:
+        out += tools_section(rows, tool_runs, search_runs) + [""]
+    if tool_runs and mask_runs:
+        out += mask_section(tool_runs, mask_runs) + [""]
+    if near_runs:
+        out += near_section(near_runs) + [""]
+    if any(control_runs.values()):
+        out += controls_section(control_runs) + [""]
     if groups:
         out += check_section(*groups) + [""]
     if abl:

@@ -8,36 +8,37 @@ import numpy as np
 import scipy.sparse as sp
 from scipy.sparse.linalg import splu
 
-from . import data
-
-FIELD = int(round(2.56 / data.VOX))     # control spacing of the field, pixels
-HUBER = round(0.005 / data.VOX, 6)      # threshold of the Huber loss, pixels and planes
-EPS = round(0.001 / data.VOX, 6)        # smoothing of the L1 penalties
-# L1 weights on the tiles and between neighbouring tiles, divided by VOX to keep their balance with the squared
-# residuals in pixels at any voxel
-LAM_TILE = round(0.0006 / data.VOX, 6)
-LAM_FUSE = round(0.015 / data.VOX, 6)
-LAM_FIELD = 0.1                         # ridge on the field's control values
+FIELD_MM = 2.56                 # control spacing of the field
+HUBER_MM = 0.005                # threshold of the Huber loss
+EPS_MM = 0.001                  # smoothing of the L1 penalties
+# L1 weights on the tiles and between neighbouring tiles, which solve divides by the working voxel in mm to keep their
+# balance with the squared residuals in pixels at any voxel
+LAM_TILE = 0.0006
+LAM_FUSE = 0.015
+LAM_FIELD = 0.1                 # ridge on the field's control values
+ITERS = 60                      # reweighting rounds, at most
+TOL = 0.01                      # stop when no unknown moves more than this between rounds, pixels and planes
 
 
 def _b3(u):
+    """The four cubic B-spline weights at u in [0, 1), for numpy arrays and torch tensors."""
     u2, u3 = u * u, u * u * u
-    return np.stack([(1 - u) ** 3, 3 * u3 - 6 * u2 + 4, -3 * u3 + 3 * u2 + 3 * u + 1, u3], -1) / 6.0
+    return (1 - u) ** 3 / 6, (3 * u3 - 6 * u2 + 4) / 6, (-3 * u3 + 3 * u2 + 3 * u + 1) / 6, u3 / 6
 
 
 class Spline:
-    """Cubic B-spline over the in-plane working grid with control spacing G pixels (Rueckert et al., 1999)."""
+    """Cubic B-spline over a working grid of ny x nx pixels with control spacing G pixels (Rueckert et al., 1999)."""
 
-    def __init__(self, G):
-        self.G = G
-        self.gy, self.gx = int(np.ceil(data.NY / G)) + 3, int(np.ceil(data.NX / G)) + 3
+    def __init__(self, G, ny, nx):
+        self.G, self.ny, self.nx = G, ny, nx
+        self.gy, self.gx = int(np.ceil(ny / G)) + 3, int(np.ceil(nx / G)) + 3
         self.n = self.gy * self.gx
 
     def weights(self, y, x):
         """Indices and weights, both (N, 16), of the control values acting at points y, x in working pixels."""
-        fy, fx = np.clip(y, 0, data.NY - 1e-3) / self.G, np.clip(x, 0, data.NX - 1e-3) / self.G
+        fy, fx = np.clip(y, 0, self.ny - 1e-3) / self.G, np.clip(x, 0, self.nx - 1e-3) / self.G
         jy, jx = np.floor(fy).astype(int), np.floor(fx).astype(int)
-        by, bx = _b3(fy - jy), _b3(fx - jx)
+        by, bx = np.stack(_b3(fy - jy), -1), np.stack(_b3(fx - jx), -1)
         idx = ((jy[:, None] + np.arange(4))[:, :, None] * self.gx + (jx[:, None] + np.arange(4))[:, None, :]).reshape(-1, 16)
         return idx, (by[:, :, None] * bx[:, None, :]).reshape(-1, 16)
 
@@ -59,9 +60,13 @@ def _design(m, lay, slabs, spl):
         for k, x, y, sg in ((kof[int(c["t"])], c["xB"], c["yB"], 1.0), (kof[int(c["s"])], c["xA"], c["yA"], -1.0)):
             cell = lay.cell(x, y, slabs[k])
             base = k * per
-            R += [r, r]; C += [np.full(N, base), base + 1 + cell]; V += [np.full(N, sg), np.full(N, sg)]
+            R += [r, r]
+            C += [np.full(N, base), base + 1 + cell]
+            V += [np.full(N, sg), np.full(N, sg)]
             idx, w = spl.weights(y, x)
-            R.append(np.repeat(r, 16)); C.append((base + 1 + n + idx).ravel()); V.append(sg * w.ravel())
+            R.append(np.repeat(r, 16))
+            C.append((base + 1 + n + idx).ravel())
+            V.append(sg * w.ravel())
         off += N
     cat = np.concatenate
     A = sp.csr_matrix((cat(V), (cat(R), cat(C))), shape=(off, K * per))
@@ -69,29 +74,29 @@ def _design(m, lay, slabs, spl):
     return A, b, per
 
 
-def _mean_zero(cols, size, w=1e6):
-    """Quadratic penalty w (sum over the columns cols)^2, which holds their mean at zero."""
+def _mean_zero(cols, size):
+    """Quadratic penalty 1e6 (sum over the columns cols)^2, which holds their mean at zero."""
     r, c = np.repeat(cols, len(cols)), np.tile(cols, len(cols))
-    return sp.csr_matrix((np.full(len(r), w), (r, c)), shape=(size, size))
+    return sp.csr_matrix((np.full(len(r), 1e6), (r, c)), shape=(size, size))
 
 
 def _huber(r, h):
     return np.where(r <= h, 1.0, h / np.maximum(r, 1e-9))
 
 
-def solve(m, lay, slabs, huber=HUBER, lam_tile=LAM_TILE, lam_fuse=LAM_FUSE, eps=EPS, G=FIELD, lam_field=LAM_FIELD,
-          iters=60, tol=0.01):
-    """Placement of the slabs and their tiles that fits the matches m.
+def solve(block, m, lay, lam_tile=LAM_TILE, lam_fuse=LAM_FUSE, lam_field=LAM_FIELD):
+    """Placement of the slabs of block and their tiles that fits the matches m.
 
-    m: correspondence sets, dicts with zA, yA, xA, zB, yB, xB, s, t in pixels and planes. G: control spacing of the
-    field in pixels. huber, eps and tol in pixels and planes. Returns slabs, shift (K, 3), tiles (K, n, 3), field
-    (K, 3, control values) and G, along x, y and depth.
+    m: correspondence sets, dicts with zA, yA, xA, zB, yB, xB, s, t in pixels and planes. Returns slabs, shift (K, 3),
+    tiles (K, n, 3), field (K, 3, control values) and its control spacing G in pixels, along x, y and depth.
     """
-    slabs = list(slabs)
+    slabs = list(block.slabs)
     K, n = len(slabs), lay.n
     if lam_field <= 0:
         raise ValueError("the field needs its ridge, lam_field > 0")
-    spl = Spline(G)
+    huber, eps = round(HUBER_MM / block.vox, 6), round(EPS_MM / block.vox, 6)
+    lam_tile, lam_fuse = round(lam_tile / block.vox, 6), round(lam_fuse / block.vox, 6)
+    spl = Spline(int(round(FIELD_MM / block.vox)), block.ny, block.nx)
     A, (bx, by, bz), per = _design(m, lay, slabs, spl)
     tcol = np.concatenate([k * per + 1 + np.arange(n) for k in range(K)])
     reg = np.full(K * per, 1e-6)
@@ -105,26 +110,28 @@ def solve(m, lay, slabs, huber=HUBER, lam_tile=LAM_TILE, lam_fuse=LAM_FUSE, eps=
             for d in [lay.cols] + ([1] if (t + 1) % lay.cols else []):
                 if t + d in present:
                     r = len(fr) // 2
-                    fr += [r, r]; fc += [t + k * n, t + d + k * n]; fv += [1.0, -1.0]
+                    fr += [r, r]
+                    fc += [t + k * n, t + d + k * n]
+                    fv += [1.0, -1.0]
     nf = len(fr) // 2
     Dt = sp.csr_matrix((fv, (fr, fc)), shape=(nf, K * n))
     D = (Dt @ sp.csr_matrix((np.ones(K * n), (np.arange(K * n), tcol)), shape=(K * n, K * per))).tocsr()
-    use_f = lam_fuse > 0
 
     def step(w, l, f, rhs):
         """Reweighted least squares with Huber weights w and L1 weights l (tiles) and f (neighbours), per right-hand side."""
-        diag = reg.copy(); diag[tcol] += l
-        M = A.T @ sp.diags(w) @ A + mean0 + sp.diags(diag)
-        if use_f:
-            M = M + D.T @ sp.diags(f) @ D
+        diag = reg.copy()
+        diag[tcol] += l
+        M = A.T @ sp.diags(w) @ A + mean0 + sp.diags(diag) + D.T @ sp.diags(f) @ D
         lu = splu(M.tocsc())
         return [lu.solve(A.T @ (w * b)) for b in rhs]
 
     w_xy, w_z = np.ones(A.shape[0]), np.ones(A.shape[0])        # _xy: the in-plane problem, x and y together; _z: depth
-    l_xy = np.full(K * n, lam_tile / eps); l_z = l_xy.copy()
-    f_xy = np.full(nf, lam_fuse / eps); f_z = f_xy.copy()
+    l_xy = np.full(K * n, lam_tile / eps)
+    l_z = l_xy.copy()
+    f_xy = np.full(nf, lam_fuse / eps)
+    f_z = f_xy.copy()
     prev = None
-    for _ in range(iters):
+    for _ in range(ITERS):
         px, py = step(w_xy, l_xy, f_xy, (bx, by))
         pz, = step(w_z, l_z, f_z, (bz,))
         w_xy = _huber(np.hypot(A @ px - bx, A @ py - by), huber)
@@ -134,24 +141,24 @@ def solve(m, lay, slabs, huber=HUBER, lam_tile=LAM_TILE, lam_fuse=LAM_FUSE, eps=
         f_xy = lam_fuse / (np.hypot(D @ px, D @ py) + eps)
         f_z = lam_fuse / (np.abs(D @ pz) + eps)
         cur = np.r_[px, py, pz]
-        if prev is not None and np.abs(cur - prev).max() < tol:
+        if prev is not None and np.abs(cur - prev).max() < TOL:
             break
         prev = cur
     P = np.stack([px.reshape(K, per), py.reshape(K, per), pz.reshape(K, per)], 1)  # (K, 3, per)
-    return dict(slabs=slabs, shift=P[:, :, 0], field=P[:, :, 1 + n:], G=G, tiles=np.transpose(P[:, :, 1:1 + n], (0, 2, 1)))
+    return dict(slabs=slabs, shift=P[:, :, 0], field=P[:, :, 1 + n:], G=spl.G, tiles=np.transpose(P[:, :, 1:1 + n], (0, 2, 1)))
 
 
-def displacement(sol, lay, s, x, y):
+def displacement(block, sol, lay, s, x, y):
     """Displacement (u, v, w) of unplaced points (x, y) of slab s: u, v in pixels and the depth offset w in planes."""
     k = sol["slabs"].index(s)
     x, y = np.asarray(x, float), np.asarray(y, float)
     e = sol["tiles"][k][lay.cell(x, y, s)]
-    idx, w = Spline(sol["G"]).weights(y.ravel(), x.ravel())
+    idx, w = Spline(sol["G"], block.ny, block.nx).weights(y.ravel(), x.ravel())
     return [sol["shift"][k, i] + e[..., i] + (sol["field"][k, i][idx] * w).sum(1).reshape(x.shape) for i in range(3)]
 
 
-def residuals(sol, lay, c):
+def residuals(block, sol, lay, c):
     """Common-frame mismatch (B minus A) of a correspondence set: x, y in pixels, z in planes."""
-    uB, vB, wB = displacement(sol, lay, int(c["t"]), c["xB"], c["yB"])
-    uA, vA, wA = displacement(sol, lay, int(c["s"]), c["xA"], c["yA"])
+    uB, vB, wB = displacement(block, sol, lay, int(c["t"]), c["xB"], c["yB"])
+    uA, vA, wA = displacement(block, sol, lay, int(c["s"]), c["xA"], c["yA"])
     return c["xB"] + uB - c["xA"] - uA, c["yB"] + vB - c["yA"] - vA, c["zB"] + wB - c["zA"] - wA

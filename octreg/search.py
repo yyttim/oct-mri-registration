@@ -89,7 +89,7 @@ class Searcher:
         v, w, q, inner = G.sample_world(self.src, self.A_src, pts).reshape(4, n, n, n)
         wt = (inner > 0.5).float()                                    # the OCT points, also the support of their gradients
         g = torch.einsum("ij,jklm->iklm", self.to_world, G.nc_gradient(v * wt, wt, self.sig))
-        # T: the OCT template tensors, I: the MRI tensors (self.FT is their FFT), S..: sums over the template
+        # T: the OCT tensors a_i of §2, I: the MRI tensors b_i (self.FT is their FFT), S..: sums over the template
         T = tensors(g, self.eps_O)
         N = wt.sum() + EPS
         Fw, FwT = self._ft(wt), self._ft(wt[None] * T)
@@ -132,7 +132,8 @@ def search(mri, mri_mask, mri_affine, oct_, oct_w, oct_measured, oct_affine, par
     by_S, by_F = [], []
     for i, R in enumerate(Rs):
         Fm, Om = s.score(R, outline)
-        for found, X in ((by_S, (Fm + Om) / 2), (by_F, Fm)) if outline else ((by_F, Fm),):
+        maps = ((by_S, (Fm + Om) / 2), (by_F, Fm)) if outline else ((by_F, Fm),)
+        for found, X in maps:
             j = int(torch.argmax(X.masked_fill(~s.inside, float("-inf"))))
             o = None if Om is None else float(Om.reshape(-1)[j])
             found.append((float(X.reshape(-1)[j]), i, j, float(Fm.reshape(-1)[j]), o))
