@@ -1,6 +1,6 @@
 # octreg: method
 
-octreg registers an OCT volume of an embedded tissue block to an ex-vivo MRI cropped around it. It finds an affine
+octreg registers an OCT volume of an embedded tissue block to an ex vivo MRI cropped around it. It finds an affine
 transform from any starting orientation. The search (§3) and the refinement (§4) maximise one similarity F of
 gradient-orientation tensors (§2) inside the masks of §1. An outline term O (§2) proposes some of the search poses.
 

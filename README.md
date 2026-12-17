@@ -1,9 +1,9 @@
-# octreg and tilestack
+# OCTREG: Annotation-Free Cross-Modality Registration of Serial-Sectioning Optical Coherence Tomography Tissue Blocks into Ex Vivo Human Brain MRI
 
-This repository holds two tools for serial-sectioning optical coherence tomography (OCT) of tissue blocks. octreg
-registers the OCT of a block to an ex-vivo MRI cropped around it. It finds a 12-parameter affine from any starting
-orientation, without labels or a manual start. tilestack registers the slabs of a block to each other and writes them as
-one volume.
+octreg registers a serial-sectioning optical coherence tomography (OCT) volume of a tissue block to an ex vivo MRI cropped
+around it. It finds a 12-parameter affine from any starting orientation, without annotations or a manual start. When the
+slabs of a block do not line up, they are first registered to each other and joined into one volume
+([Slab alignment](#slab-alignment)).
 
 | sagittal | coronal | axial |
 |---|---|---|
@@ -19,7 +19,7 @@ in freeview.
 
 ## Installation
 
-Both tools need Python 3.10 or newer and PyTorch. For a GPU, install a CUDA build of PyTorch from
+octreg needs Python 3.10 or newer and PyTorch. For a GPU, install a CUDA build of PyTorch from
 [pytorch.org](https://pytorch.org/get-started/locally/) before `pip install -e .`; on Windows, the PyTorch that pip takes
 from PyPI has no CUDA.
 
@@ -29,13 +29,12 @@ cd oct-mri-registration
 pip install -e .
 ```
 
-octreg and tilestack run on a CUDA GPU or, with `--device cpu`, on the CPU. A GPU is recommended for full-size
-volumes. tilestack needs the `tilestack` extra, which adds h5py (`pip install -e ".[tilestack]"`).
-`pip install -e ".[test]"` adds the test dependencies, and `pytest` runs the tests on synthetic data on the CPU.
+`octreg register` and [slab alignment](#slab-alignment) run on a CUDA GPU or, with `--device cpu`, on the CPU. A GPU is
+recommended for full-size volumes. Slab alignment needs the `tilestack` extra, which adds h5py
+(`pip install -e ".[tilestack]"`). `pip install -e ".[test]"` adds the test dependencies, and `pytest` runs the tests on
+synthetic data on the CPU.
 
-## octreg
-
-### Method
+## Method
 
 The search and the refinement maximise F ([§2](docs/METHOD.md#2-similarity)), the correlation between the orientation
 tensors of OCT and MRI. The tensors are built from normalised gradients n (Haber and Modersitzki, 2007).
@@ -51,7 +50,7 @@ Since n is normalised and P(n) = P(−n), F needs no intensity mapping and ignor
 - Each pose is refined to an affine under a scale and shear prior (λ = 2), and the one with the lowest loss, up to round-off,
   wins ([§4](docs/METHOD.md#4-affine-refinement)).
 
-### Usage
+## Usage
 
 ```
 octreg register OCT MRI -o OUT [--oct-spacing-um Z,Y,X] [--oct-mask FILE] [--mri-mask FILE] [--params FILE] [--device cuda|cpu]
@@ -83,11 +82,11 @@ nearest-neighbour interpolation instead, for example
 `mri_vol2vol --mov LABELS --targ MRI --lta OUT/oct2mri.lta --interp nearest --o RESULT` for labels in the OCT frame. For
 labels in the MRI frame, the ANTs command takes `-r OCT -t "[OUT/oct2mri_itk.txt,1]"`.
 
-### Results
+## Results
 
-#### I58 brainstem block
+### I58 brainstem block
 
-The pair is an OCT volume of the scattering coefficient mu_s at 20 µm and an ex-vivo MRI cropped to the block at 0.08 mm.
+The pair is an OCT volume of the scattering coefficient mu_s at 20 µm and an ex vivo MRI cropped to the block at 0.08 mm.
 octreg was developed on it. It has no reference registration.
 
 | MRI | image box centres aligned (the start) | octreg | NiftyReg reg_aladin |
@@ -102,7 +101,7 @@ The MRI, the OCT at the start and the OCT through octreg and eight standard tool
 boundary of octreg's MRI foreground in red. All panels show the axial plane of the top figure, and
 [BASELINES.md](bench/baselines/BASELINES.md) shows all three planes.
 
-#### Test on the data of Costantini et al. (2023)
+### Test on the data of Costantini et al. (2023)
 
 Costantini et al. registered 7 T MRI to OCT of a block containing Broca's area ([Science Advances 9:eadg3844,
 2023](https://doi.org/10.1126/sciadv.adg3844)). The data of this block, I46, are in
@@ -159,7 +158,7 @@ first row scores the starts themselves, with the image box centres aligned for t
 [tables.md](bench/results/I46/tables.md) has every number, including runs with the test's specimen mask as the tools' moving
 mask. The protocol is in [bench/i46/README.md](bench/i46/README.md).
 
-#### Ablations
+### Ablations
 
 Each variant of `bench/ablate.py` changes one thing in the method or its input, or two for signed gradients on the negated
 OCT. The table gives the median distance from R over the same ten crops for the variants that change it by more than 0.3 mm.
@@ -185,11 +184,12 @@ crop. The outline term is not computed on these crops, whose MRI is all tissue, 
 test. `bench/results/` holds the stored results. A second run with the same GPU and PyTorch build gives byte-identical
 affines on I58 and on one test crop ([repeat.json](bench/results/repeat.json)).
 
-## tilestack
+## Slab alignment
 
 A serial-sectioning OCT block is imaged one slab at a time. Each slab is a volume stitched from a mosaic of tiles and
 imaged before the next cut. When the imaging window reaches deeper than the cut step, neighbouring slabs image some of the
-same tissue. tilestack matches that tissue and moves every slab and its tiles into one frame.
+same tissue. The alignment matches that tissue and moves every slab and its tiles into one frame. Its result is one
+volume, which octreg can register to the MRI.
 
 <img src="docs/figures/tilestack/overlap.png" width="700" alt="three slabs seen from the side, a match and the volume">
 
@@ -228,8 +228,8 @@ python -m tilestack BLOCK_JSON OUT_DIR [--layout LATTICE_JSON] [--device cuda|cp
 
 The slab files are HDF5 files, such as MATLAB v7.3 files, with the mu_s volume `M` and its voxel size `res_um`.
 `BLOCK_JSON` names the slab files. It also sets how many of the next slabs each slab is matched to and which depths are
-searched and written. tilestack reads the tile lattice from the outline of the mosaic, or from the acquisition metadata
-with `--layout` ([docs/TILESTACK.md](docs/TILESTACK.md#usage)).
+searched and written. The tile lattice is read from the outline of the mosaic or, with `--layout`, from the acquisition
+metadata ([docs/TILESTACK.md](docs/TILESTACK.md#usage)).
 
 | file | content |
 |---|---|
