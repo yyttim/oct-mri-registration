@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "octreg"
 dynamic = ["version"]
-description = "Registration of serial-sectioning OCT: the slabs of a block to each other (tilestack) and the block to an ex-vivo MRI (octreg)"
+description = "Annotation-free cross-modality registration of serial-sectioning optical coherence tomography tissue blocks into ex vivo human brain MRI"
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "Yuntian Yang" }]

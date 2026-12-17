@@ -1,10 +1,10 @@
-# tilestack
+# Slab alignment
 
-tilestack registers the slabs of a serial-sectioning OCT block to each other. Each slab is an OCT volume of the
-scattering coefficient mu_s, stitched from tiles. When the imaging window reaches deeper than the cut step, neighbouring
-slabs share tissue. tilestack matches that tissue and places every slab and its tiles. It writes the registered volume
-and one ITK displacement field per slab. The volume is the mu_s of the slabs, resampled at their registered positions and
-otherwise unchanged.
+The `tilestack` module registers the slabs of a serial-sectioning OCT block to each other. Each slab is an OCT volume of
+the scattering coefficient mu_s, stitched from tiles. When the imaging window reaches deeper than the cut step,
+neighbouring slabs share tissue. tilestack matches that tissue and places every slab and its tiles. It writes the
+registered volume and one ITK displacement field per slab. The volume is the mu_s of the slabs, resampled at their
+registered positions and otherwise unchanged.
 
 ## Usage
 
