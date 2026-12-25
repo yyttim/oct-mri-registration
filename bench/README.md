@@ -78,12 +78,14 @@ Each panel shows the OCT through one variant's affine, or at the turned start, o
 It also encloses MRI tissue beyond the cut ends of the block. `python bench/ablate.py --help` gives each change in the terms
 of [docs/METHOD.md](../docs/METHOD.md).
 
-Without the outline term, also with the finer search, the OCT ends at the edge of the crop and leaves most of the area inside
-the line empty. The same happens with signed gradients, with or without the negated OCT, with the OCT array mirrored, and
-with the specimen mask from the signal threshold alone, with which the outline term is not computed (`outline_used` in
-[ablation.json](results/I58/ablation.json)). Without refinement the specimen reaches past the line on the right and at the
-bottom. From the turned start the refinement alone stays turned, and octreg's result looks as it does without the turn. The
-panels of the other variants look like octreg's result in the README.
+Without the outline term, also with the finer search, the OCT ends at the edge of the crop and leaves most of the area
+inside the line empty. The same happens with signed gradients, with or without the negated OCT, with the OCT array
+mirrored, and with the specimen mask from the signal threshold alone, with which the outline term is not computed
+(`outline_used` in [ablation.json](results/I58/ablation.json)). Without refinement the specimen reaches past the line on
+the right and at the bottom. From the turned start the refinement alone stays turned, and octreg's result looks as it
+does without the turn. Without the scale and shear prior the specimen is smaller and leaves a gap inside the line on the
+left and right. With the rigid refinement it is larger and reaches past the line on both sides. The panels of the other
+variants look like octreg's result in the README.
 
 ## Files
 

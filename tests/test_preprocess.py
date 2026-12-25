@@ -140,7 +140,7 @@ def _embedded_block(seed, medium=1.0):
 @pytest.mark.parametrize("seed", [0, 1, 2])
 @pytest.mark.parametrize("medium, voxel_mm", [(1.0, 0.08), (1.0, P.fine_mm), (0.05, 0.08)])
 def test_specimen_mask_signal_and_texture(monkeypatch, seed, medium, voxel_mm):
-    """The specimen mask finds the block by texture in bright medium and by signal in dark medium, chunked or not.
+    """The specimen mask finds the block by texture in bright medium and by signal in dark medium, whatever the chunk size.
 
     Dark medium is tested at 0.08 mm only, as at 0.04 mm the block is too small for the texture statistics.
     """

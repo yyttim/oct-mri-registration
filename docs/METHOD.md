@@ -20,10 +20,10 @@ linearly.
 
 ## §1 Masks
 
-The OCT specimen mask holds the measured voxels with signal and with texture along every array axis. Signal and texture are
-each thresholded at the lower of Otsu's threshold and the low-side triangle threshold of the tallest histogram peak (Zack et
-al., 1977), the signal on the log intensity. The specimen makes that peak. Otsu's threshold falls between two modes but cuts
-into a single one, and the triangle threshold keeps it whole.
+The OCT specimen mask holds the measured voxels with signal and with texture along every array axis. Signal and texture
+are each thresholded at the lower of Otsu's threshold and the low-side triangle threshold of the tallest histogram peak
+([Zack et al., 1977](https://doi.org/10.1177/25.7.70454)), the signal on the log intensity. The specimen makes that
+peak. Otsu's threshold falls between two modes but cuts into a single one, and the triangle threshold keeps it whole.
 
 Agarose can be as bright as tissue, so the mask also needs texture. Section stripes and tile seams vary along one array axis
 each, while tissue varies along every axis. The texture measure is therefore the lowest local coefficient of variation along
@@ -43,20 +43,22 @@ cases.
 
 ## §2 Similarity
 
-Gradients g are those of each image smoothed at scale σ by normalised convolution inside its mask (Knutsson and Westin,
-1993). The normalised gradient is n = g / √(|g|² + ε²), with ε the median |g| over the mask. Its tensor P(n) = n nᵀ is stored
-as six channels with ⟨P(n), P(n′)⟩ = (n·n′)², the squared product of normalised gradient fields (Haber and Modersitzki,
-2007). Since n is normalised and P(n) = P(−n), F needs no intensity mapping and ignores contrast polarity.
+Gradients g are those of each image smoothed at scale σ by normalised convolution inside its mask
+([Knutsson and Westin, 1993](https://doi.org/10.1109/CVPR.1993.341081)). The normalised gradient is n = g / √(|g|² +
+ε²), with ε the median |g| over the mask. Its tensor P(n) = n nᵀ is stored as six channels with ⟨P(n), P(n′)⟩ = (n·n′)²,
+the squared product of normalised gradient fields ([Haber and Modersitzki, 2007](https://doi.org/10.1160/ME9046)). Since
+n is normalised and P(n) = P(−n), F needs no intensity mapping and ignores contrast polarity.
 
 F runs over the OCT points x_i, every second base voxel along each axis more than 0.8 mm inside the specimen mask. For a pose
 T with linear part A, the OCT tensors a_i are those of the gradients A⁻ᵀg. The MRI tensors b_i, sampled at T x_i, are zero
 outside the MRI foreground.
 
-$$F(T) = \frac{\sum_i \langle a_i - \bar a,\; b_i - \bar b\rangle}{\sqrt{\sum_i |a_i - \bar a|^2 \,\sum_i |b_i - \bar b|^2}} .$$
+$$F(T) = \frac{\sum_i \langle a_i - \bar a, b_i - \bar b\rangle}{\sqrt{\sum_i |a_i - \bar a|^2 \sum_i |b_i - \bar b|^2}} .$$
 
-Subtracting the means ā and b̄ makes F zero for unrelated structure. OCT tissue outside the MRI foreground lowers F, while
-MRI tissue outside the block does not enter it. Cross-Sim-NGF (Öfverstedt et al., 2022) sums the same products (n·n′)² and
-divides by the size of the mask overlap.
+Subtracting the means ā and b̄ makes F zero for unrelated structure. OCT tissue outside the MRI foreground lowers F,
+while MRI tissue outside the block does not enter it. Cross-Sim-NGF
+([Öfverstedt et al., 2022](https://doi.org/10.1007/978-3-031-11203-4_17)) sums the same products (n·n′)² and divides by
+the size of the mask overlap.
 
 The outline term O places a block with weak internal structure by its shape. It is the correlation of the specimen mask w
 with the MRI foreground M over the OCT voxels, weighted by q (1 − (1 − w) E). Here q is the measured fraction of a voxel, and
@@ -68,22 +70,24 @@ least 1 % of the measured OCT and of the MRI crop.
 
 ## §3 Orientation search
 
-The crop bounds the position of the block. The search tries 8,000 rotations from a Super-Fibonacci spiral, which covers SO(3)
-almost evenly (Alexa, 2022). Each rotation turns the OCT about its grid centre, and the tensors are computed on the search
-grid at σ 1.2 mm. The OCT points are the search voxels more than 0.8 mm inside the turned specimen mask. Their gradients are
-also taken only inside that region, as at this scale any medium inside the mask would add an edge reaching them.
+The crop bounds the position of the block. The search tries 8,000 rotations from a Super-Fibonacci spiral, which covers
+SO(3) almost evenly ([Alexa, 2022](https://doi.org/10.1109/CVPR52688.2022.00811)). Each rotation turns the OCT about its
+grid centre, and the tensors are computed on the search grid at σ 1.2 mm. The OCT points are the search voxels more than
+0.8 mm inside the turned specimen mask. Their gradients are also taken only inside that region, as at this scale any
+medium inside the mask would add an edge reaching them.
 
-F and O at every translation come from masked FFT correlations (Padfield, 2012). For F the six tensor channels go into one
-sum, as in Cross-Sim-NGF. The MRI is padded so that a block over the edge of the crop is still scored. Each rotation keeps
-its best translation by F and, when O is computed, its best by S = (F + O) / 2. Non-maximum suppression drops a pose
-within 3 mm and 20° of one already kept. The 12 best poses by S go to §4, then the best by F until there are 24. Without
-O, F picks all 24.
+F and O at every translation come from masked FFT correlations
+([Padfield, 2012](https://doi.org/10.1109/TIP.2011.2181402)). For F the six tensor channels go into one sum, as in
+Cross-Sim-NGF. The MRI is padded so that a block over the edge of the crop is still scored. Each rotation keeps its best
+translation by F and, when O is computed, its best by S = (F + O) / 2. Non-maximum suppression drops a pose within 3 mm
+and 20° of one already kept. The 12 best poses by S go to §4, then the best by F until there are 24. Without O, F picks
+all 24.
 
 ## §4 Affine refinement
 
 The pose model is
 
-$$x_\text{MRI} = R(r)\, \mathrm{Sh}(h)\, \mathrm{diag}(e^{\ell})\, (x_\text{OCT} - c) + t ,$$
+$$x_\text{MRI} = R(r) \mathrm{Sh}(h) \mathrm{diag}(e^{\ell}) (x_\text{OCT} - c) + t ,$$
 
 with rotation vector r, upper-triangular shears h, log-scales ℓ, translation t and c the centre of the OCT grid. Every pose
 from §3 is refined on the base grid by minimising

@@ -37,9 +37,10 @@ synthetic data on the CPU.
 ## Method
 
 The search and the refinement maximise F ([§2](docs/METHOD.md#2-similarity)), the correlation between the orientation
-tensors of OCT and MRI. The tensors are built from normalised gradients n (Haber and Modersitzki, 2007).
+tensors of OCT and MRI. The tensors are built from normalised gradients n
+([Haber and Modersitzki, 2007](https://doi.org/10.1160/ME9046)).
 
-$$F = \mathrm{corr}\big(P(n_\text{OCT}),\, P(n_\text{MRI})\big), \qquad P(n) = n n^\top$$
+$$F = \mathrm{corr}\big(P(n_\text{OCT}), P(n_\text{MRI})\big), \qquad P(n) = n n^\top$$
 
 Since n is normalised and P(n) = P(−n), F needs no intensity mapping and ignores contrast polarity.
 
@@ -53,8 +54,10 @@ Since n is normalised and P(n) = P(−n), F needs no intensity mapping and ignor
 ## Usage
 
 ```
-octreg register OCT MRI -o OUT [--oct-spacing-um Z,Y,X] [--oct-mask FILE] [--mri-mask FILE] [--params FILE] [--device cuda|cpu]
-octreg apply --run OUT --moving MOVING --reference REFERENCE -o RESULT [--inverse] [--oct-spacing-um Z,Y,X]
+octreg register OCT MRI -o OUT [--oct-spacing-um Z,Y,X] [--oct-mask FILE] [--mri-mask FILE]
+                [--params FILE] [--device cuda|cpu]
+octreg apply --run OUT --moving MOVING --reference REFERENCE -o RESULT [--inverse]
+             [--oct-spacing-um Z,Y,X]
 ```
 
 `register` writes the files below into `OUT`. The OCT can be NIfTI, OME-TIFF, TIFF or NPY, with voxels ≤ 0 read as missing
@@ -76,11 +79,17 @@ In `qc.png` the OCT should lie on the MRI anatomy. Where both images show medium
 should follow the edge of the specimen. If not, check the inputs against [Scope](docs/METHOD.md#scope).
 
 `apply` resamples an OCT-frame volume onto an MRI-frame grid, or the reverse with `--inverse`. It averages the volume
-down to about the grid's smallest spacing in blocks of whole voxels, then interpolates linearly. A label map needs
-nearest-neighbour interpolation instead, for example
-`antsApplyTransforms -i LABELS -r MRI -t OUT/oct2mri_itk.txt -n NearestNeighbor -o RESULT` or
-`mri_vol2vol --mov LABELS --targ MRI --lta OUT/oct2mri.lta --interp nearest --o RESULT` for labels in the OCT frame. For
-labels in the MRI frame, the ANTs command takes `-r OCT -t "[OUT/oct2mri_itk.txt,1]"`.
+down to about the grid's smallest spacing in blocks of whole voxels, then interpolates linearly. For a label map, use
+nearest-neighbour interpolation instead:
+
+```
+# labels in the OCT frame, with ANTs or FreeSurfer
+antsApplyTransforms -i LABELS -r MRI -t OUT/oct2mri_itk.txt -n NearestNeighbor -o RESULT
+mri_vol2vol --mov LABELS --targ MRI --lta OUT/oct2mri.lta --interp nearest --o RESULT
+
+# labels in the MRI frame, with ANTs
+antsApplyTransforms -i LABELS -r OCT -t "[OUT/oct2mri_itk.txt,1]" -n NearestNeighbor -o RESULT
+```
 
 ## Results
 
@@ -89,7 +98,7 @@ labels in the MRI frame, the ANTs command takes `-r OCT -t "[OUT/oct2mri_itk.txt
 The pair is an OCT volume of the scattering coefficient mu_s at 20 µm and an ex vivo MRI cropped to the block at 0.08 mm.
 octreg was developed on it. It has no reference registration.
 
-| MRI | image box centres aligned (the start) | octreg | NiftyReg reg_aladin |
+| MRI | the start | octreg | NiftyReg reg_aladin |
 |---|---|---|---|
 | <img src="docs/figures/affine/mri_axial.png" width="175" alt="MRI"> | <img src="docs/figures/affine/start_axial.png" width="175" alt="image box centres aligned"> | <img src="docs/figures/affine/octreg_axial.png" width="175" alt="octreg"> | <img src="docs/figures/affine/reg_aladin_axial.png" width="175" alt="NiftyReg reg_aladin"> |
 | **greedy** | **elastix** | **mri_robust_register** | **ANTs** |
@@ -97,18 +106,18 @@ octreg was developed on it. It has no reference registration.
 | **mri_coreg** | **FLIRT** | **SynthMorph** | |
 | <img src="docs/figures/affine/mri_coreg_axial.png" width="175" alt="mri_coreg"> | <img src="docs/figures/affine/flirt_axial.png" width="175" alt="FLIRT"> | <img src="docs/figures/affine/synthmorph_axial.png" width="175" alt="SynthMorph"> | |
 
-The MRI, the OCT at the start and the OCT through octreg and eight standard tools at their documented settings, with the
-boundary of octreg's MRI foreground in red. All panels show the axial plane of the top figure, and
-[BASELINES.md](bench/baselines/BASELINES.md) shows all three planes.
+The MRI, the OCT at the start (image box centres aligned) and the OCT through octreg and eight standard tools at their
+documented settings, with the boundary of octreg's MRI foreground in red. All panels show the axial plane of the top
+figure, and [BASELINES.md](bench/baselines/BASELINES.md) shows all three planes.
 
 ### Test on the data of Costantini et al. (2023)
 
-Costantini et al. registered 7 T MRI to OCT of a block containing Broca's area ([Science Advances 9:eadg3844,
-2023](https://doi.org/10.1126/sciadv.adg3844)). The data of this block, I46, are in
-[DANDI:000026](https://dandiarchive.org/dandiset/000026/draft). Their registration R is not ground truth. L, an affine fitted
-in this repository to the authors' vessel labels alone, lies 0.16 mm from R on average
-([bench/i46/README.md](bench/i46/README.md#reference)). Parts of octreg were tuned on these data, so the test is not held
-out.
+Costantini et al. registered 7 T MRI to OCT of a block containing Broca's area
+([Science Advances 9:eadg3844, 2023](https://doi.org/10.1126/sciadv.adg3844)). The data of this block, I46, are in
+[DANDI:000026](https://dandiarchive.org/dandiset/000026/draft). Their registration R is not ground truth. L, an affine
+fitted in this repository to the authors' vessel labels alone, lies 0.16 mm from R on average
+([bench/i46/README.md](bench/i46/README.md#reference)). Parts of octreg were tuned on these data, so the test is not
+held out.
 
 The MRI is cropped around the block as R places it, ten times per condition with a random shift. The distance from R or
 L is the mean displacement over the test's specimen mask, a mask of the OCT tissue made by a threshold and morphology. The
@@ -188,13 +197,14 @@ affines on I58 and on one test crop ([repeat.json](bench/results/repeat.json)).
 
 A serial-sectioning OCT block is imaged one slab at a time. Each slab is a volume stitched from a mosaic of tiles and
 imaged before the next cut. When the imaging window reaches deeper than the cut step, neighbouring slabs image some of the
-same tissue. The alignment matches that tissue and moves every slab and its tiles into one frame. Its result is one
-volume, which octreg can register to the MRI.
+same tissue. The alignment matches that tissue and moves every slab and its tiles into one frame. The slabs may be of
+uneven thickness, and their windows may differ in depth and in depth sampling. The result is one volume, which octreg can
+register to the MRI.
 
 <img src="docs/figures/tilestack/overlap.png" width="700" alt="three slabs seen from the side, a match and the volume">
 
 Three consecutive slabs seen from the side, each imaged from its own cut downwards (left). The same tissue in slabs s, s+1
-and s+2 is a match (orange), and the volume takes each depth from the slab imaged closest to its cut (right).
+and s+2 is a match (orange), and the volume takes each depth from the slab that images it closest to its cut (right).
 
 ### Method
 
@@ -203,7 +213,8 @@ A point (x, y, z) of slab s, with n the tile that holds it, is placed at
 $$(X, Y, Z) = (x, y, z) + a_s + f_s(x, y) + e_s[n].$$
 
 The translation a_s takes up the stage step and block motion. The tile translations e_s[n] take up stitching errors. The
-cubic B-spline f_s (Rueckert et al., 1999) takes up smooth deformation and tilt. Each part acts in-plane and in depth.
+cubic B-spline f_s ([Rueckert et al., 1999](https://doi.org/10.1109/42.796284)) takes up smooth deformation and tilt.
+Each part acts in-plane and in depth.
 
 <img src="docs/figures/tilestack/placement.png" width="700" alt="the tiles of one slab and the three parts of the placement">
 
@@ -212,9 +223,12 @@ from the dashed grey position.
 
 - The cut surface of each slab lies where the log of the scattering coefficient mu_s steps up most with depth.
 - Phase correlation finds patches from just under each slab's cut surface in the deeper planes of the slabs before it,
-  to a fraction of a voxel (Guizar-Sicairos et al., 2008).
+  to a fraction of a voxel ([Guizar-Sicairos et al., 2008](https://doi.org/10.1364/OL.33.000156)).
 - All slabs are fitted to these matches at once, with a Huber loss and penalties that keep tile translations small and
-  favour neighbouring tiles moving together (Tibshirani et al., 2005).
+  favour neighbouring tiles moving together
+  ([Tibshirani et al., 2005](https://doi.org/10.1111/j.1467-9868.2005.00490.x)).
+- Where a cut is too thick for two slabs to share tissue, the newer slab is placed by the median depth step between the
+  windows of the matched pairs.
 - Each voxel of the registered volume takes the mu_s of the newest slab that covers it under its cut surface. The value
   is resampled at the registered position and otherwise left as measured.
 
@@ -228,14 +242,14 @@ python -m tilestack BLOCK_JSON OUT_DIR [--layout LATTICE_JSON] [--device cuda|cp
 
 The slab files are HDF5 files, such as MATLAB v7.3 files, with the mu_s volume `M` and its voxel size `res_um`.
 `BLOCK_JSON` names the slab files. It also sets how many of the next slabs each slab is matched to and which depths are
-searched and written. The tile lattice is read from the outline of the mosaic or, with `--layout`, from the acquisition
-metadata ([docs/TILESTACK.md](docs/TILESTACK.md#usage)).
+searched and written. The tile lattice is read from the outline of the mosaic, when it is turned slightly against x and y,
+or from a JSON file given with `--layout` ([docs/TILESTACK.md](docs/TILESTACK.md#usage)).
 
 | file | content |
 |---|---|
-| `registered_<voxel>um.nii.gz` | the registered volume at the voxel size of the slab files |
-| `registered_<voxel>um_source.nii.gz` | the slab that gives each voxel |
+| `registered_<voxel>um.nii.gz` | the registered volume, at the x-y voxel size of the slab files and the finest of their depth voxel sizes |
+| `registered_<voxel>um_source.nii.gz` | the source map: the slab that gives each voxel |
 | `warps/slab_NNN.nii.gz` | the placement of each slab as an ITK displacement field |
-| `run.json` | the settings, the number of slab pairs used, the pairs skipped and the match residuals |
+| `run.json` | the settings, the matched pairs of slabs with their cut thickness and residuals, the pairs skipped and why, and the slabs that no match joins |
 
 [docs/TILESTACK.md](docs/TILESTACK.md#outputs) gives the frames, the codes of the source map and how to apply a warp.

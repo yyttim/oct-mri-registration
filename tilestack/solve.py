@@ -20,7 +20,7 @@ ITERS = 60                      # reweighting rounds, at most
 TOL = 0.01                      # stop when no unknown moves more than this between rounds, pixels and planes
 
 
-def _b3(u):
+def b3(u):
     """The four cubic B-spline weights at u in [0, 1), for numpy arrays and torch tensors."""
     u2, u3 = u * u, u * u * u
     return (1 - u) ** 3 / 6, (3 * u3 - 6 * u2 + 4) / 6, (-3 * u3 + 3 * u2 + 3 * u + 1) / 6, u3 / 6
@@ -38,7 +38,7 @@ class Spline:
         """Indices and weights, both (N, 16), of the control values acting at points y, x in working pixels."""
         fy, fx = np.clip(y, 0, self.ny - 1e-3) / self.G, np.clip(x, 0, self.nx - 1e-3) / self.G
         jy, jx = np.floor(fy).astype(int), np.floor(fx).astype(int)
-        by, bx = np.stack(_b3(fy - jy), -1), np.stack(_b3(fx - jx), -1)
+        by, bx = np.stack(b3(fy - jy), -1), np.stack(b3(fx - jx), -1)
         idx = ((jy[:, None] + np.arange(4))[:, :, None] * self.gx + (jx[:, None] + np.arange(4))[:, None, :]).reshape(-1, 16)
         return idx, (by[:, :, None] * bx[:, None, :]).reshape(-1, 16)
 
@@ -75,9 +75,12 @@ def _design(m, lay, slabs, spl):
 
 
 def _mean_zero(cols, size):
-    """Quadratic penalty 1e6 (sum over the columns cols)^2, which holds their mean at zero."""
+    """Quadratic penalty (sum over the columns cols)^2, which holds their mean at zero at any weight.
+
+    A large weight would cost digits in the solve of a block of many slabs.
+    """
     r, c = np.repeat(cols, len(cols)), np.tile(cols, len(cols))
-    return sp.csr_matrix((np.full(len(r), 1e6), (r, c)), shape=(size, size))
+    return sp.csr_matrix((np.ones(len(r)), (r, c)), shape=(size, size))
 
 
 def _huber(r, h):
@@ -87,35 +90,32 @@ def _huber(r, h):
 def solve(block, m, lay, lam_tile=LAM_TILE, lam_fuse=LAM_FUSE, lam_field=LAM_FIELD):
     """Placement of the slabs of block and their tiles that fits the matches m.
 
-    m: correspondence sets, dicts with zA, yA, xA, zB, yB, xB, s, t in pixels and planes. Returns slabs, shift (K, 3),
-    tiles (K, n, 3), field (K, 3, control values) and its control spacing G in pixels, along x, y and depth.
+    m: correspondence sets, dicts with zA, yA, xA, zB, yB, xB, s, t in pixels and planes. Returns a dict with slabs, the
+    shift (K, 3), tiles (K, n, 3) and field (K, 3, control values) along x, y and depth, and the field's control spacing G
+    in pixels.
     """
     slabs = list(block.slabs)
     K, n = len(slabs), lay.n
     if lam_field <= 0:
         raise ValueError("the field needs its ridge, lam_field > 0")
-    huber, eps = round(HUBER_MM / block.vox, 6), round(EPS_MM / block.vox, 6)
-    lam_tile, lam_fuse = round(lam_tile / block.vox, 6), round(lam_fuse / block.vox, 6)
+    huber, eps = HUBER_MM / block.vox, EPS_MM / block.vox
+    lam_tile, lam_fuse = lam_tile / block.vox, lam_fuse / block.vox
     spl = Spline(int(round(FIELD_MM / block.vox)), block.ny, block.nx)
     A, (bx, by, bz), per = _design(m, lay, slabs, spl)
-    tcol = np.concatenate([k * per + 1 + np.arange(n) for k in range(K)])
+    col = np.arange(K * per).reshape(K, per)            # the columns of each slab, in the order of _design
+    tcol = col[:, 1:1 + n].ravel()
     reg = np.full(K * per, 1e-6)
-    for k in range(K):
-        reg[k * per + 1 + n: (k + 1) * per] = lam_field
-    mean0 = _mean_zero(np.arange(K) * per, K * per)
-    fr, fc, fv = [], [], []                             # neighbour differences of tile translations
+    reg[col[:, 1 + n:]] = lam_field
+    mean0 = _mean_zero(col[:, 0], K * per)
+    pairs = []                                          # the columns of every two neighbouring tiles
     for k, s in enumerate(slabs):
-        present = set(lay.exists[s])
-        for t in sorted(present):
+        for t in lay.exists[s]:
             for d in [lay.cols] + ([1] if (t + 1) % lay.cols else []):
-                if t + d in present:
-                    r = len(fr) // 2
-                    fr += [r, r]
-                    fc += [t + k * n, t + d + k * n]
-                    fv += [1.0, -1.0]
-    nf = len(fr) // 2
-    Dt = sp.csr_matrix((fv, (fr, fc)), shape=(nf, K * n))
-    D = (Dt @ sp.csr_matrix((np.ones(K * n), (np.arange(K * n), tcol)), shape=(K * n, K * per))).tocsr()
+                if t + d in lay.exists[s]:
+                    pairs.append((col[k, 1 + t], col[k, 1 + t + d]))
+    i, j = np.array(pairs, int).reshape(-1, 2).T
+    one = sp.identity(K * per, format="csr")
+    D = one[i] - one[j]                                 # the differences of their translations
 
     def step(w, l, f, rhs):
         """Reweighted least squares with Huber weights w and L1 weights l (tiles) and f (neighbours), per right-hand side."""
@@ -128,7 +128,7 @@ def solve(block, m, lay, lam_tile=LAM_TILE, lam_fuse=LAM_FUSE, lam_field=LAM_FIE
     w_xy, w_z = np.ones(A.shape[0]), np.ones(A.shape[0])        # _xy: the in-plane problem, x and y together; _z: depth
     l_xy = np.full(K * n, lam_tile / eps)
     l_z = l_xy.copy()
-    f_xy = np.full(nf, lam_fuse / eps)
+    f_xy = np.full(len(pairs), lam_fuse / eps)
     f_z = f_xy.copy()
     prev = None
     for _ in range(ITERS):

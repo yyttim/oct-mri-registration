@@ -117,7 +117,8 @@ variants run on I58 only ([bench/README.md](../README.md#ablation-on-i58)).
 The distance from R of a result T is the mean |Tx − Rx| over the tissue points x. The rotation from R is the angle of the
 rotation in the polar decomposition of T R⁻¹. A result that mirrors the OCT is marked `mirrored` and has no rotation. The
 median, p95 and maximum of |Tx − Rx| are also stored. Medians are taken over the ten crops of a condition. A run with no
-transform counts as worse than every other run.
+transform counts as worse than every other run. `tier` in the JSON files is the band of the distance from R: ≤ 0.30 mm,
+≤ 1 mm, beyond 1 mm, or a tool error.
 
 Each result also stores a vessel distance. T⁻¹ places the MRI vessel labels in the OCT, and the vessel distance is the median
 distance from them to the nearest OCT vessel. Only labels more than 0.15 mm inside the test's specimen mask and within OCT
@@ -185,7 +186,7 @@ to `<project root>/bench_runs/I46` ([bench/README.md](../README.md#data-layout))
 
 | file in `bench/results/I46` | content |
 |---|---|
-| `octreg.json` | each run with its affine, distances from R and L, vessel distance, search pose, candidates and §4 loss (key `L`) |
+| `octreg.json` | each run with its affine, distances from R and L, vessel distance, the scores of the search pose, the candidates and the §4 loss (key `L`) |
 | `baselines.json`, `baselines_search.json` | the standard-tool runs and those with their own search, with the affine, distances, vessel distance and convention check |
 | `baselines_mask.json`, `baselines_near.json` | the moving-mask runs, and the near-R runs with their start `H` and octreg's refinement (`octreg_near`) |
 | `baselines_near_mask.json`, `baselines_near_zeroed.json`, `baselines_atR.json`, `baselines_atR_mask.json` | the four controls, `baselines_atR.json` with octreg's refinement from the start at R (`octreg_atR`) |
