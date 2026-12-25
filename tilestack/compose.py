@@ -10,7 +10,7 @@ import torch.nn.functional as Fnn
 from scipy.ndimage import distance_transform_edt
 
 from . import data
-from .solve import Spline, b3, displacement
+from .solve import displacement
 
 PAD_MM = 0.64                                          # in-plane padding around the slab files, at least
 BELOW = 1000                                           # added to the slab number in the source map below deep_mm
@@ -32,7 +32,7 @@ def grid(block, sol, lay):
     reach, lo, hi = 0.0, np.inf, -np.inf
     for s in sol["slabs"]:
         surf, valid = data.geometry(block, s)
-        u, v, w = displacement(block, sol, lay, s, xx, yy)
+        u, v, w = displacement(sol, lay, s, xx, yy)
         reach = max(reach, float(np.abs(u).max()), float(np.abs(v).max()))
         w = w[valid[::16, ::16].ravel()]
         # depth range, wider than the planes written: from the slab's shallowest surface pixel (1 outside the coverage
@@ -41,17 +41,6 @@ def grid(block, sol, lay):
         hi = max(hi, float(w.max()) + block.windows[s].nz + 3)
     pad, z0 = max(int(round(PAD_MM / block.vox)), int(np.ceil(reach)) + 2), int(np.floor(lo))
     return Grid(pad, z0, (int(np.ceil((np.ceil(hi) - z0) * fz)), *(n + 2 * pad * f for n in block.size)))
-
-
-def _spline(spl, c, y, x):
-    """solve.Spline spl in torch: the B-spline with control values c (gy, gx) at unplaced points y, x in working pixels."""
-    fy, fx = y.clamp(0, spl.ny - 1e-3) / spl.G, x.clamp(0, spl.nx - 1e-3) / spl.G
-    jy, jx = fy.floor().long(), fx.floor().long()
-    out = torch.zeros_like(y)
-    for a, wy in enumerate(b3(fy - jy)):
-        for b, wx in enumerate(b3(fx - jx)):
-            out += wy * wx * c[jy + a, jx + b]
-    return out
 
 
 def _sample(a, *at, padding_mode="border"):
@@ -64,54 +53,39 @@ def _sample(a, *at, padding_mode="border"):
 def inverse_map(block, sol, lay, s, g, device):
     """The point of slab s placed at each in-plane pixel of the grid g.
 
-    Returns torch (y, x) arrays on device: py, px in working pixels, the moved tile that holds the point farthest from
-    its seams and the depth offset zo in working planes. A pixel that no tile holds takes the displacement of the nearest
+    Returns torch (y, x) arrays on device: py, px, the point in working pixels, cell, the tile that holds it farthest from
+    its seams, and zo, the depth offset in working planes. A pixel that no tile holds takes the displacement of the nearest
     pixel that one holds and, within 1.5 working pixels of it, its tile, so that tiles that move apart by a pixel leave
     no slit. Farther away the tile is -1.
     """
     k = sol["slabs"].index(s)
-    a = sol["shift"][k]
     Li = torch.tensor(np.linalg.inv(lay.A), dtype=torch.float32, device=device)
     E = torch.tensor(sol["tiles"][k], dtype=torch.float32, device=device)            # (n, 3)
     ok_grid = torch.zeros((lay.rows + 2, lay.cols + 2), dtype=torch.bool, device=device)    # present tiles, padded
     ok_grid[1:-1, 1:-1] = torch.as_tensor(lay.present(s), device=device)
     cmap = torch.as_tensor(lay.cellmap(s), device=device)
-    Y, X = ((torch.arange(n, device=device).float() + 0.5) / block.factor[1] - 0.5 - g.pad for n in g.shape[1:])
-    Y, X = torch.meshgrid(Y, X, indexing="ij")
-    # the in-plane field sampled on a 16 px lattice, bilinear in between
-    GY, GX = np.mgrid[0:block.ny + 16:16, 0:block.nx + 16:16]
-    spl = Spline(sol["G"], block.ny, block.nx)
-    idx, w = spl.weights(GY.ravel(), GX.ravel())
-    Fd = torch.tensor(np.stack([(sol["field"][k, i][idx] * w).sum(1).reshape(GY.shape) for i in range(2)]),
-                      dtype=torch.float32, device=device)
-
-    def field(p):
-        return torch.stack([_sample(c, p[1] / 16, p[0] / 16) for c in Fd])
+    y, x = ((np.arange(n) + 0.5) / block.factor[1] - 0.5 - g.pad for n in g.shape[1:])
+    Y, X = torch.meshgrid(*(torch.tensor(v, dtype=torch.float32, device=device) for v in (y, x)), indexing="ij")
+    spl = sol["spline"]
+    By, Bx, F = spl.along(1, y), spl.along(0, x), sol["field"][k].reshape(3, spl.gy, spl.gx)
+    u, v, w = (torch.tensor(a + By @ c @ Bx.T, dtype=torch.float32, device=device)    # all but the tile's translation
+               for a, c in zip(sol["shift"][k], F))
 
     def lattice(p):
         c = torch.stack([p[0] - lay.X0 - lay.W / 2, p[1] - lay.Y0 - lay.H / 2])
         ji = torch.einsum("ab,bhw->ahw", Li, c)
         return ji[1], ji[0]
 
-    # Tile n places slab point p at X = p + shift + e[n] + field(p), inverted here by fixed-point iteration: first
-    # without e[n] to find the lattice cell, then with the tile of each of the 3 x 3 cells around it. A tile counts
-    # where Layout.cell gives it at the point found; the one farthest from its sides shared with a present tile wins.
-    q = torch.stack([X - a[0], Y - a[1]])
-    p0 = q
-    for _ in range(3):
-        p0 = q - field(p0)
-    i0, j0 = (torch.round(v).long().clamp(0, n - 1) for v, n in zip(lattice(p0), (lay.rows, lay.cols)))
+    # Tile n puts slab point q - e[n] at (X, Y). The tiles of the 3 x 3 lattice cells around q are tried. A tile counts
+    # where Layout.cell gives it at its point. The one whose sides shared with a present tile lie farthest from it wins.
+    q = torch.stack([X - u, Y - v])
+    i0, j0 = (torch.round(c).long().clamp(0, n - 1) for c, n in zip(lattice(q), (lay.rows, lay.cols)))
     best, cell = torch.full_like(X, -1e9), torch.full(X.shape, -1, dtype=torch.long, device=device)
-    py, px = Y, X
     for di in (-1, 0, 1):
         for dj in (-1, 0, 1):
             ii, jj = (i0 + di).clamp(0, lay.rows - 1), (j0 + dj).clamp(0, lay.cols - 1)
             kc = ii * lay.cols + jj
-            e = E[kc, :2].permute(2, 0, 1)
-            p = p0
-            for _ in range(3):
-                p = q - e - field(p)
-            fi, fj = lattice(p)
+            fi, fj = lattice(q - E[kc, :2].permute(2, 0, 1))
             ci, cj = torch.round(fi).long().clamp(0, lay.rows - 1), torch.round(fj).long().clamp(0, lay.cols - 1)
             # how far the point lies towards each of the four neighbour tiles, 0 where the slab has none
             d = torch.stack([ii - fi, fi - ii, jj - fj, fj - jj])
@@ -119,13 +93,10 @@ def inverse_map(block, sol, lay, s, g, device):
             margin = 0.5 - d.amax(0)
             take = (cmap[ci, cj] == kc) & (margin > best)
             best, cell = torch.where(take, margin, best), torch.where(take, kc, cell)
-            px, py = torch.where(take, p[0], px), torch.where(take, p[1], py)
-    zo = a[2] + E[torch.clamp(cell, min=0), 2]
-    c = torch.tensor(sol["field"][k, 2].reshape(spl.gy, spl.gx), dtype=torch.float32, device=device)
-    zo = zo + _spline(spl, c, py, px)
     far, (iy, ix) = distance_transform_edt((cell < 0).cpu().numpy(), return_indices=True)
-    py, px, zo = Y + (py - Y)[iy, ix], X + (px - X)[iy, ix], zo[iy, ix]
-    return py, px, torch.where(torch.as_tensor(far < 1.5 * block.factor[1], device=device), cell[iy, ix], -1), zo
+    cell = cell[iy, ix]                                              # where there is none, that of the nearest pixel
+    u, v, w = (a[iy, ix] + E[cell, i] for i, a in enumerate((u, v, w)))
+    return Y - v, X - u, torch.where(torch.as_tensor(far < 1.5 * block.factor[1], device=device), cell, -1), w
 
 
 def compose(block, sol, lay, g, vol_path, src_path, device):

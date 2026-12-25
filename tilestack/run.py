@@ -20,10 +20,7 @@ def settings(block, device):
     return dict(block={k: v for k, v in block.json.items() if k != "work"}, working_mm=block.vox,
                 slab_files={s: [f.st_size, f.st_mtime] for s, f in files.items()},
                 surface=[data.SURFACE_MM, data.SURFACE_STEP, data.SURFACE_FLOOR],
-                match=dict(floor=data.MATCH_FLOOR, patch_mm=match.PATCH_MM, coarse_mm=match.COARSE_MM,
-                           depths_mm=match.DEPTHS_MM, search_mm=match.SEARCH_MM, peak=match.PEAK, filled=match.FILLED,
-                           min_matches=match.MIN_MATCHES, share=match.SHARE, agree_mm=match.AGREE_MM,
-                           scale_tol=match.SCALE_TOL, triples=match.TRIPLES, tilt=match.TILT),
+                match=dict(MATCH_FLOOR=data.MATCH_FLOOR, **{k: v for k, v in vars(match).items() if k.isupper()}),
                 device=str(device))
 
 
@@ -65,7 +62,7 @@ def correspondences(block, device):
                     data.write_cache(path, np.savez_compressed, **c)
                 c = match.keep(c)
                 c.update(_depths(block, c))
-                if c["cut_mm"] < -match.AGREE_MM:                 # a cut surface is known to a plane or two
+                if c["cut_mm"] < -0.05:                           # a cut surface is known to a plane or two
                     raise match.NoOverlap(f"the matches put the cut of slab {t} {-c['cut_mm']:.3f} mm above that of slab {s}")
             except match.NoOverlap as e:
                 skipped.append(dict(slabs=[s, t], reason=str(e)))
@@ -102,12 +99,12 @@ def bridges(block, m):
 
 def _placed_step(block, sol, lay, c):
     """Depth in mm between the windows of the two slabs of the stand-in matches c where sol places them."""
-    return round(float(np.median(c["zA"] + solve.residuals(block, sol, lay, c)[2])) * block.vox, 4)
+    return round(float(np.median(c["zA"] + solve.residuals(sol, lay, c)[2])) * block.vox, 4)
 
 
 def _row(block, sol, lay, c):
     """The entry of the matched pair c in run.json."""
-    um = np.abs(np.stack(solve.residuals(block, sol, lay, c))) * block.vox * 1000
+    um = np.abs(np.stack(solve.residuals(sol, lay, c))) * block.vox * 1000
     xy = np.hypot(um[0], um[1])
     return dict(slabs=[int(c["s"]), int(c["t"])], matches=len(xy), step_mm=c["step_mm"], cut_mm=c["cut_mm"],
                 inplane_um_median=float(np.median(xy)), inplane_um_p95=float(np.percentile(xy, 95)),
