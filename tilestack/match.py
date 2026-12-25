@@ -13,6 +13,7 @@ COARSE_MM = 2.56                             # patch side of the first coarse pa
 DEPTHS_MM = (0.08, 0.16, 0.24, 0.32, 0.40)   # B's depths under its cut surface
 SEARCH_MM = 0.10                             # either side of the fitted depth
 PEAK = 0.12                                  # smallest correlation peak kept
+FILLED = 0.5                                 # smallest share of a patch above the floor of the matcher
 MIN_MATCHES = 8                              # kept coarse matches that must agree on the pair's offset
 SHARE = 0.5                                  # and their smallest share of all kept coarse matches
 AGREE_MM = 0.04                              # within which they agree
@@ -45,9 +46,13 @@ def _stacks(L, z0, y0, x0, b):
 
 
 def _spectra(S, win):
-    """Half spectra of the stacks S (n, P, 3, b, b), each normalised to mean 0 and variance 1, under the window win."""
+    """Half spectra of the stacks S (n, P, 3, b, b), each normalised to mean 0 and variance 1, under the window win.
+
+    0 for a stack mostly at the floor, as in a hole of the tissue, where a few specks would match each other.
+    """
+    filled = (S > np.log10(1.01 * data.MATCH_FLOOR)).float().mean((2, 3, 4), keepdim=True) > FILLED     # 1.01: rounding
     S = (S - S.mean((2, 3, 4), keepdim=True)) / (S.std((2, 3, 4), keepdim=True) + 1e-6)
-    return torch.fft.rfft2(S * win)
+    return torch.fft.rfft2(S * win * filled)
 
 
 def _cross_power(FA, FB):

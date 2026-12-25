@@ -21,7 +21,7 @@ def settings(block, device):
                 slab_files={s: [f.st_size, f.st_mtime] for s, f in files.items()},
                 surface=[data.SURFACE_MM, data.SURFACE_STEP, data.SURFACE_FLOOR],
                 match=dict(floor=data.MATCH_FLOOR, patch_mm=match.PATCH_MM, coarse_mm=match.COARSE_MM,
-                           depths_mm=match.DEPTHS_MM, search_mm=match.SEARCH_MM, peak=match.PEAK,
+                           depths_mm=match.DEPTHS_MM, search_mm=match.SEARCH_MM, peak=match.PEAK, filled=match.FILLED,
                            min_matches=match.MIN_MATCHES, share=match.SHARE, agree_mm=match.AGREE_MM,
                            scale_tol=match.SCALE_TOL, triples=match.TRIPLES, tilt=match.TILT),
                 device=str(device))

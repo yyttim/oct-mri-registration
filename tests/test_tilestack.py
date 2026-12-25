@@ -362,6 +362,17 @@ def test_small_common_area_is_matched_with_the_smaller_patches(pair, tmp_path):
     assert len(c["zB"]) > 30 and np.allclose([np.median(c[f"{a}A"] - c[f"{a}B"]) for a in "zyx"], MOVE, atol=0.2)
 
 
+def test_hole_of_the_tissue_has_no_matches(pair, tmp_path):
+    """Specks in a hole of 3.2 x 3.2 mm, at other places in the two slabs, match nothing."""
+    M = {s: data.load(data.load_block(pair), s) for s in (1, 2)}
+    for s, (y, x) in {1: (-2, 2), 2: (0, 0)}.items():                               # MOVE, in whole pixels
+        specks = np.random.default_rng(s).random((42, 160, 160)) < 1e-4
+        M[s][6:, y + 100:y + 260, x + 100:x + 260] = np.where(specks, 1.0, 1e-7)
+    block = data.load_block(_write(tmp_path, M, [20, 20, 20], margin_mm=0.04, deep_mm=0.6, deep_a_mm=0.7))
+    c = match.keep(_match(block))
+    assert len(c["zB"]) > 100 and max(np.abs(c[f"{a}A"] - c[f"{a}B"] - v).max() for a, v in zip("yx", MOVE[1:])) < 1
+
+
 @pytest.mark.parametrize("axis", ["depth", "x"])
 def test_pair_whose_matches_disagree_joins_no_slabs(tmp_path, axis):
     """Slabs whose 4 x 4 squares show the same tissue at 16 different offsets along one axis, so that no fit holds half."""

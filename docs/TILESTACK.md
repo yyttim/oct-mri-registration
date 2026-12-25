@@ -144,7 +144,8 @@ no deeper than `deep_mm`. Phase correlation finds them in the older slab, from `
 `deep_a_mm`. Peaks are refined in-plane on an upsampled DFT
 ([Guizar-Sicairos et al., 2008](https://doi.org/10.1364/OL.33.000156)), and in depth by fitting the peak over the older
 slab interpolated at quarter planes. A match is kept when its correlation peak exceeds 0.12 and the plane of that peak
-is not at an end of the depth search.
+is not at an end of the depth search. A patch at least half of which has a mu_s below 10⁻⁵ µm⁻¹, as in a hole of the
+tissue, is not matched.
 
 A coarse pass with 2.56 mm patches 0.08 and 0.16 mm under the newer cut finds the offset between the two slabs, up to
 about 0.6 mm in-plane. The offsets of its matches along x, y and depth are fitted together, each by a plane over x and
