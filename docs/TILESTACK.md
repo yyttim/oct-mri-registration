@@ -3,9 +3,9 @@
 The `tilestack` module registers the slabs of a serial-sectioning OCT block to each other. Each slab is an OCT volume of
 the scattering coefficient mu_s, stitched from tiles. When the imaging window reaches deeper than the cut step,
 neighbouring slabs share tissue. tilestack matches that tissue and places every slab and its tiles. The slabs may be of
-uneven thickness, and their windows may differ in depth and in depth sampling. tilestack writes the registered volume
-and one ITK displacement field per slab. The volume is the mu_s of the slabs, resampled at their registered positions
-and otherwise unchanged.
+uneven thickness and shifted against each other in-plane, and their windows may differ in depth and in depth sampling.
+tilestack writes the registered volume and one ITK displacement field per slab. The volume is the mu_s of the slabs,
+resampled at their registered positions and otherwise unchanged.
 
 ## Usage
 
@@ -16,9 +16,9 @@ python -m tilestack BLOCK_JSON OUT_DIR [--layout LATTICE_JSON] [--device cuda|cp
 
 Run `pip install -e` in the root of a clone ([Installation](../README.md#installation)). The `tilestack` extra adds h5py
 for the slab files. tilestack runs on a CUDA GPU or, with `--device cpu`, on the CPU. Matching holds two slabs on the
-[working grid](#grid) and about 2 GB per mm of window depth in that device's memory. Building the volume holds one slab
-file and about 150 more of its planes, in single precision. `OUT_DIR` needs room for temporary files as large as the
-uncompressed volume and [source map](#outputs). In Python,
+[working grid](#grid) in that device's memory and needs as much again, or 4 GB where that is more. Building the volume
+holds one slab file and about 150 more of its planes, in single precision. `OUT_DIR` needs room for temporary files as
+large as the uncompressed volume and [source map](#outputs). In Python,
 `run(BLOCK_JSON, OUT_DIR, layout=None, device="cuda")` from `tilestack.run` does the same.
 
 ### Slab files
@@ -59,7 +59,7 @@ and the height at which the window starts above the cut may differ between slabs
 | `slabs` | slab numbers in cut order, from 0 to 999, with a gap in the numbers where slabs are missing |
 | `neighbours` | how many of the next slabs each slab is matched to. Pairs that share no tissue are skipped. |
 | `margin_mm` | depth under the cut surface covered by its reflection, not searched or written. When the planes of `M` are thicker than a [working plane](#grid), add one of them, as the cut surface is then found up to about a plane too high. |
-| `deep_mm` | last reliable plane, where mu_s measured in a uniform gel starts to rise. The newer slab of a pair is [matched](#matches) above it, and the source map marks the voxels below it. When the windows differ in depth, take it from the shallowest one. It must lie at least 0.12 mm below every cut surface. |
+| `deep_mm` | last reliable plane, where mu_s measured in a uniform gel starts to rise. The newer slab of a pair is [matched](#matches) down to it, and the source map marks the voxels below it. When the windows differ in depth, take it from the shallowest one. It must lie at least 0.12 mm below every cut surface. |
 | `deep_a_mm` | deepest plane that still shows tissue structure, at least `deep_mm`. It is the last plane searched or written. |
 
 All keys are required. `deep_mm` and `deep_a_mm` count from the first plane of `M` and must lie above the last two
@@ -138,35 +138,42 @@ the window's first plane, as when the tissue reaches above the window or the win
 ### Matches
 
 The tissue just under the cut surface of a slab was also imaged deeper in the window of the slabs before it. Two slabs
-can match when the older window, down to `deep_a_mm`, reaches about 0.15 mm or more below the newer cut. Three-plane
-patches of the newer slab, half a patch apart, start 0.08 to 0.40 mm under its cut surface, in steps of 0.08 mm, and end
-no deeper than `deep_mm`. Phase correlation finds them in the older slab, from `margin_mm` under its cut surface down to
-`deep_a_mm`. Peaks are refined in-plane on an upsampled DFT
-([Guizar-Sicairos et al., 2008](https://doi.org/10.1364/OL.33.000156)), and in depth by fitting the peak over the older
-slab interpolated at quarter planes. A match is kept when its correlation peak exceeds 0.12 and the plane of that peak
-is not at an end of the depth search. A patch at least half of which has a mu_s below 10⁻⁵ µm⁻¹, as in a hole of the
-tissue, is not matched.
+can match when the older window, down to `deep_a_mm`, reaches about 0.15 mm or more below the newer cut.
 
-A coarse pass with 2.56 mm patches 0.08 and 0.16 mm under the newer cut finds the offset between the two slabs, up to
-about 0.6 mm in-plane. The offsets of its matches along x, y and depth are fitted together, each by a plane over x and
-y, by RANSAC with a capped cost ([Torr and Zisserman, 2000](https://doi.org/10.1006/cviu.1999.0832)). Distances from the
-planes are capped at 0.04 mm, and a ridge penalty keeps a small group of matches from tilting them towards one false
-match far away. At least eight of the kept matches, and at least half of them, must lie within 0.04 mm of the planes.
-Where they do not, as when the two slabs share few tiles, the pass is repeated with 1.28 mm patches, which find shifts
-up to about 0.4 mm.
+Three-plane patches of the newer slab, 1.28 mm wide and half a patch apart, start 0.08 to 0.40 mm under its cut surface,
+in steps of 0.08 mm, and end no deeper than `deep_mm`. Phase correlation finds them in the older slab, from `margin_mm`
+under its cut surface down to `deep_a_mm`. A Gaussian weight on the cross-power spectrum
+([Eckstein and Vlachos, 2009](https://doi.org/10.1088/0957-0233/20/5/055401)), with a standard deviation of half the
+Nyquist frequency, lowers the influence of the finest detail, where the signal-to-noise ratio is lowest. Peaks are
+refined in-plane on an upsampled DFT ([Guizar-Sicairos et al., 2008](https://doi.org/10.1364/OL.33.000156)), and in
+depth by a triangle fitted to the correlation in the plane of the peak and the two planes next to it. A match is kept
+when its peak exceeds ten standard deviations of the correlation over all in-plane shifts and is not in the first or
+last plane searched. A patch at least half of which has a mu_s below 10⁻⁵ µm⁻¹, as in a hole of the tissue, is not
+matched.
 
-A dense pass with 1.28 mm patches then searches within ±0.10 mm of the fitted depth and around one in-plane shift, the
-median of the coarse matches near the planes. It takes the patches whose fitted depth lies inside the searched part of
-the older slab, not at an end of it. A tile or piece of tissue more than about 0.25 mm off that shift, or 0.08 mm off
-the fitted depth, finds too few matches and goes with the tissue around it.
+The shift between the two slabs as a whole is found first, by phase correlation of their log mu_s on 0.08 mm pixels. At
+every depth offset between the two windows, the correlations of all pairs of planes that far apart are added up, and the
+highest peak, in standard deviations of the correlation, gives the shift. Only the tiles that both slabs have count,
+with a weight that falls to 0 over 1 mm towards their outline. A coarse pass with the patches 0.08 and 0.16 mm under the
+newer cut starts from that shift and finds the offset between the two slabs, up to about 0.5 mm from it in-plane. The
+offsets of its matches along x, y and depth are fitted together, each by a plane over x and y, by RANSAC with a capped
+cost ([Torr and Zisserman, 2000](https://doi.org/10.1006/cviu.1999.0832)). A distance of 0.04 mm from the planes in
+depth counts as much as one of 0.12 mm in-plane, where tiles can be shifted against each other, and distances are capped
+there. A ridge penalty keeps a small group of matches from tilting the planes towards one false match far away. At least
+half of the kept matches, at twelve places or more, must lie within that cap.
 
-A pair is skipped, and listed in [`run.json`](#outputs), when the coarse pass fails with both patch sizes, when the
-dense pass keeps no match, or when the matches put the newer cut surface more than 0.04 mm above the older one.
+A dense pass then takes the patches at all depths and searches within ±0.10 mm of the fitted depth and around one
+in-plane shift, the median of the coarse matches near the planes. Patches whose fitted depth does not lie inside the
+searched part of the older slab, or lies at an end of it, are left out. A tile or piece of tissue more than about 0.3 mm
+off that shift, or 0.08 mm off the fitted depth, finds too few matches and goes with the tissue around it.
+
+A pair is skipped, and listed in [`run.json`](#outputs), when the coarse pass fails, when the dense pass keeps fewer
+than twelve matches, or when the matches put the newer cut surface more than 0.05 mm above the older one.
 
 tilestack stops when no pair is left, and when the matches show that `res_um` is wrong in depth in one of two slabs.
 Where patches at one place match at several depths, the distance from the shallowest match to the deepest should be the
 same in both slabs. The run stops when it is more than 15 % longer in the older slab, or more than 15 % shorter, at
-three quarters or more of at least eight such places. A match does not count here when `deep_a_mm` cuts its search
+three quarters or more of at least twelve such places. A match does not count here when `deep_a_mm` cuts its search
 short. An error can go unnoticed where two slabs share little tissue, or when it exceeds a factor of two. An error
 common to all slabs shows only in the `step_mm` of consecutive slabs, which then differs from the distance the stage
 moved.
@@ -175,26 +182,33 @@ moved.
 
 A point (x, y, z) of slab s, in mm from its first voxel, lies in the common frame at
 
-$$(X, Y, Z) = (x, y, z) + a_s + f_s(x, y) + e_s[n],$$
+$$(X, Y, Z) = (x, y, z) + a_s + f_s(X, Y) + e_s[n],$$
 
 with n the tile that holds it. The translation a_s takes up the stage step and block motion. The tile translations
-e_s[n] take up stitching errors. The cubic B-spline f_s, with 2.56 mm control spacing
-([Rueckert et al., 1999](https://doi.org/10.1109/42.796284)), takes up smooth deformation and tilt.
+e_s[n] take up stitching errors. The cubic B-spline f_s ([Rueckert et al., 1999](https://doi.org/10.1109/42.796284))
+takes up smooth deformation and tilt. It is a function of the placed point, so that all slabs share one grid of control
+points, 2.56 mm apart.
 
 All slabs are fitted to the matches together, with a Huber loss minimised by iteratively reweighted least squares. The
 in-plane and depth parts are fitted separately. An L1 penalty on each tile translation leaves a tile in place unless the
 matches move it, and a fused-L1 penalty ([Tibshirani et al., 2005](https://doi.org/10.1111/j.1467-9868.2005.00490.x)) on
-the difference of neighbouring tiles favours moving them together. The matches fix only relative positions, so the mean
-slab translation is held at zero, and a ridge penalty on the spline keeps small any deformation the matches leave free,
-such as one shared by all slabs.
+the difference of neighbouring tiles favours moving them together. A penalty on the differences between neighbouring
+control points ([Eilers and Marx, 1996](https://doi.org/10.1214/ss/1038425655)) keeps the change of the spline from each
+slab to the next smooth. Where part of a cut is too thick for matches, the offset between the two slabs is carried over
+from the tissue around it.
+
+The matches only show how the slabs lie relative to each other, and over many slabs their small errors add up to a slow
+drift. Each spline is therefore taken relative to a weighted mean of all splines, with weights that fall by a factor of
+e every 10 slabs away from it. A deformation that a slab shares with the slabs around it is removed with the drift. The
+mean of the translations is set to zero, which only fixes the origin of the common frame.
 
 Two slabs share no tissue when the cut between them is thicker than the depth to which the older slab was imaged. Where
 no match joins two consecutive slabs, directly or through other slabs, the window of the newer one is placed by the
-median step between the windows of the matched pairs, with no shift in x or y. The step is per slab number, so a gap in
-the numbers makes it larger in proportion. This estimate holds when the stage moves by about the same distance before
-every cut, even if the cuts are uneven. If the true step was larger, the newer slab lies too high and covers part of the
-older one in the volume. An unmatched slab between two slabs that match each other is placed between them. tilestack
-prints a warning for unmatched slabs.
+median step between the windows of the matched pairs, with the older one's spline and no shift in x or y. The step is
+per slab number, so a gap in the numbers makes it larger in proportion. This estimate holds when the stage moves by
+about the same distance before every cut, even if the cuts are uneven. If the true step was larger, the newer slab lies
+too high and covers part of the older one in the volume. An unmatched slab between two slabs that match each other is
+placed between them. tilestack prints a warning for unmatched slabs.
 
 ### Volume
 

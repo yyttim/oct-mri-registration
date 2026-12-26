@@ -1,6 +1,7 @@
 """tilestack on synthetic slabs, from the block JSON to the warps and the command line."""
 import json
 import os
+from contextlib import nullcontext
 from dataclasses import replace
 
 import nibabel as nib
@@ -16,7 +17,7 @@ from tilestack.cli import main  # noqa: E402
 from tilestack.run import _placed_step, bridges, correspondences, settings  # noqa: E402
 
 MOVE = (10.3, -1.7, 2.45)       # slab 2 of the pair shows at (z, y, x) the tissue of slab 1 at (z, y, x) + MOVE
-AGREE = match.AGREE_MM / 0.02   # in planes of a 20 um working grid
+AGREE = np.array(match.AGREE_MM) / 0.02   # in voxels of a 20 um working grid
 # translations (x, y, z) of 2 x 2 tiles that open the seams between them, in working pixels and planes
 APART = np.array([[-0.7, -0.6, 0.0], [0.8, -0.5, 0.1], [-0.6, 0.7, -0.1], [0.7, 0.9, 0.0]])
 
@@ -256,21 +257,14 @@ def _tiles(block, n=1):
 
 def _shifted(block, *shift):
     """The placement that moves every slab by its shift (x, y, z), in working pixels and planes."""
-    K = len(block.slabs)
-    return dict(slabs=list(block.slabs), shift=np.array(shift, float), tiles=np.zeros((K, 1, 3)), G=4,
-                field=np.zeros((K, 3, solve.Spline(4, block.ny, block.nx).n)))
+    K, spl = len(block.slabs), solve.Spline(4, (0, 0), (block.nx, block.ny))
+    return dict(slabs=list(block.slabs), shift=np.array(shift, float), tiles=np.zeros((K, 1, 3)), field=np.zeros((K, 3, spl.n)),
+                spline=spl)
 
 
 def _match(block):
     """The dense matches of slabs 1 and 2 of block, on the CPU."""
     return match.match_pair(block, 1, 2, *(torch.from_numpy(data.load_log(block, s)) for s in (1, 2)))
-
-
-def test_offset_of_a_peak_between_samples():
-    """The vertex of a parabola is found, and there is none beyond the last sample or on a flat row."""
-    t = torch.arange(5.0)
-    h = torch.stack([4 - (t - 1.8) ** 2, 4 - (t - 4.3) ** 2, torch.ones(5)])
-    assert torch.allclose(match._offset(h, torch.tensor([2, 4, 2])), torch.tensor([-0.2, 0.0, 0.0]), atol=1e-5)
 
 
 def _fit(x, y, v):
@@ -296,7 +290,7 @@ def test_plane_of_a_small_group_ignores_a_false_match_far_away():
     x = np.array([256, 352, 256, 352, 256, 352, 256, 352, 304.0])
     y = np.array([352, 352, 448, 448, 352, 352, 448, 448, 1408.0])
     v = np.r_[np.full(8, 14.0), 4]
-    assert np.abs(v - (14 - 0.01 * (y - 400))).max() < AGREE / 2          # a tilted plane lies within the tolerance of all nine
+    assert np.abs(v - (14 - 0.01 * (y - 400))).max() < AGREE[0] / 2       # a tilted plane lies within the tolerance of all nine
     c, n = _fit(x, y, v)
     assert n == 8 and np.abs(_at(c, x[:8], y[:8]) - 14).max() < 0.5
 
@@ -307,7 +301,7 @@ def test_plane_keeps_matches_at_the_two_ends_of_a_tilted_plane():
     y = np.r_[rng.uniform(160, 256, 8), rng.uniform(1792, 1888, 8)]
     true = (12.0, -0.002, -0.002)
     v = _at(true, x, y) + rng.normal(0, 0.1, 16)
-    assert np.abs(v[:8, None] - v[None, 8:]).min() > 2 * AGREE    # no untilted plane lies within the tolerance of both ends
+    assert np.abs(v[:8, None] - v[None, 8:]).min() > 2 * AGREE[0]    # no untilted plane lies within the tolerance of both ends
     c, n = _fit(x, y, v)
     assert n == 16 and np.abs(_at(c, x, y) - _at(true, x, y)).max() < 0.5
 
@@ -327,13 +321,20 @@ def test_planes_hold_the_matches_of_a_turned_slab():
     assert k.all()
 
 
+def test_planes_leave_out_matches_that_agree_in_depth_only():
+    rng = np.random.default_rng(0)
+    x, y = rng.uniform(0, 1000, (2, 100))
+    _, k = match._planes(x, y, np.c_[np.full(100, 20.0), rng.uniform(-20, 20, (100, 2))], AGREE)
+    assert k.sum() < 30
+
+
 def test_matches_of_a_known_move(pair):
     """The cut surfaces lie at the water step, and the kept matches recover the move between the slabs, down to deep_a_mm."""
     block = data.load_block(pair)
     assert all((data.geometry(block, s)[0] == 6).all() for s in (1, 2))
     c = match.keep(_match(block))
     moved = [np.median(c[f"{a}A"] - c[f"{a}B"]) for a in "zyx"]
-    assert len(c["zB"]) > 100 and np.allclose(moved, MOVE, atol=0.2) and c["zA"].max() < 0.7 / 0.02
+    assert len(c["zB"]) > 100 and np.allclose(moved, MOVE, atol=0.1) and c["zA"].max() < 0.7 / 0.02
 
 
 def test_matches_of_a_slab_moved_far_and_tilted(pair, tmp_path):
@@ -352,8 +353,39 @@ def test_matches_of_a_slab_moved_far_and_tilted(pair, tmp_path):
     assert np.abs(c["zA"] - c["zB"] - 10 - 0.05 * (c["xB"] - 160)).max() < 0.5
 
 
-def test_small_common_area_is_matched_with_the_smaller_patches(pair, tmp_path):
-    """Slab 2 holds tissue over 3.2 x 3.2 mm, room for a single patch of 2.56 mm."""
+def test_slab_moved_farther_than_its_patches_reach_is_matched(pair, tmp_path):
+    """Slab 2 lies 2.24 mm off along x, more than half its width. The cut of slab 1 is deeper where slab 2 has no tissue."""
+    M = data.load(data.load_block(pair), 1)
+    M[:30, :, :96] = 0.01
+    M = {1: M[:, :, :208], 2: M[:, :, 112:]}
+    block = data.load_block(_write(tmp_path, M, [20, 20, 20], margin_mm=0.04, deep_mm=0.6, deep_a_mm=0.9))
+    c = match.keep(_match(block))
+    assert len(c["zB"]) > 50 and np.abs(c["xA"] - c["xB"] - 112).max() < 0.1
+
+
+def test_shift_of_slabs_is_that_of_the_tissue_they_share(tmp_path):
+    """Noisy slabs moved by (30, -44) px that have 10 planes of tissue in common.
+
+    Their tiles have not moved. The outline of the tiles, with a corner missing in both slabs and another in slab 2, cuts
+    through contrasts of the tissue that are the same at all depths, and the water above the cuts has one value.
+    """
+    rng = np.random.default_rng(0)
+    fine, wide = (gaussian_filter(rng.standard_normal(n, np.float32), sd)
+                  for n, sd in (((80, 440, 440), 1.2), ((440, 440), 80)))
+    T = 10 ** (0.1 * fine / fine.std() + wide / wide.std())
+    M = {1: T[:60, 60:380, 60:380], 2: T[20:, 90:410, 16:336]}
+    for s in M:
+        M[s] = M[s] * 10 ** (0.7 * rng.standard_normal(M[s].shape, np.float32))
+        M[s][:30] = 0.001
+        M[s][:, 217:, 233:] = 0
+    M[2][:, :80, :80] = 0
+    block = data.load_block(_write(tmp_path, M, [20, 20, 20], margin_mm=0.04, deep_mm=0.8, deep_a_mm=1.1))
+    y, x = match._shift(block, 1, 2, *(torch.from_numpy(data.load_log(block, s)) for s in (1, 2)))
+    assert max(abs(y - 30), abs(x + 44)) <= 2            # half a pixel of SHIFT_MM
+
+
+def test_small_common_area_is_matched(pair, tmp_path):
+    """Slab 2 holds tissue over 3.2 x 3.2 mm."""
     block = data.load_block(pair)
     M = {s: data.load(block, s) for s in (1, 2)}
     M[2][:, 160:], M[2][:, :, 160:] = 0, 0
@@ -373,44 +405,71 @@ def test_hole_of_the_tissue_has_no_matches(pair, tmp_path):
     assert len(c["zB"]) > 100 and max(np.abs(c[f"{a}A"] - c[f"{a}B"] - v).max() for a, v in zip("yx", MOVE[1:])) < 1
 
 
-@pytest.mark.parametrize("axis", ["depth", "x"])
-def test_pair_whose_matches_disagree_joins_no_slabs(tmp_path, axis):
-    """Slabs whose 4 x 4 squares show the same tissue at 16 different offsets along one axis, so that no fit holds half."""
-    rng = np.random.default_rng(4)
-    T = gaussian_filter(rng.standard_normal((90, 512, 542), np.float32), 1.2)
+def _squares(tmp_path, moves):
+    """A block of two slabs of the same tissue, moved by its own row (z, x) of moves in each of 4 x 4 squares of slab 2."""
+    T = gaussian_filter(np.random.default_rng(4).standard_normal((90, 512, 542), np.float32), 1.2)
     T = 10 ** (0.3 * T / T.std())
     M = {1: T[:60, :, :512].copy(), 2: np.empty((60, 512, 512), np.float32)}
-    for (i, j), d in zip(128 * np.array(list(np.ndindex(4, 4))), 2 * rng.permutation(16)):
-        dz, dx = (d, 0) if axis == "depth" else (0, d)
+    for (i, j), (dz, dx) in zip(128 * np.array(list(np.ndindex(4, 4))), moves):
         M[2][:, i:i + 128, j:j + 128] = T[dz:dz + 60, i:i + 128, j + dx:j + dx + 128]
     for v in M.values():
         v[:6] = 0.01                                     # water above the cut
-    block = data.load_block(_write(tmp_path, M, [20, 20, 20], margin_mm=0.04, deep_mm=0.6, deep_a_mm=1.1))
-    with pytest.raises(match.NoOverlap, match=r"only \d+ of \d+ kept coarse matches agree within 0\.04 mm"):
+    return data.load_block(_write(tmp_path, M, [20, 20, 20], margin_mm=0.04, deep_mm=0.6, deep_a_mm=1.1))
+
+
+def test_pair_whose_matches_disagree_joins_no_slabs(tmp_path):
+    """The 16 squares have 16 different offsets in depth, so that no fit holds half."""
+    moves = np.c_[2 * np.random.default_rng(4).permutation(16), np.zeros(16, int)]
+    with pytest.raises(match.NoOverlap, match=r"\d+ of \d+ kept coarse matches agree, at \d+ places: too few"):
+        _match(_squares(tmp_path, moves))
+
+
+def test_slab_stitched_from_shifted_tiles_is_matched(tmp_path):
+    """The squares are tiles that lie up to 0.1 mm off along x. Their matches show it."""
+    moves = np.c_[np.full(16, 12), np.random.default_rng(0).integers(5, 16, 16)]
+    c = match.keep(_match(_squares(tmp_path, moves)))
+    tile = 4 * (c["yB"] // 128) + c["xB"] // 128
+    dz, dx = moves[tile.astype(int)].T
+    assert len(c["zB"]) > 500 and np.median(np.abs(np.c_[c["zA"] - c["zB"] - dz, c["xA"] - c["xB"] - dx])) < 0.1
+
+
+def test_slabs_with_only_an_edge_in_common_are_not_joined(tmp_path):
+    """Unrelated slabs but for a strip of 6.4 x 1 mm, like an edge of the tissue that goes on from one to the next."""
+    T = {s: gaussian_filter(np.random.default_rng(s).standard_normal((60, 320, 320), np.float32), 1.2) for s in (1, 2)}
+    T = {s: 10 ** (0.3 * v / v.std()) for s, v in T.items()}
+    M = {s: T[s][:48].copy() for s in T}
+    M[2][:, :, :48] = T[1][12:, :, :48]
+    for v in M.values():
+        v[:6] = 0.01                                     # water above the cut
+    block = data.load_block(_write(tmp_path, M, [20, 20, 20], margin_mm=0.04, deep_mm=0.6, deep_a_mm=0.9))
+    with pytest.raises(match.NoOverlap, match="18 of 18 kept coarse matches agree, at 9 places: too few"):
         _match(block)
 
 
 def test_slabs_up_to_neighbours_apart_are_matched(tmp_path):
-    """With neighbours 2, slabs 1 and 3 are matched too. A pair without a correlation peak above 0.12 is skipped."""
+    """With neighbours 2, slabs 1 and 3 are matched too. A pair with too few dense matches is skipped."""
     M = {s: np.ones((40, 48, 40), np.float32) for s in (1, 2, 3)}
     block = data.load_block(_write(tmp_path, M, [20, 20, 20], margin_mm=0.04, deep_mm=0.4, deep_a_mm=0.5))
     os.makedirs(tmp_path / "work" / "corr")
-    for s, t, peak in ((1, 2, 0.13), (1, 3, 0.13), (2, 3, 0.11)):                    # the cached dense match of every pair
-        np.savez(tmp_path / "work" / "corr" / f"pair_{s:03d}_{t:03d}.npz", zB=[0], yB=[0], xB=[0], zA=[10], yA=[0], xA=[0],
-                 peak=[peak], interior=[1], s=s, t=t)
+    o = np.zeros(match.MIN_PLACES)
+    for s, t, last in ((1, 2, 1), (1, 3, 1), (2, 3, -1)):                    # cached dense matches, with or without the last
+        np.savez(tmp_path / "work" / "corr" / f"pair_{s:03d}_{t:03d}.npz", zB=o, yB=o, xB=o, zA=o + 10, yA=o, xA=o,
+                 peak=match.PEAK + np.r_[o[1:] + 1, last], s=s, t=t)
     m, skipped = correspondences(replace(block, neighbours=2), "cpu")
     assert [(int(c["s"]), int(c["t"])) for c in m] == [(1, 2), (1, 3)]
-    assert skipped == [dict(slabs=[2, 3], reason="no dense match kept")]
+    assert skipped == [dict(slabs=[2, 3], reason="11 of 12 dense matches kept, fewer than 12")]
     assert not bridges(block, m)                         # slabs 2 and 3 are joined through slab 1
 
 
-def test_newer_cut_above_the_older_one_joins_no_slabs(pair, tmp_path):
-    """Matches that put the newer cut surface above the older one are not used, as with slabs numbered from the bottom up."""
+@pytest.mark.parametrize("above", [2, 3])
+def test_newer_cut_above_the_older_one_joins_no_slabs(pair, tmp_path, above):
+    """Matches that put the newer cut surface more than two planes above the older one are not used, as with slabs numbered
+    from the bottom up."""
     M = data.load(data.load_block(pair), 1)
-    M = {1: M[3:].copy(), 2: M[:-3]}                     # slab 2 starts three planes above slab 1
-    M[1][3:6] = 0.01                                     # and its cut surface lies in the same plane of its window
+    M = {1: M[above:].copy(), 2: M[:-above]}             # slab 2 starts this many planes above slab 1
+    M[1][6 - above:6] = 0.01                             # and its cut surface lies in the same plane of its window
     block = data.load_block(_write(tmp_path, M, [20, 20, 20], margin_mm=0.04, deep_mm=0.6, deep_a_mm=0.84))
-    with pytest.raises(ValueError, match=r"the matches put the cut of slab 2 0\.060 mm above that of slab 1"):
+    with pytest.raises(ValueError, match="cut of slab 2 0.060 mm above that of slab 1") if above > 2 else nullcontext():
         correspondences(block, "cpu")
 
 
@@ -427,7 +486,7 @@ def test_pair_without_room_for_a_patch_joins_no_slabs(pair, tmp_path):
     """deep_mm lies less than 0.12 mm under the cut of slab 2."""
     path = tmp_path / "block.json"
     path.write_text(json.dumps(dict(json.loads(pair.read_text()), work=str(tmp_path / "work"), deep_mm=0.22)))
-    with pytest.raises(ValueError, match=r"no two slabs match \(slabs 1 and 2: no coarse patch lies in tiles of both slabs"):
+    with pytest.raises(ValueError, match=r"no two slabs match \(slabs 1 and 2: with slab 2 moved by 0.1 mm, no coarse patch"):
         correspondences(data.load_block(path), "cpu")
 
 
@@ -466,15 +525,24 @@ def test_wrong_depth_voxel_is_refused(pair, tmp_path, wrong, scale):
         correspondences(block, "cpu")
 
 
-def _smooth_pair(tmp_path, cut, smooth, seed, margin_mm, deep_mm):
-    """Two noisy slabs under water, of tissue smooth in depth. cut: the planes between their cut surfaces."""
+def _noisy_pair(tmp_path, cut, smooth, seed, margin_mm, deep_mm, noise=0.1):
+    """Two noisy slabs under water, of tissue smooth in depth. cut: the planes between their cut surfaces.
+
+    noise: standard deviation of the noise in log10 mu_s, against 0.3 of the tissue.
+    """
     T = gaussian_filter(np.random.default_rng(seed).standard_normal((48 + cut, 320, 320), np.float32), (smooth, 1.2, 1.2))
     T = 10 ** (0.3 * T / T.std())
     M = {1: T[:48].copy(), 2: T[cut:].copy()}
     for s, v in M.items():
-        v *= 10 ** (0.1 * np.random.default_rng(s).standard_normal(v.shape, np.float32))
+        v *= 10 ** (noise * np.random.default_rng(s).standard_normal(v.shape, np.float32))
         v[:6] = 0.01                                     # water above the cut
     return data.load_block(_write(tmp_path, M, [20, 20, 20], margin_mm=margin_mm, deep_mm=deep_mm, deep_a_mm=0.9))
+
+
+def test_noise_twice_as_strong_as_the_tissue_hides_no_match(tmp_path):
+    c = match.keep(_match(_noisy_pair(tmp_path, 12, 1.2, 0, 0.04, 0.6, noise=0.6)))
+    assert len(c["zB"]) == 9 * 9 * 5                     # rows and columns of patches, and their depths
+    assert np.allclose([np.median(c[f"{a}A"] - c[f"{a}B"]) for a in "zyx"], [12, 0, 0], atol=0.05)
 
 
 @pytest.mark.parametrize("cut,margin,deep,plane", [(29, 0.04, 0.7, 11), (0, 0.08, 0.32, 15)])
@@ -484,25 +552,25 @@ def test_patches_with_a_place_at_an_end_of_the_search_are_not_matched(tmp_path, 
     A cut of 0.58 mm puts the place of the second-shallowest patches on the last plane searched. Without a cut, that of the
     shallowest lies on the first.
     """
-    c = match.keep(_match(_smooth_pair(tmp_path, cut, 6, 4, margin, deep)))
+    c = match.keep(_match(_noisy_pair(tmp_path, cut, 6, 4, margin, deep)))
     assert set(c["zB"]) == {plane} and len(c["zB"]) > 70 and abs(np.median(c["zA"] - c["zB"]) - cut) < 0.5
 
 
-@pytest.mark.parametrize("cut,smooth,seed", [(24, 10, 7), (29, 8, 9)])
+@pytest.mark.parametrize("cut,smooth,seed", [(23, 18, 12), (29, 15, 5)])
 def test_right_depth_voxels_are_not_refused(tmp_path, cut, smooth, seed):
     """Noisy slabs of tissue smooth in depth are matched, although the depths of their matches scatter.
 
-    After a cut of 0.48 mm the median depth ratio is off by more than the tolerance, but fewer than three quarters of the
+    After a cut of 0.46 mm the median depth ratio is off by more than the tolerance, but fewer than three quarters of the
     ratios lie beyond it on one side. After a cut of 0.58 mm more of them do, as deep_a_mm cuts the search short.
     """
-    c = _match(_smooth_pair(tmp_path, cut, smooth, seed, 0.04, 0.7))
-    assert abs(np.median(match._depth_ratios(c, match.good(c))) - 1) > match.SCALE_TOL
+    c = _match(_noisy_pair(tmp_path, cut, smooth, seed, 0.04, 0.7))
+    assert abs(np.median(match._depth_ratios(c, c["peak"] > match.PEAK)) - 1) > match.SCALE_TOL
     c = match.keep(c)
     assert len(c["zB"]) > 80 and abs(np.median(c["zA"] - c["zB"]) - cut) < 1
 
 
 def test_placement_from_matches_of_a_known_placement(tmp_path):
-    """Matches made by slab translations alone give those translations, up to their mean, which solve holds at zero.
+    """Matches made by slab translations alone give those translations, up to their mean, which solve sets to zero.
 
     Matches moved 10 px and 10 planes off, one in 20, pull neither the shifts nor the fit of the others. With its
     penalties near zero, solve also fits exactly the matches made by a moved tile and a field.
@@ -513,17 +581,17 @@ def test_placement_from_matches_of_a_known_placement(tmp_path):
     rng = np.random.default_rng(0)
     xB, yB, zB = rng.uniform(0, block.nx, 300), rng.uniform(0, block.ny, 300), rng.uniform(4, 20, 300)
     a = np.array([[0.4, -0.3, 0.2], [-0.6, 0.5, 1.1]])                              # working pixels and planes
-    G = int(round(solve.FIELD_MM / block.vox))                                     # the field's control spacing in solve
-    e, f = np.zeros((2, 4, 3)), np.zeros((2, 3, solve.Spline(G, block.ny, block.nx).n))
+    spl = solve.Spline(int(round(solve.FIELD_MM / block.vox)), (0, 0), (block.nx, block.ny))   # as fine as in solve
+    e, f = np.zeros((2, 4, 3)), np.zeros((2, 3, spl.n))
 
     def matches():
-        u, v, w = solve.displacement(block, dict(slabs=[1, 2], shift=a, tiles=e, G=G, field=f), lay, 2, xB, yB)
+        u, v, w = solve.displacement(dict(slabs=[1, 2], shift=a, tiles=e, field=f, spline=spl), lay, 2, xB, yB)
         return dict(xB=xB, yB=yB, zB=zB, xA=xB + u - a[0, 0], yA=yB + v - a[0, 1], zA=zB + w - a[0, 2], s=1, t=2)
 
     def fit(c, **penalties):
         """Error of the solved shifts, and the residuals of the matches c."""
         sol = solve.solve(block, [c], lay, **penalties)
-        return np.abs(sol["shift"] - (a - a.mean(0))).max(), np.abs(np.stack(solve.residuals(block, sol, lay, c)))
+        return np.abs(sol["shift"] - (a - a.mean(0))).max(), np.abs(np.stack(solve.residuals(sol, lay, c)))
 
     c = matches()
     shift, res = fit(c)
@@ -532,7 +600,7 @@ def test_placement_from_matches_of_a_known_placement(tmp_path):
     shift, res = fit(dict(c, xA=c["xA"] + off, yA=c["yA"] + off, zA=c["zA"] + off))
     assert shift < 0.05 and res[:, ok].max() < 0.1
     e[1, 1], f[1] = [0.8, -0.5, 0.3], rng.uniform(-0.5, 0.5, f[1].shape)            # tile 1 of slab 2 moved, a field in slab 2
-    _, res = fit(matches(), lam_tile=0, lam_fuse=0, lam_field=1e-6)
+    _, res = fit(matches(), lam_tile=1e-8, lam_fuse=1e-8, lam_field=1e-6)
     assert res.max() < 0.01
 
 
@@ -546,10 +614,68 @@ def test_placement_of_many_slabs_converges(tmp_path, monkeypatch):
         dx, dy, dz = rng.normal(0, 0.1, (3, n))
         m.append(dict(s=s, t=s + 1, xA=x + dx, yA=y + dy, zA=z + step + dz, xB=x, yB=y, zB=z))
     solves = []
-    monkeypatch.setattr(solve, "splu", lambda M: solves.append(1) or splu(M))
+    monkeypatch.setattr(solve, "splu", lambda *a, **k: solves.append(1) or splu(*a, **k))
     sol = solve.solve(block, m, _tiles(block))
     assert len(solves) <= 2 * 10                          # one in-plane and one in depth per round
-    assert np.allclose(sol["shift"].mean(0), 0, atol=1e-6)
+    assert np.allclose(sol["shift"].mean(0), 0, atol=1e-6) and np.allclose(sol["field"].mean(0), 0, atol=1e-6)
+
+
+def test_area_without_matches_goes_on_from_the_area_around_it(tmp_path):
+    """Two slabs that match on one side only also fit on the other, in a stack whose bend grows from slab to slab."""
+    block = data.load_block(_block(tmp_path, [20, 20, 20]))
+    block = replace(block, slabs=tuple(range(20)), ny=640, nx=640)
+    rng, m = np.random.default_rng(0), []
+    for s in range(19):
+        x, y, z = rng.uniform(0, 640, 600), rng.uniform(0, 640, 600), rng.uniform(4, 20, 600)
+        bend = 0.2 * np.sin(np.pi * x / 640) + 0.2 * np.sin(np.pi * y / 640)
+        m.append(dict(s=s, t=s + 1, xA=x + bend, yA=y, zA=z + 16 + bend, xB=x, yB=y, zB=z))
+    free = m[9]["xB"] > 320
+    fit = m[:9] + [{k: v if k in "st" else v[~free] for k, v in m[9].items()}] + m[10:]
+    lay = _tiles(block)
+    res = np.abs(np.stack(solve.residuals(solve.solve(block, fit, lay), lay, m[9])))
+    assert res[:, ~free].max() < 0.1 and res[:, free].max() < 0.3
+
+
+def test_errors_of_the_matches_do_not_add_up_over_the_slabs(tmp_path):
+    """A false bend of 0.1 px or planes in the matches of each of 99 cuts bends no slab by more than 1."""
+    block = data.load_block(_block(tmp_path, [20, 20, 20]))
+    block = replace(block, slabs=tuple(range(100)), ny=640, nx=640)
+    rng, m = np.random.default_rng(0), []
+    for s in range(99):
+        x, y, z = rng.uniform(0, 640, 200), rng.uniform(0, 640, 200), rng.uniform(4, 20, 200)
+        off = 0.1 * np.sin(np.pi * x / 640)
+        m.append(dict(s=s, t=s + 1, xA=x + off, yA=y + off, zA=z + 16 + off, xB=x, yB=y, zB=z))
+    lay = _tiles(block)
+    sol = solve.solve(block, m, lay)
+    y, x = np.mgrid[0:640:40, 0:640:40]
+    d = np.array([solve.displacement(sol, lay, s, x, y) for s in block.slabs])
+    assert np.ptp(d, (2, 3)).max() < 1 and max(np.abs(solve.residuals(sol, lay, c)).max() for c in m) < 0.11
+
+
+def test_slabs_of_another_mosaic_leave_the_others_in_shape(tmp_path):
+    """Bent slabs moved in-plane by up to 100 px keep their shape although the later ones are half as wide."""
+    block = data.load_block(_block(tmp_path, [20, 20, 20]))
+    block = replace(block, slabs=tuple(range(40)), ny=1280, nx=1280)
+    rng, m = np.random.default_rng(0), []
+    a, size = rng.uniform(-100, 100, (40, 2)), rng.normal(0, 2, (40, 2))            # pixels, planes
+
+    def bend(s, x, y):
+        return size[s] @ [np.cos(np.pi * x / 640), np.cos(np.pi * y / 640)]
+
+    for s in range(39):
+        x, y, z = rng.uniform(100, 1180 if s < 19 else 640, 300), rng.uniform(100, 1180, 300), rng.uniform(4, 20, 300)
+        n = rng.normal(0, 0.1, (3, 300))
+        m.append(dict(s=s, t=s + 1, xA=x - a[s, 0] + n[0], yA=y - a[s, 1] + n[1], zA=z + 16 - bend(s, x, y) + n[2],
+                      xB=x - a[s + 1, 0], yB=y - a[s + 1, 1], zB=z - bend(s + 1, x, y)))
+    lay = _tiles(block)
+    sol = solve.solve(block, m, lay)
+    res = np.abs(np.concatenate([solve.residuals(sol, lay, c) for c in m], 1))
+    assert np.percentile(res, 95, axis=1).max() < 0.3
+    for s in range(40):
+        y, x = (v.ravel() for v in np.mgrid[100:1180:32, 100:1180 if s < 20 else 640:32])
+        u, v, w = solve.displacement(sol, lay, s, x - a[s, 0], y - a[s, 1])
+        w -= bend(s, x, y)
+        assert max(np.ptp(u), np.ptp(v)) < 1 and np.abs(w - np.median(w)).max() < 5
 
 
 def test_moved_tiles_meet_in_their_overlap_and_leave_a_gap(tmp_path):
@@ -581,23 +707,21 @@ def test_volume_holds_a_slab_moved_past_the_padding(tmp_path):
 
 
 def test_volume_takes_the_slab_point_the_placement_puts_there(tmp_path):
-    """compose takes for every output pixel the slab point and tile that the solve's forward map puts there.
-
-    This holds exactly in depth, and in-plane within the sampling of the field on a 16 px lattice.
-    """
+    """compose takes for every output pixel the slab point and tile that the solve's forward map puts there."""
     block = data.load_block(_block(tmp_path, [20, 20, 20], shape=(64, 70, 40)))
     lay = _tiles(block, 2)
     lay.exists[1] = [0, 1, 3]                            # slab 1 lacks a tile, and the nearest one takes its place
-    sol = dict(slabs=[1], shift=np.array([[0.3, -0.6, 0.25]]), tiles=APART[None], G=64,
-               field=np.random.default_rng(0).uniform(-1, 1, (1, 3, solve.Spline(64, block.ny, block.nx).n)))
+    spl = solve.Spline(64, (-5, -5), (block.nx + 5, block.ny + 5))
+    sol = dict(slabs=[1], shift=np.array([[0.3, -0.6, 0.25]]), tiles=APART[None], spline=spl,
+               field=np.random.default_rng(0).uniform(-1, 1, (1, 3, spl.n)))
     g = compose.grid(block, sol, lay)
     y, x, cell, zo = (v.numpy() for v in compose.inverse_map(block, sol, lay, 1, g, "cpu"))
     Y, X = np.mgrid[0:g.shape[1], 0:g.shape[2]] - g.pad
     k = lay.cell(x, y, 1) == cell                        # not the slits at the seams, where a tile is continued
-    u, v, w = solve.displacement(block, sol, lay, 1, x[k], y[k])
+    u, v, w = solve.displacement(sol, lay, 1, x[k], y[k])
     inside = np.s_[g.pad + 3:-g.pad - 3, g.pad + 3:-g.pad - 3]
     assert np.isin(cell[inside], lay.exists[1]).all() and 0 < (~k[inside]).sum() < 0.05 * k[inside].size
-    assert np.hypot(x[k] + u - X[k], y[k] + v - Y[k]).max() < 0.1 and np.abs(w - zo[k]).max() < 1e-5
+    assert max(np.abs(d).max() for d in (x[k] + u - X[k], y[k] + v - Y[k], w - zo[k])) < 1e-5
 
 
 def test_volume_takes_the_newest_slab_within_its_depth_limits(tmp_path):
@@ -754,8 +878,9 @@ def test_slabs_of_uneven_thickness_and_windows(tmp_path, capsys):
     err = capsys.readouterr().err
     rec = json.loads((out / "run.json").read_text())
     step, cut = ({tuple(r["slabs"]): r[k] for r in rec["pairs"]} for k in ("step_mm", "cut_mm"))
-    assert set(cut) == {(1, 2), (2, 3), (5, 6), (6, 7)} and [r["slabs"] for r in rec["unmatched"]] == [[3, 5]]
-    assert rec["skipped"] == [dict(slabs=[3, 5], reason="0 of 162 coarse matches kept, fewer than 8")]
+    assert set(cut) == {(1, 2), (2, 3), (5, 6), (6, 7)}
+    assert [r["slabs"] for r in rec["skipped"]] == [r["slabs"] for r in rec["unmatched"]] == [[3, 5]]
+    assert "coarse" in rec["skipped"][0]["reason"]
     assert err.startswith("tilestack: warning: no match joins slabs 3 and 5.") and err.count("\n") == 1
     assert all(abs(cut[s, t] - 0.02 * (UNEVEN[t][0] - UNEVEN[s][0])) < 0.03 for s, t in cut)     # surfaces to a working plane
     assert all(abs(step[s, t] - 0.02 * (top[t] - top[s])) < 0.004 for s, t in step)

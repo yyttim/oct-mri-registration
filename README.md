@@ -198,8 +198,8 @@ affines on I58 and on one test crop ([repeat.json](bench/results/repeat.json)).
 A serial-sectioning OCT block is imaged one slab at a time. Each slab is a volume stitched from a mosaic of tiles and
 imaged before the next cut. When the imaging window reaches deeper than the cut step, neighbouring slabs image some of the
 same tissue. The alignment matches that tissue and moves every slab and its tiles into one frame. The slabs may be of
-uneven thickness, and their windows may differ in depth and in depth sampling. The result is one volume, which octreg can
-register to the MRI.
+uneven thickness and shifted against each other in-plane, and their windows may differ in depth and in depth sampling.
+The result is one volume, which octreg can register to the MRI.
 
 <img src="docs/figures/tilestack/overlap.png" width="700" alt="three slabs seen from the side, a match and the volume">
 
@@ -210,11 +210,11 @@ and s+2 is a match (orange), and the volume takes each depth from the slab that 
 
 A point (x, y, z) of slab s, with n the tile that holds it, is placed at
 
-$$(X, Y, Z) = (x, y, z) + a_s + f_s(x, y) + e_s[n].$$
+$$(X, Y, Z) = (x, y, z) + a_s + f_s(X, Y) + e_s[n].$$
 
 The translation a_s takes up the stage step and block motion. The tile translations e_s[n] take up stitching errors. The
-cubic B-spline f_s ([Rueckert et al., 1999](https://doi.org/10.1109/42.796284)) takes up smooth deformation and tilt.
-Each part acts in-plane and in depth.
+cubic B-spline f_s ([Rueckert et al., 1999](https://doi.org/10.1109/42.796284)), a function of the placed point, takes
+up smooth deformation and tilt. Each part acts in-plane and in depth.
 
 <img src="docs/figures/tilestack/placement.png" width="700" alt="the tiles of one slab and the three parts of the placement">
 
@@ -224,9 +224,10 @@ from the dashed grey position.
 - The cut surface of each slab lies where the log of the scattering coefficient mu_s steps up most with depth.
 - Phase correlation finds patches from just under each slab's cut surface in the deeper planes of the slabs before it,
   to a fraction of a voxel ([Guizar-Sicairos et al., 2008](https://doi.org/10.1364/OL.33.000156)).
-- All slabs are fitted to these matches at once, with a Huber loss and penalties that keep tile translations small and
+- All slabs are fitted to these matches at once, with a Huber loss and penalties that keep tile translations small,
   favour neighbouring tiles moving together
-  ([Tibshirani et al., 2005](https://doi.org/10.1111/j.1467-9868.2005.00490.x)).
+  ([Tibshirani et al., 2005](https://doi.org/10.1111/j.1467-9868.2005.00490.x)) and keep the change of the spline from
+  each slab to the next smooth. A slow drift of the splines along the stack is removed.
 - Where a cut is too thick for two slabs to share tissue, the newer slab is placed by the median depth step between the
   windows of the matched pairs.
 - Each voxel of the registered volume takes the mu_s of the newest slab that covers it under its cut surface. The value
